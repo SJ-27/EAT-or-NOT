@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>먹을까 말까 · 웹소설</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#141414,#efefef);--sub:light-dark(#707070,#9a9a9a);--line:light-dark(#e8e8e8,#2b2b2b);--frame:light-dark(#d9d9d9,#000000);--red:#E23B2E;--lime:#CCF238;--fs:18px;--ff:'Noto Sans KR',sans-serif;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--frame);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.app{max-width:440px;margin:0 auto;min-height:100svh;background:var(--bg);position:relative}
+.px{font-family:'Press Start 2P',monospace;font-weight:400}
+.hd{font-family:'Black Han Sans',sans-serif;font-weight:400}
+.note{display:none}
+@media(min-width:760px){.app{box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.25)}.note{display:block;position:fixed;left:calc(50% + 250px);top:50%;transform:translateY(-50%);width:190px;font-size:14px;line-height:1.6;color:var(--sub);margin:0}}
+.cover{background:#141414;color:#fff;padding:calc(44px + var(--top)) 24px 38px;text-align:center}
+.k{font-size:13px;color:#bdbdbd;margin:0 0 20px}
+.big{width:min(56vw,220px);height:auto;color:#fff;display:block;margin:0 auto 24px;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.big{animation:none}}
+.cover h1{font-size:48px;line-height:1.05;margin:0 0 14px}
+.lede{margin:0 auto 28px;max-width:20em;font-size:16px;color:#d6d6d6;text-wrap:balance;word-break:keep-all}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:4px 4px 0 var(--lime)}
+.cta:active,.nx:active{transform:translate(2px,2px)}
+.lh{padding:26px 22px 10px;font-size:14px;color:var(--sub);margin:0}
+.list{list-style:none;margin:0;padding:0 0 8px}
+.list a{display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding:16px 22px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.no{grid-row:1/3;align-self:center;font-size:13px;color:var(--sub);width:3.4em}
+.no b{font-size:15px;color:var(--ink);margin-right:3px}
+.tt{font-weight:700;font-size:17px}
+.mt{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;background:var(--red);display:inline-block}
+.foot{padding:24px 22px calc(32px + var(--bot));font-size:13px;color:var(--sub);border-top:1px solid var(--line);margin:0}
+.foot a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:var(--top)}
+.in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;height:52px;padding:0 6px}
+.back,#aa{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0 10px;color:var(--ink);text-decoration:none;font-size:15px}
+#aa{font-family:'Gowun Batang',serif;font-weight:700;font-size:18px}
+#aa[aria-expanded=true]{color:var(--red)}
+.bt{text-align:center;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt .px{font-size:11px;margin-right:3px}
+.pg{height:3px;background:var(--line)}.pg i{display:block;height:100%;width:0;background:var(--red)}
+.panel{padding:14px 18px 16px;border-top:1px solid var(--line);display:grid;gap:12px}
+.panel[hidden]{display:none}
+.row{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:10px;font-size:14px;color:var(--sub)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--ink)}
+.seg button{min-height:44px;font-size:15px;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.txt{padding:30px 22px 10px;font-family:var(--ff);font-size:var(--fs);line-height:1.85;word-break:keep-all;overflow-wrap:anywhere}
+.eh{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:28px;line-height:1.15;margin:0 0 32px;text-wrap:balance}
+.eh .px{font-size:20px;color:var(--red);margin-right:4px}
+.txt p{margin:0 0 1.15em}
+.txt .sfx{font-weight:700;margin:1.7em 0}
+.brk{display:flex;justify-content:center;margin:2.4em 0;color:var(--sub)}
+.mini{width:22px;height:auto}
+.end{padding:10px 22px calc(40px + var(--bot))}
+.nl{font-size:13px;color:var(--sub);margin:24px 0 10px;border-top:1px solid var(--line);padding-top:24px}
+.nx{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 18px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:16px;box-shadow:4px 4px 0 var(--red)}
+.nx .px{font-size:12px;margin-right:3px}
+.sm{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:16px;color:var(--sub);font-size:14px}
+.fin{background:#141414;color:#fff;margin:24px -22px 30px;padding:60px 22px 50px;text-align:center}
+.fa{width:min(60vw,230px);height:auto;color:#fff;display:block;margin:0 auto 30px}
+.fin h2{font-size:42px;margin:0;line-height:1.05}
+.kk{margin:18px 0 0;color:#9d9d9d;font-size:14px}
+.lock,.lock body{overflow:hidden;height:100%}
+#reader[hidden]{display:none}
+#reader.pm{height:100svh;display:flex;flex-direction:column}
+.pm .bar{position:relative;flex:none}
+.pm .view{flex:1;overflow:hidden;padding:0 22px var(--bot);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.pm .flow{height:100%;column-fill:auto;transition:transform .3s ease}
+@media(prefers-reduced-motion:reduce){.pm .flow{transition:none}}
+.pm .txt{padding:26px 0 0}
+.pm .txt p{orphans:2;widows:2}
+.pm .end{padding:0 0 24px}
+.pm .eh,.pm .fin,.pm .nx,.pm .sm,.pm .nl{break-inside:avoid}
+.pm .fin{margin:16px 0 24px}
+</style>
+</head>
+<body>
+<p class="note">이 페이지는 휴대폰 화면에 맞춰 만들었어요. 휴대폰으로 열어 읽어 주세요.</p>
+<div class="app">
+<section id="home">
+<div class="cover">
+<p class="k" id="k">웹소설 · 전 5화</p>
+<div id="ca"></div>
+<h1 class="hd">먹을까 말까</h1>
+<p class="lede">먹을 수 있는 게 사과밖에 남지 않은 세상. 그런데 그 사과를 먹어도 되는지 알 수가 없다.</p>
+<a class="cta" id="go" href="#ep-1">1화부터 읽기</a>
+</div>
+<p class="lh">목록</p>
+<ol class="list" id="list"></ol>
+</section>
+<section id="reader" hidden>
+<header class="bar">
+<div class="in">
+<a class="back" href="#home" aria-label="목록으로">← 목록</a>
+<div class="bt"><span class="px" id="bn">1</span>화 <span id="bt"></span></div>
+<button id="aa" aria-expanded="false" aria-controls="panel" aria-label="보기 설정">Aa</button>
+</div>
+<div class="panel" id="panel" hidden>
+<div class="row">보기<div class="seg" id="md"><button data-v="0">넘김</button><button data-v="1">스크롤</button></div></div>
+<div class="row">글자 크기<div class="seg" id="fs"><button data-v="0">작게</button><button data-v="1">보통</button><button data-v="2">크게</button></div></div>
+<div class="row">글꼴<div class="seg" id="ff"><button data-v="0">고딕</button><button data-v="1" style="font-family:'Gowun Batang',serif">명조</button></div></div>
+</div>
+<div class="pg"><i id="pg"></i></div>
+</header>
+<div class="view" id="view"><div class="flow" id="flow">
+<article class="txt" id="txt"></article>
+<div class="end" id="end"></div>
+</div></div>
+</section>
+</div>
+<script>
+{
+const E=[
+{t:'그런 사과가 지금',b:`
+사과는 원래 좀 수상한 과일이다.
+백설공주는 사과 한 입에 쓰러졌다. 아담과 하와는 사과 하나 때문에 낙원에서 쫓겨났다. 엄밀히 말하면 선악과가 사과라는 말은 어디에도 없다지만, 다들 사과로 그리니까 이제 와서 억울해 봤자 소용없다.
+트로이 전쟁도 따지고 보면 '가장 아름다운 여신에게'라고 적힌 황금사과 하나에서 시작됐다. 뉴턴은 떨어지는 사과를 보고 만유인력을 떠올렸다는데, 나는 그 얘기를 들을 때마다 머리에 안 맞은 게 다행이라는 생각부터 든다.
+유혹, 금기, 죽음, 분쟁, 깨달음. 인류가 사과에 갖다 붙인 의미를 늘어놓으면 대충 이렇다. 과일 하나가 감당하기엔 좀 과하다.
+그런 사과가 지금,
+내 손에 있다.
+고개를 들면 보이는 건 무너진 육교, 간판이 반쯤 떨어진 편의점, 유리창이 전부 깨진 아파트. 하늘은 쓸데없이 맑다. 세상이 망했는데 날씨가 좋으면 이상하게 더 억울하다.
+손바닥 위의 사과는 빨갛고, 동그랗고, 윤기가 흐른다. 아주 맛있어 보인다.
+문제는 이게 먹어도 되는 사과인지 아닌지 모른다는 거다.
+……어쩌다 이렇게 됐더라.
+---
+그날도 테레비가 켜져 있었다.
+우리 집 테레비는 누가 보든 말든 항상 켜져 있다. 엄마 말로는 집에 사람 소리가 나야 덜 적적하단다. 그래서 그날 아침도 뉴스 앵커의 또랑또랑한 목소리를 반찬 삼아 밥을 먹었다.
+계란말이, 김치, 어제 먹다 남은 제육볶음. 지극히 평범한 아침상이었다. 지금 생각하면 눈물 나게 호화로운 식단이지만.
+「……일부 지역에서 원인 불명의 작물 고사 현상이……」
+나는 밥을 씹으며 휴대폰을 넘겼다. 단톡방은 시험 얘기로 시끄러웠다.
+「……대형 마트 식품 코너가 하룻밤 사이에……」
+설거지를 하고, 씻고, 버스를 탔다. 버스 라디오에서도 비슷한 소리가 흘러나왔다. 점심엔 편의점 앞 TV에서, 저녁엔 식당 벽걸이 TV에서.
+「……정부는 국민 여러분께 침착하게……」
+「……사재기를 자제해 주시기……」
+「……현재까지 확인된 유일한 식량은……」
+소리가 자꾸 겹쳤다. 겹치고, 또 겹치고, 나중에는 무슨 말인지도 모르게 웅웅거렸다.
+그리고 정신을 차려 보니 세상이 망해 있었다. 아니, 진짜로. 그렇게 됐다.
+현재 지구는 식량 소멸에 의한 전 세계 단위의 이례적인 식량난을 앓고 있다. 엄밀히 말하자면 ｢사과 이외의｣ 식량 소멸이다.
+어느 날 자고 일어났더니 냉장고가 텅 비어 있었다. 꿈인가 싶었는데 다른 집도 다 그렇댄다.
+농사를 지어도 자라지 않는다. 마트에 가도 먹을거리를 살 수 없다. 보존식품은 포장 껍데기만 남았다. 소량의 분유와 이유식은 남았다고 하는데, 그렇다고 다 큰 어른이 분유를 뺏어 먹을 수는 없지 않은가…….
+정상적으로 구할 수 있는 음식은 전부 사라지고 말았다.
+사과만 빼고.
+그 뒤로 일어난 일은, 음. 굳이 길게 말하고 싶지 않다. 폭동이 있었고, 사재기가 있었고, 사과 농장 주인들이 하루아침에 재벌이 됐다가 또 하루아침에 아무것도 아니게 됐다. 뉴스는 어느 날부터 나오지 않았다. 테레비도 더는 켜지지 않았다.
+과감하게 생략하자. 세상 망하는 이야기는 원래 다 비슷비슷하다.
+그 결과가 이것이다.`},
+{t:'먹어도 되는 사과',b:`
+지금 내게 남은 먹을거리는 물, 그리고 사과뿐이다.
+사과만 남았다고 하면 다들 "그래도 사과라도 있으니 다행이네" 한다. 나도 처음엔 그렇게 생각했다. 사과 좋잖아. 비타민도 있고 식이섬유도 있고. 아침 사과는 금사과라던데.
+그런데 이 사과들은 그냥 사과가 아니었다.
+어떤 사과는 먹으면 배가 부르다. 어떤 사과는 먹으면 사흘 내내 배가 아프다. 어떤 사과는 먹으면 기분이 좋아지고, 어떤 사과는…… 먹으면 그대로 끝이다. 쓰러져서 다시 일어나지 않는다.
+그리고 그 차이를 겉보기로는 알 수가 없다.
+방법이 아예 없는 건 아니다. 엄중한 정밀 분석을 거치면 확인할 수 있다고 한다. 성분을 분해하고, 분광기가 어쩌고, 질량 분석이 저쩌고. 근데 그런 나사급 장비가 집집마다 있는 것도 아니고. 나 같은 서민은 한정된 조건에서 알아서 잘 챙겨 먹어야 한다.
+세상이 망해도 서민은 서민이다. 이건 좀 서럽다.
+---
+다행히 사과는 썩어 날 만큼 많다.
+진짜다. 길을 걸으면 사과가 있다. 골목에도 있고, 버려진 차 보닛 위에도 있고, 놀이터 미끄럼틀 끝에도 하나 얌전히 놓여 있다. 분명 어제 다 주워 갔는데 오늘 가 보면 또 있다.
+매번 어디서 샘솟는 건지 모르겠다.
+가끔은 누가 일부러 깔아 두는 게 아닐까 싶다. 내가 앞으로 걸어갈 때마다 딱 맞춰서, 화면 오른쪽 끝에서 하나씩 굴러 나오는 것처럼.
+……무슨 소리야. 화면은 무슨 화면. 배가 고프니까 별생각이 다 든다.
+---
+그래도 인류가 손 놓고 있었던 건 아니다.
+뭔 걸출한 연구원들이 달라붙어서 도감을 만드는 데까지는 성공했다. 이름하여 『사과 판별 도감』. 정부가 마지막으로 한 일 중 제일 쓸모 있는 일이었다. 아마 마지막이라서 쓸모 있었을 거다.
+도감에 따르면 사과는 생김새로 어느 정도 짐작할 수 있다.
+꼭지가 곧고 윤기가 도는 사과는 안전할 확률이 높다. 표면이 쭈글쭈글한 사과는 맛은 없어도 대체로 무난하다. 껍질이 유난히 까만 사과는 도박이다. 벌레 먹은 사과는…… 벌레가 먹고 살았으면 괜찮은 거 아니냐는 의견과, 그 벌레가 지금 어디 있는지 생각해 보라는 의견이 팽팽하다.
+그리고 그 옆에 숫자가 붙어 있다. 이런 모양은 안전 몇 퍼센트, 위험 몇 퍼센트. 저런 모양은 몇 퍼센트, 몇 퍼센트.
+문제는 '높다'가 '확실하다'는 아니라는 거다. 안전 97퍼센트라는 건, 백 명이 먹으면 세 명은 운이 없다는 뜻이다. 그리고 나는 살면서 운이 좋았던 적이 없다. 뽑기를 하면 늘 꽝이었고, 경품 추첨은 꼭 내 앞 사람에서 끝났다.
+나는 손에 든 사과와 도감 그림을 몇 번이고 번갈아 봤다. 꼭지, 곧다. 윤기, 있다. 크기, 적당하다. 반점, 없다.
+안전할 확률 97퍼센트.
+3퍼센트는 신경 쓰지 말자. 신경 쓰면 진다.
+……
+@아삭.`},
+{t:'안전한 사과가 사라졌다',b:`
+다행히 이번에도 살았다.
+사과만 남은 세상에서 사람들이 사과를 대하는 방식은 크게 몇 가지로 나뉜다. 한동안 할 일이 없어서 동네를 돌며 사람들을 관찰한 적이 있다. 거창하게 말하면 현장 조사고, 솔직히 말하면 남이 뭐 먹나 구경한 거다.
+첫 번째, 안전한 사과만 먹으며 연명하는 타입.
+도감 맨 위 칸, '안전 등급' 사과만 골라 먹는다. 아랫집 아저씨가 그랬다. 그 사과를 찾으려고 하루에 몇 시간씩 걷는다. 덕분에 아저씨는 세상이 망하기 전보다 건강해졌다. 살도 빠지고 혈압도 정상이 됐단다. 아이러니하다.
+두 번째, 가능한 한 먹지 않고 버티는 타입.
+안 먹으면 나쁜 사과에 걸릴 일도 없다는 논리다. 틀린 말은 아니다. 대신 굶어 죽을 확률이 100퍼센트로 올라간다는 게 문제지. 이 타입은 대체로 오래가지 못한다.
+그중에 유독 기억에 남는 사람이 있다. 공원 벤치에 앉아 사과 하나를 두 손으로 꼭 쥐고 있던 사람. 내가 지나갈 때도, 한 시간 뒤에 돌아올 때도 같은 자세였다.
+"안 드세요?"
+"……먹어야 하는데."
+"그럼 드시죠."
+"근데 이게 아니면 어떡해요?"
+그 사람은 사과를 들었다 놨다, 들었다 놨다 했다. 그날 해가 질 때까지 결국 한 입도 못 먹었다. 나는 그 사람이 참 우유부단하다고 생각했다. 속으로 좀 답답해하기도 했다. 그때는.
+세 번째, 완전히 운에 맡기는 타입.
+도감 같은 건 안 본다. 눈에 보이는 대로 집어서 먹는다. "죽을 놈은 죽고 살 놈은 산다"가 이 사람들 신조다. 화끈하다. 존경스럽기도 하다. 따라 하고 싶지는 않다.
+네 번째, 운이 좋아 지금까지 살아남은 케이스.
+세 번째 타입 중에 아직 살아 있는 사람들이다. 이 사람들은 대체로 자기가 운이 좋은 게 아니라 '사과 보는 눈'이 있다고 믿는다. 그리고 그 믿음을 남들에게 열심히 전파한다. 생존자 편향의 교과서 같은 사람들이다. 물론 면전에서 그렇게 말하진 않았다. 나는 갈등을 싫어한다.
+그 밖에도 사과를 갈아서 주스로만 마시는 사람, 먹기 전에 기도를 서른 번 하는 사람, 남이 먹고 멀쩡했던 사과 바로 옆에 있던 것만 먹는 사람, 기타 등등. 어쩌고저쩌고.
+그럼 나는? 나는 첫 번째와 두 번째 사이 어디쯤이다. 안전한 사과를 찾아다니고, 못 찾으면 버틴다. 제일 소심하고, 제일 평범한 방식이다.
+---
+새 사과를 하나 들어 본다.
+빨갛다. 동그랗다. 꼭지가 살짝 휘었다. 도감을 펼친다. 휜 꼭지는, 어디 보자. 안전 81퍼센트.
+81퍼센트라. 애매하다. 시험 점수로 치면 B 정도. 인생을 걸기엔 좀 모자란 점수다.
+이게 뭐라고.
+고작 과일 하나 고르는 게 뭐라고. 선택이 뭐라고, 우리를 이렇게까지 괴롭히는 걸까.
+예전엔 하루에도 수십 번 선택을 했다. 점심 뭐 먹지, 짜장이냐 짬뽕이냐, 이 옷 살까 말까, 오늘 공부할까 말까. 그땐 그게 고민인 줄 알았다. 짬뽕을 골라서 망해 봤자 저녁에 짜장을 먹으면 그만이었는데.
+지금은 한 번 잘못 고르면 다음이 없다.
+나는 81퍼센트짜리 사과를 내려놓았다.
+---
+사실 지금 나는 아주 중요한 상황에 직면해 있다.
+내가 그동안 먹어 온 사과는 딱 한 종류였다. 도감 첫 장, 맨 위 칸에 있는 사과. 꼭지가 곧고 윤기가 돌고 잎이 하나 달린, 안전 확률 97퍼센트짜리. 나는 그걸 '1등 사과'라고 불렀다.
+그 사과가 사라졌다.
+처음엔 운이 없는 줄 알았다. 이 동네에서만 안 보이나 싶어서 옆 동네까지 갔다. 그다음 동네도 갔다. 다리를 건너 강 건너편까지 갔다. 없었다. 까만 사과, 쭈글쭈글한 사과, 벌레 먹은 사과는 여전히 발에 채이도록 많은데, 1등 사과만 하나도 없었다.
+아랫집 아저씨를 찾아갔다. 첫 번째 타입, 안전한 사과만 먹던 사람.
+아저씨네 집 문은 열려 있었고, 아저씨는 없었다. 어디로 갔는지는 모른다. 묻지 않기로 했다.
+그래서 나는 선택하지 않기로 했다.
+정확히는 선택을 미뤘다. 1등 사과가 다시 나타날 때까지 버티기로. 사과가 그렇게 샘솟는데, 언젠가는 또 나오겠지. 두 번째 타입이 오래 못 간다는 건 내가 직접 관찰해서 알고 있었지만, 나는 좀 다를 거라고 생각했다. 사람은 원래 자기만 다를 거라고 생각한다.
+하루가 지났다. 물만 마셨다.
+이틀이 지났다. 물이 맛있어지기 시작했다.
+사흘째에는 길가의 사과들이 나를 보고 웃는 것 같았다. 까만 사과가 특히 능글맞게 웃었다.
+나흘째.
+아, 걸을 힘도 없다.
+다리가 내 다리 같지 않다. 벽에 기대 앉았더니 다시 일어날 수가 없다. 하늘은 오늘도 쓸데없이 맑다.
+이대로 죽나.
+사과 하나 못 골라서. 나쁜 사과를 먹어서도 아니고, 고르지 못해서 죽는다니. 묘비명으로 쓰기엔 좀 창피한데.
+@"저기!"
+누군가 나를 불렀다.`},
+{t:'골라야 해',b:`
+간신히 고개를 들었다. 낯익은 얼굴이었다.
+공원 벤치. 사과를 들었다 놨다 하던 사람. 해가 질 때까지 한 입도 못 먹던, 그 우유부단한 사람.
+살아 있었구나. 솔직히 제일 먼저 사라질 줄 알았는데. 죄송합니다, 속으로만 그렇게 생각했어요.
+그 사람이 내 앞에 쭈그려 앉았다. 그때보다 훨씬 말랐지만 눈빛이 달랐다. 뭐랄까, 뭔가를 끝낸 사람의 얼굴이었다.
+"괜찮아요? 얼굴이 완전 사과 속살 색인데."
+"……그게 무슨 색인데요."
+"허여멀건 색이요."
+"……갈변 전이라 다행이네요."
+농담할 힘은 남아 있는 걸 보니 아직 덜 죽었나 보다.
+"나 기억나요? 공원에서."
+"……네. 사과 하나 붙잡고 하루 종일."
+"그거요. 그 뒤로도 한참 그랬어요. 이거 먹을까, 말까. 저거 먹을까, 말까. 고르다가 해 지고, 고르다가 또 해 뜨고."
+그 사람이 피식 웃었다.
+"그러다 쓰러졌어요. 지금 그쪽처럼."
+"……"
+"그때 깨달았어요."
+그 사람이 내 눈을 똑바로 봤다.
+"살아가려면 선택을 안 할 수는 없어요. 안 고르는 것도 결국 고르는 거더라고요. 굶는 쪽으로. 그러니까 무조건, 뭔가 골라야 해요."
+머리를 한 대 맞은 것 같았다. 뉴턴도 이런 기분이었을까. 아니, 뉴턴은 사과에 안 맞았다고 했지.
+안 고르는 것도 고르는 거다.
+나는 지난 나흘 동안 아무것도 선택하지 않았다고 생각했다. 그런데 사실은 매일 아침 선택하고 있었다. 굶기로. 버티기로. 1등 사과가 아니면 아무것도 안 먹기로. 그건 안전한 선택이 아니라, 그냥 제일 느리게 끝나는 선택이었다.
+"그럼, 잘 골라요."
+그 사람은 일어나서 가 버렸다. 뒤도 안 돌아보고. 멋있는 척은. 근데 좀 멋있긴 했다.
+---
+나는 떨리는 손으로 도감을 펼쳤다. 그리고 담벼락 아래, 손 닿는 곳에 굴러 있던 사과 하나를 집었다.
+살짝 납작하고, 꼭지 옆에 작은 점이 하나. 도감을 넘긴다. 넘긴다. 찾았다.
+위험 11퍼센트.
+11퍼센트. 열 번 중에 한 번 조금 넘게. 89퍼센트는 괜찮다는 거다. 시험으로 치면 B+. 아까 그 81점짜리보다 높다. 그럼 아까 그건 왜 안 먹었냐고 물으면 할 말은 없다. 그땐 배가 덜 고팠다.
+모험을 좀 해 볼까 싶다.
+11퍼센트면 괜찮겠지.
+내가 운이 없긴 해도, 11퍼센트에 걸릴 만큼은 아니겠지. 아마.
+눈을 꼭 감았다.
+@아삭.`},
+{t:'후식',b:`
+달다.
+생각보다 훨씬 달다. 나흘 만에 먹는 음식이라 그런가, 과즙이 혀끝에서부터 온몸으로 퍼지는 느낌이었다.
+아, 살았다—
+@두근.
+……응?
+@두근. 두근.
+심장이 이상하게 크게 뛴다. 귀 안쪽에서 누가 북을 치는 것 같다. 손끝이 차가워진다. 사과가 손에서 미끄러져 데굴데굴 굴러간다.
+@쿵.
+내가 쓰러지는 소리였다.
+아.
+이거, 즉사 사과다.
+11퍼센트. 그래, 내가 언제 운이 좋았던 적이 있었나. 경품 추첨은 늘 내 앞에서 끝났지.
+시야가 비틀거린다. 하늘이 기울어진다. 쓸데없이 맑은 하늘. 끝까지 맑네, 진짜.
+눈이 감긴다.
+감긴다.
+감긴……
+@쿠당탕탕!
+---
+"아야!"
+엉덩이가 아팠다. 엉덩이만이 아니라 온몸이 다 아팠다. 눈을 떠 보니 천장이 보였다. 익숙한 천장. 어릴 때 몰래 붙인 야광 별 스티커가 아직 두어 개 남아 있는, 우리 집 천장.
+나는 침대 아래 방바닥에 이불째로 굴러떨어져 있었다.
+"얘는 무슨 잠버릇이 그 모양이니. 아랫집에서 올라오겠다."
+방문 틈으로 엄마 얼굴이 쑥 들어왔다. 앞치마를 두르고, 국자를 든 채로.
+"……엄마?"
+"그럼 엄마지, 누구야. 밥 먹어. 다 식는다."
+꿈인가?
+꿈이었나.
+볼을 꼬집어 봤다. 아팠다. 근데 꿈에서 볼 꼬집으면 안 아프다는 거, 그거 누가 확인해 본 거지?
+---
+식탁에는 계란말이와 김치와 제육볶음이 있었다. 테레비가 켜져 있었다. 앵커가 오늘은 전국이 대체로 맑겠다고 했다. 사과 얘기는 없었다.
+나는 숟가락을 든 채 한참을 멍하니 있었다.
+"왜, 입맛 없어?"
+"아니…… 나 안 좋은 꿈 꿨어."
+"무슨 꿈?"
+"세상에 먹을 게 사과밖에 없는 꿈."
+"그게 뭐가 안 좋아. 사과 좋잖아."
+"……그 사과가 좀, 그런 사과였어."
+엄마가 혀를 찼다.
+"맨날 밤늦게까지 게임만 하고 자니까 그렇지."
+"그런가……"
+그런가. 그런가 보다. 생각해 보니 어젯밤에도 새벽까지 했다. 사과 주워 먹는, 그 게임.
+"그래, 게임 좀 줄일게."
+"말만."
+"진짜로."
+엄마가 웃었다. 나도 웃었다. 계란말이는 따뜻했고, 김치는 시었고, 제육볶음은 어제보다 맛있었다. 별것 아닌 아침이었다. 별것 아닌 아침이라서 좋았다.
+밥을 다 먹고 일어나려는데, 엄마가 나를 불렀다.
+"참, 후식 먹어."
+엄마가 내 얼굴 앞으로 무언가를 쑥 내밀었다.
+빨갛고, 동그랗고, 윤기가 흐르는.
+사과였다.
+사과가 딱 내 눈앞에 떠 있었다. 엄마 얼굴이 사과에 가려 보이지 않았다. 사과 너머에서 엄마 목소리만 들렸다.
+"먹어."
+나는 사과를 바라봤다. 사과도 나를 바라보는 것 같았다.
+꼭지, 곧다. 윤기, 있다. 크기, 적당하다. 반점—
+……`}
+];
+const AP=['......s......','......s.LLL..','..####.####..','.###########.','##w##########','#w###########','#############','#############','.###########.','.###########.','..#########..','...###.###...'];
+const apple=c=>{let r='';AP.forEach((row,y)=>[...row].forEach((ch,x)=>{const f=ch==='#'?'var(--red)':ch==='w'?'#fff':ch==='s'||ch==='L'?'currentColor':'';if(f)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));return `<svg class="${c}" viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=b=>b.split('\n').map(s=>s.trim()).filter(Boolean);
+const count=b=>lines(b).filter(l=>l!=='---').map(l=>l.replace(/^@/,'')).join(' ').length;
+const round=n=>(Math.round(n/100)*100).toLocaleString('ko-KR');
+const FS=[16,18,21];
+const FF=["'Noto Sans KR',sans-serif","'Gowun Batang',serif"];
+const K='mm-novel-v1';
+let S={last:-1,read:[],fs:1,ff:0,md:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let cur=-1,pg=0,pages=1,W=0;
+const G=44;
+const total=E.reduce((a,e)=>a+count(e.b),0);
+$('#ca').innerHTML=apple('big');
+$('#k').textContent=`웹소설 · 전 ${E.length}화 · 약 ${round(total)}자`;
+const mark=(id,v)=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));
+const paged=()=>S.md===0&&cur>=0;
+function apply(){
+document.documentElement.style.setProperty('--fs',FS[S.fs]+'px');
+document.documentElement.style.setProperty('--ff',FF[S.ff]);
+mark('#fs',S.fs);mark('#ff',S.ff);mark('#md',S.md);
+$('#reader').classList.toggle('pm',S.md===0);
+document.documentElement.classList.toggle('lock',paged());
+}
+function layout(keep){
+const f=$('#flow');
+if(!paged()){f.removeAttribute('style');return}
+const r=keep&&pages>1?pg/(pages-1):0;
+W=$('#view').clientWidth-44;
+f.style.width=W+'px';f.style.columnWidth=W+'px';f.style.columnGap=G+'px';
+f.style.transition='none';f.style.transform='translateX(0)';
+const x=$('#sen').getBoundingClientRect().left-f.getBoundingClientRect().left;
+pages=Math.max(1,Math.floor((x+1)/(W+G))+1);
+turn(Math.round(r*(pages-1)),true);
+}
+function turn(n,now){
+const f=$('#flow');
+pg=Math.max(0,Math.min(pages-1,n));
+f.style.transition=now?'none':'';
+f.style.transform=`translateX(${-pg*(W+G)}px)`;
+if(now){void f.offsetWidth;f.style.transition=''}
+prog();
+}
+function next(){if(pg<pages-1)turn(pg+1);else if(cur<E.length-1)location.hash=`#ep-${cur+2}`}
+function prev(){if(pg>0)turn(pg-1)}
+function home(){
+cur=-1;
+$('#home').hidden=false;$('#reader').hidden=true;
+apply();layout();
+const go=$('#go');
+if(S.read.length>=E.length){go.textContent='처음부터 다시 읽기';go.href='#ep-1'}
+else if(S.last>=0){const n=S.read.includes(S.last)&&S.last<E.length-1?S.last+1:S.last;go.textContent=`${n+1}화부터 이어 읽기`;go.href=`#ep-${n+1}`}
+else{go.textContent='1화부터 읽기';go.href='#ep-1'}
+$('#list').innerHTML=E.map((e,i)=>`<li><a href="#ep-${i+1}"><span class="no"><b class="px">${i+1}</b>화</span><span class="tt">${esc(e.t)}</span><span class="mt">${S.read.includes(i)?'<i class="dot"></i>읽음':'약 '+round(count(e.b))+'자'}</span></a></li>`).join('');
+document.title='먹을까 말까 · 웹소설';
+window.scrollTo(0,0);
+}
+function reader(i){
+cur=i;S.last=i;save();pg=0;pages=1;
+const e=E[i];
+$('#home').hidden=true;$('#reader').hidden=false;
+apply();
+$('#bn').textContent=i+1;$('#bt').textContent=e.t;
+$('#txt').innerHTML=`<h2 class="eh"><span class="px">${i+1}</span>화 · ${esc(e.t)}</h2>`+lines(e.b).map(l=>l==='---'?`<div class="brk">${apple('mini')}</div>`:l[0]==='@'?`<p class="sfx">${esc(l.slice(1))}</p>`:`<p>${esc(l)}</p>`).join('');
+$('#end').innerHTML=(i<E.length-1
+?`<p class="nl">다음 화</p><a class="nx" href="#ep-${i+2}"><span><b class="px">${i+2}</b>화 · ${esc(E[i+1].t)}</span><span aria-hidden="true">→</span></a><a class="sm" href="#home">목록으로</a>`
+:`<div class="fin">${apple('fa')}<h2 class="hd">《먹을까 말까》</h2><p class="kk">끝</p></div><a class="nx" href="#ep-1"><span>처음부터 다시 읽기</span><span aria-hidden="true">↺</span></a><a class="sm" href="#home">목록으로</a>`)+'<span id="sen"></span>';
+document.title=`${i+1}화 · 먹을까 말까`;
+window.scrollTo(0,0);
+layout(false);
+prog();
+}
+function prog(){
+if(cur<0)return;
+let p;
+if(S.md===0)p=pages>1?pg/(pages-1):1;
+else{const h=document.documentElement.scrollHeight-innerHeight;p=h>0?Math.min(1,Math.max(0,scrollY/h)):1}
+$('#pg').style.width=(p*100)+'%';
+if(p>.96&&!S.read.includes(cur)){S.read.push(cur);save()}
+}
+function route(){
+const m=location.hash.match(/^#ep-(\d+)$/);
+const i=m?+m[1]-1:-1;
+if(i>=0&&i<E.length)reader(i);else home();
+}
+const pick=(id,key)=>$(id).addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S[key]=+b.dataset.v;save();apply();if(key==='md'){window.scrollTo(0,0);pg=0;layout(false)}else layout(true);prog()});
+pick('#md','md');pick('#fs','fs');pick('#ff','ff');
+$('#aa').addEventListener('click',()=>{const p=$('#panel');p.hidden=!p.hidden;$('#aa').setAttribute('aria-expanded',!p.hidden);layout(true)});
+const v=$('#view');
+let sx=0,sy=0,sw=false;
+v.addEventListener('touchstart',ev=>{const t=ev.touches[0];sx=t.clientX;sy=t.clientY;sw=false},{passive:true});
+v.addEventListener('touchend',ev=>{if(!paged())return;const t=ev.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){sw=true;if(dx<0)next();else prev()}},{passive:true});
+v.addEventListener('click',ev=>{if(!paged())return;if(sw){sw=false;return}if(ev.target.closest('a,button'))return;const r=v.getBoundingClientRect();if(ev.clientX-r.left<r.width/3)prev();else next()});
+addEventListener('keydown',ev=>{if(!paged())return;if(ev.key==='ArrowRight')next();else if(ev.key==='ArrowLeft')prev()});
+addEventListener('scroll',()=>{if(!paged())prog()},{passive:true});
+addEventListener('resize',()=>{layout(true);prog()});
+addEventListener('hashchange',route);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>layout(true));
+apply();
+route();
+}
+</script>
+</body>
+</html>

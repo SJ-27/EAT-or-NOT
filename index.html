@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>먹을까 말까 모음</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game's world, quiet 1-bit
+   IDEA the whole IP is one walk; each medium is a distance sign along the road, one for each of the seven apple looks
+   PICTURE a wide pixel road: the walker passes seven signposts, each with its own apple, stopping to think at each
+   COLOUR pure white ground, black ink, nothing else (the original is 1-bit)
+   TYPE Silkscreen for numbers and distances + Nanum Gothic Coding for everything Korean
+   LAYOUT title, road full width, a sign grid (game 2fr spanning two rows + six media 3x2), then shelves and a small 'more' list */
+:root{color-scheme:light;--ink:#000;--paper:#fff;--ko:'Nanum Gothic Coding',ui-monospace,'Apple SD Gothic Neo','Malgun Gothic',monospace;--px:'Silkscreen','Nanum Gothic Coding',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--ko);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1120px;margin:0 auto}
+header.band{padding-block:clamp(28px,4vw,52px) 18px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0}
+header p{margin:8px 0 0;font-size:17px;max-width:36em}
+.road{border-block:3px solid var(--ink);margin-top:22px}
+.fig{position:relative;height:clamp(150px,22vw,250px)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.signs{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));grid-template-rows:auto auto;border-top:3px solid var(--ink)}
+.sign{display:grid;align-content:center;gap:0;padding:10px 8px 12px;text-align:center;color:var(--ink);text-decoration:none;border-left:3px solid var(--ink)}
+.sign:nth-child(n+5){border-top:3px solid var(--ink)}
+.sign b{font-size:15px;line-height:1.3}
+.sign span{font-family:var(--px);font-size:12px}
+.sign:hover,.sign.on{background:var(--ink);color:var(--paper)}
+.sign.go{grid-row:span 2;border-left:0;background:var(--ink);color:var(--paper);padding:18px 16px}
+.sign.go b{font-size:clamp(20px,2.6vw,28px)}
+.sign.go.on{background:var(--ink);color:var(--paper)}
+.sign.go:hover{background:var(--paper);color:var(--ink)}
+.sign:focus-visible,.card a:focus-visible,.more a:focus-visible{outline:3px dashed var(--ink);outline-offset:-6px}
+main.band{padding-block:clamp(36px,5vw,64px)}
+.shelf{display:grid;grid-template-columns:13em minmax(0,1fr);gap:16px 32px;padding-block:24px;border-bottom:3px solid var(--ink);scroll-margin-top:16px}
+.shelf:first-child{padding-top:0}
+.head{display:grid;align-content:start;gap:4px}
+.head span{font-family:var(--px);font-size:13px}
+.head h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0}
+.links{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;justify-items:start}
+.links a,.links span{display:inline-block;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 12px;white-space:nowrap}
+.links a:hover{background:var(--ink);color:var(--paper)}
+.links a:active{transform:translate(3px,3px);box-shadow:none}
+.links span{border-style:dashed;box-shadow:none;font-weight:400}
+.links span small,.links a small{font-size:12px;margin-left:6px}
+.links a .wip{font-weight:400}
+.note{display:grid;border:3px solid var(--ink);margin:0;align-self:start}
+.note div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;padding:10px 14px}
+.note div+div{border-top:2px solid var(--ink)}
+.note dt{font-size:13px;font-weight:700;padding-top:2px}
+.note dd{margin:0;font-size:15px;line-height:1.55}
+.more{display:grid;grid-template-columns:13em minmax(0,1fr);gap:14px 32px;padding-block:28px 0}
+.more h2{font-size:20px;margin:0}
+.more ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.more a,.more .soon{display:inline-block;border:2px solid var(--ink);padding:5px 12px;font-weight:700;color:var(--ink);text-decoration:none;font-size:15px}
+.more a:hover{background:var(--ink);color:var(--paper)}
+.more .soon{border-style:dashed;font-weight:400}
+footer.band{padding-block:32px 40px}
+footer .inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;border-top:3px solid var(--ink);padding-top:10px}
+@media(max-width:720px){.shelf,.more{grid-template-columns:1fr;gap:14px}}
+@media(max-width:600px){.note div{grid-template-columns:1fr;gap:2px}.links{grid-auto-flow:row}}
+@media(max-width:600px){.signs{grid-template-columns:repeat(2,minmax(0,1fr))}.sign.go{grid-row:auto;grid-column:1/-1}.sign{border-top:3px solid var(--ink)}.sign.go{border-top:0}.sign:nth-child(even){border-left:0}.fig{height:150px}}
+</style>
+
+<header class="band">
+  <div class="inner">
+    <h1>먹을까 말까</h1>
+    <p>먹을까, 말까. 계속 그것만 고민하는 이야기.</p>
+  </div>
+</header>
+
+<div class="road">
+  <div class="fig"><canvas id="road" aria-label="캐릭터가 길을 걸으며 사과가 놓인 이정표 일곱 곳에서 멈춰 고민하는 장면"></canvas></div>
+  <nav class="signs" id="signs" aria-label="매체 바로 가기"></nav>
+</div>
+
+<main class="band"><div class="inner">
+  <div id="shelves"></div>
+  <section class="more" aria-labelledby="more-h">
+    <h2 id="more-h">그 밖에</h2>
+    <ul>
+      <li><a href="https://claude.ai/artifact/Ucr7jcxKLqDCQ4vkwBNZAq" target="_blank" rel="noopener">제작 비하인드</a></li>
+      <li><span class="soon">캐릭터 설정화 · 준비 중</span></li>
+      <li><span class="soon">키비주얼 갤러리 · 준비 중</span></li>
+    </ul>
+  </section>
+</div></main>
+
+<footer class="band"><div class="inner"><span>먹을까 말까</span><span>먹을까, 말까. 계속 그것만 고민하는 이야기.</span></div></footer>
+
+<script>
+{
+const A='https://claude.ai/artifact/';
+const GAME='game/';
+const SHELVES=[
+  {id:'game',m:'0m',name:'게임',look:'shine',note:["다른 걸 다 걷어낸 채 '먹을지 말지' 하나만 계속 고민하는 경험.", "보는 게 아니라 직접 고르고, 그 결과를 내 캐릭터가 그대로 받아요. 그사이에도 시간은 흘러요.", "제한 시간 안에 먹기·구워 먹기·삶아 먹기·지나치기 중 하나를 고르게 했어요. 사과 모양은 힌트일 뿐, 효과는 먹어 봐야 알아요."],items:[{l:'게임 하러 가기',u:GAME},{l:'게임 소개',u:'info/'},{l:'음악 감상실',u:'music/'}]},
+  {id:'novel',m:'48m',name:'소설',look:'dots',note:["고르는 사람의 머릿속.", "한 화씩 끊어 읽고, 다음 화를 누를지 말지는 독자가 정해요. 그림 없이 문장만으로 망설임을 들려줄 수 있어요.", "웹소설 형식을 빌려 편을 나눴어요. 1인칭 시점으로, 고민하는 목소리를 직접 들려줘요."],items:[{l:'웹소설',u:'novel/',wip:1}]},
+  {id:'comic',m:'96m',name:'만화',look:'black',note:["게임이 비워 둔, 고민하는 사람 쪽의 이야기.", "칸과 칸 사이를 독자가 채우고, 읽는 속도도 독자가 정해요.", "4컷은 고민 하나를 네 칸의 기승전결로 가볍게 풀었어요. 단편은 애니메이션풍 그림으로, 게임과 달리 깊은 톤으로 한 사람의 선택을 따라가요."],items:[{l:'4컷 만화',u:A+'TnjHFcr9NRoUdR53YhYght'},{l:'스토리 단편 만화'}]},
+  {id:'film',m:'144m',name:'영상',look:'stripe',note:["사과 앞에서 망설이는 바로 그 순간.", "보는 사람이 멈추거나 고를 수 없는, 정해진 시간과 리듬이 있어요.", "트레일러는 걷고, 멈추고, 고르는 리듬을 편집으로 살렸어요. PV는 영화 타이틀 시퀀스처럼 모션그래픽으로 만들어요."],items:[{l:'트레일러',u:'trailer/'},{l:'타이틀 시퀀스 PV'}]},
+  {id:'goods',m:'192m',name:'굿즈',look:'worm',note:["일상에서 문득 마주치는 먹을까 말까.", "손에 쥐고, 쓰고, 곁에 두는 물건이에요.", "도트 사과와 캐릭터를 물건의 모양과 크기에 맞춰 옮겼어요."],items:[{l:'공식 굿즈 마켓',u:A+'2VpnfS2AJ45RMhsjPdjjMa'}]},
+  {id:'book',m:'240m',name:'레시피북',look:'wrinkle',note:["게임 속 '구워 먹기·삶아 먹기'가 실제 생활이 된다면.", "손에 쥐고 넘기며, 직접 따라 해 볼 수 있는 기록이에요.", "겨울을 난 탐사자의 일지처럼 꾸몄어요. 왼쪽엔 사과 사진, 오른쪽엔 레시피와 그날의 일기."],items:[{l:'생존자의 요리 수첩'}]},
+  {id:'board',m:'288m',name:'보드게임',look:'twin',note:["혼자 하던 고민을 여럿이 마주 앉아 하면.", "한 테이블에 모인 사람들 사이의 눈치, 숨긴 정보, 말이 있어요.", "앞면을 몰래 보고 넘기는 '패스'(거짓말 OK)와 마을 곳간을 함께 채우는 '겨울 대비'로, 내 씨앗과 모두의 곳간 사이에서 고민하게 했어요."],items:[{l:'웹에서 해 보기',u:'board/',wip:1}]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('signs').innerHTML=SHELVES.map((s,i)=>i===0
+  ?`<a class="sign go" href="${GAME}" data-i="0"><span>${s.m}</span><b>게임 하러 가기 →</b></a>`
+  :`<a class="sign" href="#${s.id}" data-i="${i}"><span>${s.m}</span><b>${esc(s.name)}</b></a>`).join('');
+const ext=u=>/^https?:/.test(u)?' target="_blank" rel="noopener"':'';
+const link=it=>it.u?`<li><a href="${it.u}"${ext(it.u)}>${esc(it.l)}${it.wip?'<small class="wip">(공사중)</small>':''} ›</a></li>`:`<li><span>${esc(it.l)}<small>준비 중</small></span></li>`;
+document.getElementById('shelves').innerHTML=SHELVES.map(s=>`<section class="shelf" id="${s.id}"><div class="head"><span>${s.m}</span><h2>${esc(s.name)}</h2><ul class="links">${s.items.map(link).join('')}</ul></div><dl class="note">${['보여주려는 것','이 매체는','이렇게 썼어요'].map((h,i)=>`<div><dt>${h}</dt><dd>${esc(s.note[i])}</dd></div>`).join('')}</dl></section>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('road'),fig=cv.parentElement,g=cv.getContext('2d');
+const H=120,GR=96;let W=480;
+const HEAD=["  ######  "," #......# "," #.#..#.# "," #......# "," #..##..# ","  ######  "];
+const BODY=["   ####   ","  ######  "," # #### # "," # #### # ","   ####   "];
+const LA=["   #  #   ","  #    #  "," ##    ## "],LB=["   #  #   ","   #  #   ","   ## ##  "];
+const BUB=[" ##### ","#..#..#","#...#.#","#..#..#","#.....#","#..#..#"," ##### ","  #    "];
+const CLOUD=["     ####       ","  ###....###    "," #..........##  ","#.............# "," ############## "];
+const TREE=["   ###   ","  #...#  "," #.....# ","#.......#","#..#....#"," #.....# ","  ##.##  ","    #    ","    #    ","    #    "];
+const APPLE=["......s.ll...","......sl.l...","...ooosooo...","..offfofffo..",".offfffffffo.","offfffffffffo","offfffffffffo","offfffffffffo","offfffffffffo",".offfffffffo.",".offfffffffo.","..offfofffo..","...ooo.ooo..."];
+const TWIN=APPLE.slice();TWIN[0]="..ll..s..ll..";TWIN[1]="...ll.s.ll...";
+const WRINKLE=[".......s.....","......s......","...ooo.ooo...","..offfofffo..",".offfffffffo.",".offfffffffo.","offfffffffffo","offfffffffffo",".offfffffffo.",".offfffffffo.","..offffffoo..","...oooooo....","............."];
+function fillPix(id,x,y){switch(id){
+  case 'black':return((x===3&&(y===4||y===5))||(x===4&&y===4))?1:0;
+  case 'dots':return((x%4===2&&y%4===1)||(x%4===0&&y%4===3))?0:1;
+  case 'stripe':return x%3===0?0:1;
+  case 'worm':return(x>=8&&x<=9&&y>=7&&y<=8)?0:1;
+  case 'twin':return(x+y)%2?1:0;
+  case 'wrinkle':return((y===5&&(x===3||x===4))||(y===6&&(x===5||x===6))||(y===7&&(x===8||x===9))||(y===9&&x>=4&&x<=6))?0:1;
+  default:return 1}}
+function apple(id,ox,oy,t){
+  const sh=id==='twin'?TWIN:id==='wrinkle'?WRINKLE:APPLE;
+  for(let y=0;y<13;y++)for(let x=0;x<13;x++){const c=sh[y][x];if(c==='.')continue;g.fillStyle=(c==='f'&&fillPix(id,x,y))?'#fff':'#000';g.fillRect(ox+x,oy+y,1,1)}
+  if(id==='shine'){const ph=Math.floor(t*3)%2,pts=ph?[[-2,3],[13,9]]:[[12,1],[-2,10]];g.fillStyle='#000';for(const[cx,cy]of pts)for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])g.fillRect(ox+cx+dx,oy+cy+dy,1,1)}
+}
+const PXF={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'4':['#.#','#.#','###','..#','..#'],'6':['###','#..','###','#.#','###'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],'m':['.....','##.#.','#.#.#','#.#.#','#.#.#']};
+const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+function spr(r,ox,oy){ox=Math.round(ox);oy=Math.round(oy);for(let y=0;y<r.length;y++)for(let x=0;x<r[y].length;x++){const c=r[y][x];if(c===' ')continue;g.fillStyle=c==='#'?'#000':'#fff';g.fillRect(ox+x,oy+y,1,1)}}
+function halo(r,ox,oy){g.fillStyle='#fff';for(let y=0;y<r.length;y++)for(let x=0;x<r[y].length;x++)if(r[y][x]!==' ')g.fillRect(Math.round(ox)+x-1,Math.round(oy)+y-1,3,3)}
+function pxW(t){let w=0;for(const c of t)w+=(PXF[c]?PXF[c][0].length:3)+1;return w-1}
+function pxText(t,x,y){g.fillStyle='#000';let cx=x;for(const c of t){const f=PXF[c];if(f){for(let r=0;r<5;r++)for(let q=0;q<f[r].length;q++)if(f[r][q]==='#')g.fillRect(cx+q,y+r,1,1);cx+=f[0].length+1}}}
+const N=SHELVES.length,signX=i=>Math.round(W*(i+.5)/N);
+let px=-12,phase='walk',pt=0,target=0,clock=0,dist=0;
+const signs=[...document.querySelectorAll('.sign')];
+function mark(i){signs.forEach((s,k)=>s.classList.toggle('on',k===i))}
+function size(){const r=fig.getBoundingClientRect();W=Math.max(200,Math.round(H*r.width/r.height));cv.width=W;cv.height=H;g.imageSmoothingEnabled=false}
+function step(dt){
+  pt+=dt;
+  if(phase==='walk'){px+=30*dt;dist+=30*dt;const stop=target<N?signX(target)-16:W+14;if(px>=stop){if(target<N){phase='think';pt=0;mark(target)}else{px=-12;target=0;mark(-1)}}}
+  else if(phase==='think'&&pt>1.4){phase='walk';pt=0;target++}
+}
+function draw(){
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  for(let i=0;i<Math.ceil(W/90);i++){const x=((i*97+30-clock*3)%(W+60)+W+60)%(W+60)-30;spr(CLOUD,x,6+(i*29)%26)}
+  g.fillStyle='#000';
+  for(let x=0;x<W;x++){const y=Math.round(64-6*Math.sin(x/37)-4*Math.sin(x/13+1));g.fillRect(x,y,1,1);for(let yy=y+3;yy<GR-12;yy+=3)if((x+yy)%6===0)g.fillRect(x,yy,1,1)}
+  for(let k=0;k<Math.ceil(W/44);k++){if(hash(k*1.37+5)<.5)continue;const x=Math.round(k*44+hash(k+9)*20);if(SHELVES.some((s,i)=>Math.abs(x+4-signX(i))<24))continue;spr(TREE,x,GR-TREE.length)}
+  g.fillStyle='#000';g.fillRect(0,GR,W,2);
+  for(let x=0;x<W;x++)for(let y=GR+3;y<H;y++){if(y===GR+10&&x%8<4){g.fillRect(x,y,1,1);continue}if(hash(x*31+y*7.3)<.05)g.fillRect(x,y,1,1)}
+  SHELVES.forEach((s,i)=>{const sx=signX(i),bw=pxW(s.m)+6,bx=sx+1-(bw>>1);g.fillStyle='#000';g.fillRect(sx,GR-22,2,22);g.fillRect(bx-1,GR-33,bw+2,12);g.fillStyle='#fff';g.fillRect(bx,GR-32,bw,10);pxText(s.m,bx+3,GR-30);apple(s.look,sx+5,GR-13,clock)});
+  const moving=phase==='walk',fr=moving?Math.floor(dist/6)%2:0,y=GR-14-(fr?1:0),L=fr?LB:LA;
+  halo(HEAD,px,y);halo(BODY,px,y+6);halo(L,px,y+11);spr(HEAD,px,y);spr(BODY,px,y+6);spr(L,px,y+11);
+  if(phase==='think')spr(BUB,px+9,y-10);
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;step(dt);draw();requestAnimationFrame(frame)}
+const ro=new ResizeObserver(()=>{size();draw()});ro.observe(fig);size();
+if(reduce){px=signX(0)-16;phase='think';draw()}else requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

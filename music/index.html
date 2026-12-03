@@ -1,0 +1,401 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>[공개] 음악 감상실</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'DungGeunMo';src:url('DungGeunMo.woff') format('woff');font-display:swap}
+/* Layout: 1-bit record shop. Wide window = a CD half out of its sleeve on the left, now-playing + track list on the right.
+   Narrow window = a phone music player: jacket, title, seek bar, transport, list. */
+:root{
+  --paper:#fff; --ink:#000; --mute:#5b5b5b; --line:#000; --dot:#bdbdbd;
+  --pix:'DungGeunMo','Nanum Gothic Coding',ui-monospace,monospace;
+  --read:'Nanum Gothic Coding',ui-monospace,'Apple SD Gothic Neo','Malgun Gothic',monospace;
+  --num:'Silkscreen','Nanum Gothic Coding',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#000;--ink:#fff;--mute:#a8a8a8;--line:#fff;--dot:#444;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#000;--ink:#fff;--mute:#a8a8a8;--line:#fff;--dot:#444;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--read);font-size:15px;line-height:1.5;font-synthesis:none}
+button{font:inherit;color:inherit}
+.app{min-height:100%;padding-block:20px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px;max-width:520px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--line);padding-bottom:8px}
+.brand b{font-family:var(--pix);font-weight:400;font-size:20px;letter-spacing:-.01em}
+.brand span{font-family:var(--num);font-size:11px;letter-spacing:.1em}
+
+/* jacket + disc */
+.jacketwrap{position:relative;width:100%;max-width:400px;aspect-ratio:1;justify-self:center}
+.jacket{position:absolute;left:0;top:0;z-index:1;display:block;width:30%;height:auto;aspect-ratio:1;image-rendering:pixelated;border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);background:#fff}
+.disc{position:absolute;inset:0}
+.disc canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:50%;animation:spin 6s linear infinite;animation-play-state:paused}
+.playing .disc canvas{animation-play-state:running}
+
+/* now playing */
+.now{display:grid;gap:4px;min-width:0}
+.eyebrow{font-family:var(--num);font-size:11px;letter-spacing:.12em;margin:0}
+.title{font-family:var(--pix);font-weight:400;font-size:30px;line-height:1.15;margin:0;text-wrap:balance}
+.meta{margin:0;color:var(--mute);font-size:13px}
+.seek{display:grid;gap:4px;margin-top:6px}
+.times{display:flex;justify-content:space-between;font-family:var(--num);font-size:11px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border:2px solid var(--line);background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,0%) 100% no-repeat,var(--paper)}
+input[type=range]::-moz-range-track{height:4px;border:2px solid var(--line);background:var(--paper)}
+input[type=range]::-moz-range-progress{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:18px;margin-top:-7px;background:var(--paper);border:2px solid var(--line);border-radius:0}
+input[type=range]::-moz-range-thumb{width:8px;height:14px;background:var(--paper);border:2px solid var(--line);border-radius:0}
+input[type=range]:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+
+.transport{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.ib{width:44px;height:44px;border:2px solid transparent;background:none;display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
+.ib canvas{width:22px;height:22px;image-rendering:pixelated}
+.ib:hover{border-color:var(--line)}
+.ib:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+.ib[aria-pressed="true"]{background:var(--ink)}
+.ib[aria-pressed="true"] canvas{filter:invert(1)}
+.ib .badge{position:absolute;right:3px;bottom:2px;font-family:var(--num);font-size:9px;line-height:1}
+.ib[aria-pressed="true"] .badge{color:var(--paper)}
+.ib.play{width:64px;height:64px;background:var(--ink);border:2px solid var(--line);box-shadow:4px 4px 0 var(--line)}
+.ib.play canvas{width:28px;height:28px;filter:invert(1)}
+.ib.play:active{transform:translate(4px,4px);box-shadow:none}
+.vol{display:flex;align-items:center;gap:10px}
+.vol canvas{width:18px;height:18px;image-rendering:pixelated;flex-shrink:0}
+.state{margin:0;font-size:12px;color:var(--mute);min-height:1.5em}
+
+/* track list */
+.list{display:grid;gap:0;border-top:3px solid var(--line);min-width:0}
+.list h2{font-family:var(--num);font-weight:400;font-size:11px;letter-spacing:.12em;margin:10px 0 6px}
+.trk{display:grid;grid-template-columns:2.2em 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 6px;border:0;border-bottom:2px solid var(--line);background:none;text-align:left;cursor:pointer;width:100%}
+.trk:hover{background:var(--dot)}
+.trk:focus-visible{outline:2px dashed var(--ink);outline-offset:-4px}
+.trk .no{font-family:var(--num);font-size:11px;font-variant-numeric:tabular-nums}
+.trk canvas{width:40px;height:40px;image-rendering:pixelated;border:2px solid var(--line);background:#fff}
+.trk b{font-family:var(--pix);font-weight:400;font-size:17px;display:block;line-height:1.2}
+.trk small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .dur{font-family:var(--num);font-size:11px;font-variant-numeric:tabular-nums}
+.trk[aria-current="true"]{background:var(--ink);color:var(--paper)}
+.trk[aria-current="true"] small{color:var(--paper)}
+.eq{display:none;gap:2px;align-items:flex-end;height:12px}
+.eq i{width:3px;background:currentColor;height:4px}
+.trk[aria-current="true"] .eq{display:inline-flex}
+.trk[aria-current="true"] .no b{display:none}
+.playing .trk[aria-current="true"] .eq i{animation:eq .6s steps(3) infinite}
+.trk .eq i:nth-child(2){animation-delay:-.2s} .trk .eq i:nth-child(3){animation-delay:-.4s}
+@keyframes eq{0%{height:3px}50%{height:12px}100%{height:6px}}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;border-top:2px solid var(--line);padding-top:8px}
+.foot a{color:inherit}
+
+/* ---------- wide window: CD half out on the left ---------- */
+@media (min-width:860px){
+  .app{max-width:none;margin:0;min-height:100%;grid-template-columns:min(46vh,380px) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:clamp(28px,4vw,56px);row-gap:18px;padding-left:0}
+  .brand{grid-column:2;max-width:760px}
+  .stage{grid-column:1;grid-row:1 / span 3;position:relative;min-height:calc(min(92vh,760px))}
+  .jacketwrap{position:sticky;top:calc(50vh - min(46vh,380px));max-width:none;width:100%;height:calc(min(92vh,760px));overflow:hidden}
+  .jacket{display:none}
+  .disc{display:block;position:absolute;top:50%;left:calc(min(92vh,760px) / -2);width:calc(min(92vh,760px));height:calc(min(92vh,760px));transform:translateY(-50%)}
+  .disc canvas{width:100%;height:100%;image-rendering:pixelated;display:block;animation:spin 6s linear infinite;animation-play-state:paused;border-radius:50%}
+  .playing .disc canvas{animation-play-state:running}
+  .main{grid-column:2;grid-row:2;display:grid;gap:22px;align-content:start;min-width:0;max-width:760px}
+  .title{font-size:44px}
+  .foot{grid-column:2;grid-row:3;max-width:760px;align-self:end}
+  .transport{justify-content:flex-start;gap:14px}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.disc canvas{animation:none!important}.playing .trk .eq i{animation:none!important;height:8px}}
+</style>
+
+<div class="app" id="app">
+  <header class="brand"><b>음악 감상실</b><span>MUKEULKKA MALKKA · OST</span></header>
+
+  <div class="stage">
+    <div class="jacketwrap">
+      <canvas class="jacket" id="jacket" width="64" height="64" aria-label="지금 재생 중인 곡의 자켓"></canvas>
+      <div class="disc" aria-hidden="true"><canvas id="disc" width="480" height="480"></canvas></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <section class="now" aria-live="polite">
+      <p class="eyebrow" id="eyebrow">TRACK 01 / 06</p>
+      <h1 class="title" id="title">평소 걷기</h1>
+      <p class="meta" id="meta">먹을까 말까 OST · C장조 · 120 BPM</p>
+      <div class="seek">
+        <label class="sr" for="seek" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">재생 위치</label>
+        <input type="range" id="seek" min="0" max="1000" value="0">
+        <div class="times"><span id="tNow">0:00</span><span id="tLen">0:32</span></div>
+      </div>
+      <div class="transport">
+        <button class="ib" id="hungerBtn" type="button" aria-pressed="false" title="배고픈 채로 듣기" aria-label="배고픈 채로 듣기"><canvas width="11" height="11"></canvas></button>
+        <button class="ib" id="prevBtn" type="button" aria-label="이전 곡"><canvas width="11" height="11"></canvas></button>
+        <button class="ib play" id="playBtn" type="button" aria-label="재생"><canvas width="11" height="11"></canvas></button>
+        <button class="ib" id="nextBtn" type="button" aria-label="다음 곡"><canvas width="11" height="11"></canvas></button>
+        <button class="ib" id="repBtn" type="button" aria-pressed="true" aria-label="반복: 전체 반복"><canvas width="11" height="11"></canvas><span class="badge" id="repBadge"></span></button>
+      </div>
+      <div class="vol"><canvas id="volIco" width="9" height="9" aria-hidden="true"></canvas><label for="vol" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">볼륨</label><input type="range" id="vol" min="0" max="100" value="70"></div>
+      <p class="state" id="state">재생 버튼을 누르면 소리가 나와요.</p>
+    </section>
+
+    <section class="list" aria-label="곡 목록">
+      <h2>TRACKS</h2>
+      <div id="tracks"></div>
+    </section>
+  </div>
+
+  <footer class="foot"><span>음악은 게임과 같은 코드로 그 자리에서 연주돼요.</span></footer>
+</div>
+
+<script src="music.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- tracks: the game's arrangements, as an album ---------- */
+const TRACKS=[
+  {k:'normal', t:'평소 걷기', d:'걷다 보면 사과가 나온다'},
+  {k:'good',   t:'좋은 효과', d:'무적, 풍요, 포만이 걸렸을 때'},
+  {k:'bad',    t:'나쁜 효과', d:'독, 허기, 어둠, 혼란, 저주'},
+  {k:'dash',   t:'질주',     d:'발걸음이 빨라졌을 때'},
+  {k:'decide', t:'고민 중',   d:'사과 앞에서 고민하는 동안'},
+  {k:'over',   t:'게임 오버', d:'쓰러졌을 때'},
+];
+let idx=0, playing=false, rep='all', hungry=false, vol=.7;
+try{const v=localStorage.getItem('mkmk-room-vol');if(v!=null)vol=+v}catch(e){}
+
+/* ---------- timing (same tempo rules as the engine) ---------- */
+const M=Music.MODES;
+const hf=k=>k==='over'?0:(hungry?(k==='decide'?.5:1):0);
+const stepSec=(k,s)=>30/((k==='decide'?M.decide.bpm+56*(s/128):M[k].bpm)*(1-.14*hf(k)));
+const steps=k=>k==='over'?32:128;
+const tail=k=>k==='over'?2.6:0;
+function lenOf(k){let t=0;for(let s=0;s<steps(k);s++)t+=stepSec(k,s);return t+tail(k)}
+function timeAt(k,s){let t=0;for(let i=0;i<Math.min(s,steps(k));i++)t+=stepSec(k,i);return t}
+const fmt=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+
+/* ---------- 1-bit sprites from the game ---------- */
+const APPLE=["......s.ll...","......sl.l...","...ooosooo...","..offfofffo..",".offfffffffo.","offfffffffffo","offfffffffffo","offfffffffffo","offfffffffffo",".offfffffffo.",".offfffffffo.","..offfofffo..","...ooo.ooo..."];
+function fillPix(id,x,y){switch(id){case 'black':return((x===3&&(y===4||y===5))||(x===4&&y===4))?1:0;case 'dots':return((x%4===2&&y%4===1)||(x%4===0&&y%4===3))?0:1;case 'worm':return(x>=8&&x<=9&&y>=7&&y<=8)?0:1;default:return 1}}
+function apple(g,id,ox,oy,s=1,inv=false){
+  for(let y=0;y<13;y++)for(let x=0;x<13;x++){const ch=APPLE[y][x];if(ch==='.')continue;let c=ch==='f'?fillPix(id,x,y):0;if(inv)c=!c;g.fillStyle=c?'#fff':'#000';g.fillRect(ox+x*s,oy+y*s,s,s)}
+}
+const HEAD=["  ######  "," #......# "," #.#..#.# "," #......# "," #..##..# ","  ######  "];
+const HEAD_O=HEAD.slice(); HEAD_O[4]=" #.####.# ";
+const HEAD_X=["  ######  "," #......# "," #.#..#.# "," #......# "," #..##..# ","  ######  "];
+const BODY=["   ####   ","  ######  "," # #### # "," # #### # ","   ####   "];
+const LA=["   #  #   ","  #    #  "," ##    ## "], LS=["   #  #   ","   #  #   ","  ##  ##  "];
+const ARMS=[" ##          ## ","#..#        #..#","#..#        #..#"," #..#      #..# "," #...#    #...# ","  #...####...#  ","   ##########   ","    ########    ","    ##.##.##    ","     ######     "];
+const BUB=[" ##### ","#..#..#","#...#.#","#..#..#","#.....#","#..#..#"," ##### ","  #    "];
+const CLOUD=["     ####       ","  ###....###    "," #..........##  ","#.............# "," ############## "];
+const TREE=["   ###   ","  #...#  "," #.....# ","#.......#","#..#....#"," #.....# ","  ##.##  ","    #    ","    #    ","    #    "];
+const RAINC=[" #### ","######","######"];
+function spr(g,rows,ox,oy,s=1,inv=false){for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++){const ch=rows[y][x];if(ch===' ')continue;let b=ch==='#';if(inv)b=!b;g.fillStyle=b?'#000':'#fff';g.fillRect(ox+x*s,oy+y*s,s,s)}}
+function halo(g,rows,ox,oy,s=1,col='#fff'){g.fillStyle=col;for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(rows[y][x]!==' ')g.fillRect(ox+(x-1)*s,oy+(y-1)*s,3*s,3*s)}
+function person(g,x,y,o={}){const h=o.head||HEAD,legs=o.legs||LS;halo(g,h,x,y);halo(g,BODY,x,y+6);halo(g,legs,x,y+11);spr(g,h,x,y);spr(g,BODY,x,y+6);spr(g,legs,x,y+11)}
+const hills=(g,base,amp,step,W)=>{g.fillStyle='#000';for(let x=0;x<W;x++){const y=Math.round(base-amp*Math.sin(x/9)-amp*.6*Math.sin(x/4+1));g.fillRect(x,y,1,1);for(let yy=y+2;yy<base+amp+8;yy+=2)if((x+yy)%step===0)g.fillRect(x,yy,1,1)}};
+
+/* ---------- jackets: one 64×64 1-bit cover per track ---------- */
+function jacket(g,k){
+  const W=64; g.fillStyle='#fff';g.fillRect(0,0,W,W); g.fillStyle='#000';
+  if(k==='normal'){
+    spr(g,CLOUD,6,6);spr(g,CLOUD,40,12);
+    hills(g,34,3,4,W); g.fillRect(0,48,W,1);
+    spr(g,TREE,44,38); person(g,12,34,{legs:LA}); apple(g,'black',30,36,1);
+    for(let x=0;x<W;x+=6)g.fillRect(x,54,3,1);
+  } else if(k==='good'){
+    for(let a=0;a<16;a++){const q=a/16*Math.PI*2;for(let r=22;r<31;r+=1)if((r+a)%2===0)g.fillRect(Math.round(32+Math.cos(q)*r),Math.round(30+Math.sin(q)*r),1,1)}
+    apple(g,'shine',19,15,2);
+    for(const[cx,cy]of[[12,10],[52,14],[10,44],[54,46]]){g.fillRect(cx-2,cy,5,1);g.fillRect(cx,cy-2,1,5)}
+    g.fillRect(0,56,W,1);for(let x=0;x<W;x++)if(x%2===0)g.fillRect(x,58,1,1);
+  } else if(k==='bad'){
+    g.fillRect(0,0,W,W);
+    for(let y=0;y<W;y++)for(let x=0;x<W;x++)if(y>40&&(x+y)%3===0){g.fillStyle='#fff';g.fillRect(x,y,1,1)}
+    spr(g,RAINC,10,6,3,true); spr(g,RAINC,38,10,2,true);
+    g.fillStyle='#fff';for(let i=0;i<14;i++){const x=6+((i*17)%52),y=18+((i*11)%20);g.fillRect(x,y,1,3)}
+    apple(g,'worm',22,30,2,true);
+  } else if(k==='dash'){
+    // big runner on the right, two dithered afterimages trailing left, dense wind lines
+    // wind lines: a 3px grid above the runner's head; beside him they sit between the long afterimage streaks
+    // and reach about halfway into them, so wind and afterimage mix instead of meeting at a seam
+    for(let y=4;y<23;y+=3){const len=18+((y*11)%18); g.fillRect(0,y,len,1); g.fillRect(len+3,y,4,1)}
+    for(const[y,len]of[[22,20],[27,20],[32,22],[37,24],[43,23],[48,21]])g.fillRect(0,y,len,1);
+    for(const[y,end]of[[24,14],[29,15],[34,13],[39,15],[45,13]])g.fillRect(0,y,end,1);   // gusts in the gaps: from the left edge like the rest, stopping clear of the streaks
+    g.fillRect(0,50,W,3); for(let x=0;x<W;x+=6)g.fillRect(x,57,3,1); for(let x=2;x<W;x+=9)g.fillRect(x,61,2,1);
+    // afterimage: two layers of short horizontal streaks that follow the runner's own left silhouette
+    {const X0=38,Y0=22,left=[];
+     for(const[rows,dy]of[[HEAD,0],[BODY,6],[LA,11]])for(let r=0;r<rows.length;r++){const c=rows[r].search(/[^ ]/);for(let p=0;p<2;p++)left[(r+dy)*2+p]=c<0?null:X0+c*2-2}
+     g.fillStyle='#fff';for(let i=0;i<left.length;i++)if(left[i]!=null)g.fillRect(left[i]-17,Y0+i,17,1);   // a little air behind him
+     g.fillStyle='#000';
+     for(let i=0;i<left.length;i+=2){const x=left[i];if(x==null)continue;const len=3+((i*3)%3);g.fillRect(x-2-len,Y0+i,len,1)}            // near layer: every other row
+     for(let i=1;i<left.length;i+=2){const x=left[i];if(x==null)continue;const len=3+((i*5)%5);g.fillRect(x-9-len,Y0+i,len,1)}            // far layer: offset rows, further out
+     for(const i of[3,8,13,18,24]){const x=left[i];if(x==null)continue;const len=6+((i*7)%3);g.fillRect(x-15-len,Y0+i,len,1)}       // a few longer streaks hand over to the wind lines
+    }
+    const X=38,Y=22; halo(g,HEAD,X,Y,2);halo(g,BODY,X,Y+12,2);halo(g,LA,X,Y+22,2);
+    spr(g,HEAD,X,Y,2);spr(g,BODY,X,Y+12,2);spr(g,LA,X,Y+22,2);
+    g.fillStyle='#000';g.fillRect(X+20,Y+2,1,2);g.fillRect(X+21,Y+5,1,1);           // a drop of sweat
+    for(let i=0;i<4;i++)g.fillRect(X-2-i*3,Y+29-(i%2),2,1);                          // dust off the heels
+  } else if(k==='decide'){
+    g.fillRect(6,6,52,6); g.fillStyle='#fff'; g.fillRect(7,7,50,4); g.fillStyle='#000'; g.fillRect(8,8,18,2);
+    person(g,12,34); spr(g,BUB,22,23); apple(g,'black',34,30,2);
+    g.fillRect(0,48,W,1); for(let x=0;x<W;x+=6)g.fillRect(x,54,3,1);
+  } else if(k==='over'){
+    g.fillRect(0,0,W,W);
+    g.fillStyle='#fff';
+    for(let i=0;i<20;i++){const x=(i*29)%W,y=(i*13)%26;if((i*7)%3===0)g.fillRect(x,y,1,1)}
+    const Y=40;
+    g.fillRect(0,Y+6,W,1);
+    // RIP stone at the head of the bed
+    const sx=4,sy=Y-12,sw=13,sh=18;
+    g.fillRect(sx+2,sy,sw-4,1);g.fillRect(sx+1,sy+1,sw-2,1);g.fillRect(sx,sy+2,sw,sh-2);
+    g.fillStyle='#000';
+    const R_=["##.","#.#","##.","#.#","#.#"],I_=["#","#","#","#","#"],P_=["##.","#.#","##.","#..","#.."];
+    let cx=sx+2;for(const L of [R_,I_,P_]){for(let y=0;y<5;y++)for(let x=0;x<L[y].length;x++)if(L[y][x]==='#')g.fillRect(cx+x,sy+4+y,1,1);cx+=L[0].length+1}
+    g.fillRect(sx+2,sy+11,sw-4,1);g.fillRect(sx+3,sy+13,sw-6,1);
+    // the walker, lying down, head toward the stone
+    const lie=[" ###### ","#......#","#.#..#.#","#..##..#"," ###### "];
+    spr(g,lie,20,Y,1,false);
+    g.fillStyle='#fff';g.fillRect(28,Y+1,14,3);g.fillRect(42,Y+1,2,1);g.fillRect(42,Y+3,2,1);
+    // the soul leaving: a dotted little ghost drifting up from the body, with a dotted trail
+    const SOUL=["   #####   ","  #.....#  "," #.#...#.# "," #.......# "," #..###..# "," #.......# ","  #.....#  ","  #..#..#  ","   #.#.#   ","    # #    "];
+    const ox=36,oy=11;   // 2× scale, outline dotted on its own grid so it reads as see-through
+    for(let y=0;y<SOUL.length;y++)for(let x=0;x<SOUL[y].length;x++){if(SOUL[y][x]!=='#')continue; if((x+y)%2===0||y===2||y===4)g.fillRect(ox+x*2,oy+y*2,2,2)}
+    for(const[tx,ty]of[[44,Y-1],[45,Y-4],[45,Y-7]])g.fillRect(tx,ty,1,2);
+    // an apple core, rolled away
+    g.fillRect(54,Y-2,1,1);g.fillRect(53,Y-1,3,1);g.fillRect(54,Y,1,6);g.fillRect(52,Y+1,5,1);g.fillRect(52,Y+4,5,1);
+  }
+}
+
+/* ---------- small icons for the transport, drawn on an 11×11 grid ---------- */
+const ICON={
+  play:["..#........","..##.......","..###......","..####.....","..#####....","..######...","..#####....","..####.....","..###......","..##.......","..#........"],
+  pause:["...........",".###...###.",".###...###.",".###...###.",".###...###.",".###...###.",".###...###.",".###...###.",".###...###.",".###...###.","..........."],
+  prev:["...........",".##.....#..",".##....##..",".##...###..",".##..####..",".##.#####..",".##..####..",".##...###..",".##....##..",".##.....#..","..........."],
+  next:["...........","..#.....##.","..##....##.","..###...##.","..####..##.","..#####.##.","..####..##.","..###...##.","..##....##.","..#.....##.","..........."],
+  rep:["...........","..######...",".#......#..",".#.....###.",".#......#..",".#........#","..#......#.",".###.....#.","..#......#.","...######..","..........."],
+  hunger:["....#......","...##......","..#####....",".#.....#...","#.......#..","#.......#..","#..#.#..#..",".#.....#...",".#..#..#...","..#...#....","...###....."],
+  vol:[".....#...",".....##..","###..#.#.","###..#..#","###..#..#","###..#..#","###..#.#.",".....##..",".....#..."],
+};
+function icon(c,name){const g=c.getContext('2d'),r=ICON[name];c.width=r[0].length;c.height=r.length;g.clearRect(0,0,c.width,c.height);
+  const col=getComputedStyle(document.body).color||'#000';g.fillStyle=col;for(let y=0;y<r.length;y++)for(let x=0;x<r[y].length;x++)if(r[y][x]==='#')g.fillRect(x,y,1,1)}
+
+/* ---------- build the list ---------- */
+const listEl=$('tracks'), rows=[];
+TRACKS.forEach((tr,i)=>{
+  const b=document.createElement('button'); b.type='button'; b.className='trk'; b.id='trk-'+tr.k;
+  b.innerHTML=`<span class="no"><b>${String(i+1).padStart(2,'0')}</b><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><canvas width="64" height="64" aria-hidden="true"></canvas><span><b>${tr.t}</b><small>${tr.d}</small></span><span class="dur"></span>`;
+  jacket(b.querySelector('canvas').getContext('2d'),tr.k);
+  b.addEventListener('click',()=>{select(i,true)});
+  listEl.append(b); rows.push(b);
+});
+function paintDurations(){rows.forEach((b,i)=>b.querySelector('.dur').textContent=fmt(lenOf(TRACKS[i].k)))}
+
+/* ---------- disc: jacket printed on a 1-bit CD ---------- */
+const dc=$('disc'), dg=dc.getContext('2d'), jc=document.createElement('canvas'); jc.width=jc.height=64;
+function paintDisc(k){
+  jacket(jc.getContext('2d'),k);
+  const S=480,C=S/2,R=C-2,LBL=R*.6,HOLE=R*.075;
+  const img=jc.getContext('2d').getImageData(0,0,64,64).data;
+  const out=dg.createImageData(S,S),o=out.data;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const dx=x-C+.5,dy=y-C+.5,r=Math.hypot(dx,dy),i=(y*S+x)*4;
+    if(r>R||r<HOLE){o[i+3]=0;continue}
+    let black;
+    if(r>R-4)black=true;                                   // outer rim
+    else if(r<HOLE+5)black=r<HOLE+2;                        // ring around the spindle hole
+    else if(r<LBL){                                         // printed label = the jacket, square art inside the circle
+      // the whole label is the jacket: its square is scaled so the label circle is inscribed in it (corners fall outside)
+      const half=LBL-3, u=Math.min(63,Math.max(0,Math.floor((dx/half+1)/2*64))), v=Math.min(63,Math.max(0,Math.floor((dy/half+1)/2*64)));
+      black=img[(v*64+u)*4]<128;
+      if(r>LBL-3)black=true;
+      else if(r<HOLE+9)black=false;
+    } else {                                                // data area: thin grooves, two light streaks where nothing is drawn
+      const a=Math.atan2(dy,dx), streak=Math.abs(Math.sin(a*2+.6))>.9;
+      black=!streak&&(Math.floor(r)%7===0);
+      if(r>LBL&&r<LBL+6)black=false;
+    }
+    const v=black?0:255; o[i]=o[i+1]=o[i+2]=v; o[i+3]=255;
+  }
+  dg.putImageData(out,0,0);
+}
+
+/* ---------- player state ---------- */
+const ja=$('jacket'), jg=ja.getContext('2d');
+function select(i,start){
+  idx=(i+TRACKS.length)%TRACKS.length; const k=TRACKS[idx].k;
+  if(Music.mode==='over'&&k!=='over')Music.setMode('normal');
+  Music.setMode(k,0); Music.restart();
+  ended=false;
+  if(start&&!playing)play();
+  paintNow();
+}
+let ended=false;
+function play(){
+  if(!Music.enabled){if(!Music.enable(true)){$('state').textContent='이 브라우저에서는 소리를 낼 수 없어요.';return}}
+  if(ended||!Music.running){Music.setMode(TRACKS[idx].k,0);Music.restart();ended=false}
+  Music.setVolume(vol); playing=true; paintPlay();
+}
+function pause(){Music.enable(false);playing=false;paintPlay()}
+Music.onEnd=(why)=>{
+  // why: 'loop' = a 16-bar pass just finished (called from the scheduler), 'over' = the game-over coda rang out
+  if(rep==='one'){ if(why==='over'&&playing){Music.setMode('normal');Music.setMode('over');Music.restart()} return; }
+  if(rep==='off'&&idx===TRACKS.length-1){ended=true;setTimeout(()=>{pause();paintNow()},why==='over'?0:500);return 'stop'}
+  select(idx+1,false);
+};
+function paintPlay(){
+  $('app').classList.toggle('playing',playing);
+  icon($('playBtn').querySelector('canvas'),playing?'pause':'play');
+  $('playBtn').setAttribute('aria-label',playing?'일시정지':'재생');
+  $('state').textContent=playing?(hungry?'배고픈 채로 듣는 중이에요. 느려지고, 음이 처지고, 가끔 꼬르륵.':'게임 속에서 이 상태일 때 흘러나오는 곡이에요.'):(ended?'끝까지 들었어요.':'재생 버튼을 누르면 소리가 나와요.');
+}
+function paintNow(){
+  const tr=TRACKS[idx], m=M[tr.k];
+  $('eyebrow').textContent=`TRACK ${String(idx+1).padStart(2,'0')} / ${String(TRACKS.length).padStart(2,'0')}`;
+  $('title').textContent=tr.t;
+  $('meta').textContent=`먹을까 말까 OST · ${m.key} · ${tr.k==='decide'?'112→168':Math.round(m.bpm*(1-.14*hf(tr.k)))} BPM${hungry&&tr.k!=='over'?' · 배고픔':''}`;
+  rows.forEach((b,i)=>b.setAttribute('aria-current',String(i===idx)));
+  jacket(jg,tr.k); paintDisc(tr.k);
+  $('tLen').textContent=fmt(lenOf(tr.k));
+  paintPlay();
+}
+function paintRep(){
+  const b=$('repBtn'); b.setAttribute('aria-pressed',String(rep!=='off'));
+  $('repBadge').textContent=rep==='one'?'1':'';
+  b.setAttribute('aria-label',rep==='all'?'반복: 전체 반복':rep==='one'?'반복: 한 곡 반복':'반복: 끄기');
+  b.title=rep==='all'?'전체 반복':rep==='one'?'한 곡 반복':'반복 안 함';
+}
+
+/* ---------- controls ---------- */
+$('playBtn').addEventListener('click',()=>playing?pause():play());
+$('prevBtn').addEventListener('click',()=>{const s=(Music.position()||{}).s||0; if(s>16&&TRACKS[idx].k!=='over')Music.restart(); else select(idx-1,false)});
+$('nextBtn').addEventListener('click',()=>select(idx+1,false));
+$('repBtn').addEventListener('click',()=>{rep=rep==='all'?'one':rep==='one'?'off':'all';paintRep()});
+$('hungerBtn').addEventListener('click',()=>{hungry=!hungry;$('hungerBtn').setAttribute('aria-pressed',String(hungry));paintDurations();paintNow()});
+const seek=$('seek'); let dragging=false;
+seek.addEventListener('pointerdown',()=>dragging=true);
+seek.addEventListener('change',()=>{const k=TRACKS[idx].k;Music.seek(Math.floor(seek.value/1000*steps(k)));dragging=false});
+seek.addEventListener('input',()=>{const k=TRACKS[idx].k,s=Math.floor(seek.value/1000*steps(k));$('tNow').textContent=fmt(timeAt(k,s));seek.style.setProperty('--p',seek.value/10+'%')});
+const volEl=$('vol'); volEl.value=Math.round(vol*100); volEl.style.setProperty('--p',volEl.value+'%');
+volEl.addEventListener('input',()=>{vol=volEl.value/100;Music.setVolume(vol);volEl.style.setProperty('--p',volEl.value+'%');try{localStorage.setItem('mkmk-room-vol',String(vol))}catch(e){}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();playing?pause():play()}else if(e.key==='ArrowRight'&&e.shiftKey)select(idx+1,false);else if(e.key==='ArrowLeft'&&e.shiftKey)select(idx-1,false)});
+
+/* ---------- frame loop: progress + live tempo for "고민 중" + hunger ---------- */
+function frame(){
+  const k=TRACKS[idx].k, pos=Music.position();
+  const s=pos&&pos.s>=0&&pos.mode===k?pos.s:(pos&&pos.s===-1?steps(k):0);
+  if(k==='decide'&&playing)Music.setMode('decide',s/128);
+  Music.setHunger(hf(k));
+  if(!dragging){const p=Math.min(1,s/steps(k));seek.value=Math.round(p*1000);seek.style.setProperty('--p',p*100+'%');$('tNow').textContent=fmt(timeAt(k,s))}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- icons follow the theme ---------- */
+function paintIcons(){icon($('prevBtn').querySelector('canvas'),'prev');icon($('nextBtn').querySelector('canvas'),'next');icon($('repBtn').querySelector('canvas'),'rep');icon($('hungerBtn').querySelector('canvas'),'hunger');icon($('volIco'),'vol');paintPlay()}
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',paintIcons);
+new MutationObserver(paintIcons).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+Music.setVolume(vol);
+paintIcons(); paintRep(); paintDurations(); select(0,false); requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
