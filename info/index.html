@@ -56,7 +56,7 @@ h2{font-size:var(--s2);margin:0;letter-spacing:-.02em;text-wrap:balance;border-b
 .mrow{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--ink)}
 .mlbl{font-size:.82rem;font-weight:700}
 .mbtns{display:flex;flex-wrap:wrap;gap:10px}
-.more .soon{border:2px dashed var(--ink);padding:4px 12px;font-weight:700;display:inline-flex;align-items:baseline;gap:6px}
+.more .soon{border:2px dashed var(--ink);box-shadow:none;padding:4px 12px;font-weight:700;display:inline-flex;align-items:baseline;gap:6px}
 .more .soon small{font-weight:400;font-size:.72rem}
 .more a{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 14px;color:var(--ink);text-decoration:none;font-weight:700}
 .more a:hover{background:var(--ink);color:var(--paper)}
@@ -122,11 +122,11 @@ footer{font-size:.8rem;border-top:3px solid var(--ink);padding-top:10px;display:
     <h2>더 보기</h2>
     <div class="more">
       <div class="mrow"><span class="mlbl">원작</span><div class="mbtns"><a href="../game/">게임</a></div></div>
-      <div class="mrow"><span class="mlbl">홍보 · 부가 요소</span><div class="mbtns"><a href="../trailer/">트레일러</a><a href="https://claude.ai/artifact/TnjHFcr9NRoUdR53YhYght" target="_blank" rel="noopener">4컷 만화</a><a href="../music/">음악 감상실</a></div></div>
-      <div class="mrow"><span class="mlbl">세계관 확장</span><div class="mbtns"><span class="soon" aria-disabled="true">스토리 단편 만화<small>준비 중</small></span><span class="soon" aria-disabled="true">캐릭터 설정화<small>준비 중</small></span><span class="soon" aria-disabled="true">단편 소설<small>준비 중</small></span><span class="soon" aria-disabled="true">생존자의 요리 수첩<small>준비 중</small></span></div></div>
-      <div class="mrow"><span class="mlbl">상품</span><div class="mbtns"><a href="https://claude.ai/artifact/2VpnfS2AJ45RMhsjPdjjMa" target="_blank" rel="noopener">공식 굿즈 마켓</a><a href="../board/">보드게임 (공사중)</a></div></div>
-      <div class="mrow"><span class="mlbl">갤러리</span><div class="mbtns"><span class="soon" aria-disabled="true">키비주얼 갤러리<small>준비 중</small></span></div></div>
-      <div class="mrow"><span class="mlbl">비하인드</span><div class="mbtns"><a href="https://claude.ai/artifact/Ucr7jcxKLqDCQ4vkwBNZAq" target="_blank" rel="noopener">제작 비하인드</a></div></div>
+      <div class="mrow"><span class="mlbl">홍보 · 부가 요소</span><div class="mbtns"><a href="../trailer/">트레일러</a><a href="../comic/">4컷 만화</a><a href="../music/">음악 감상실</a></div></div>
+      <div class="mrow"><span class="mlbl">세계관 확장</span><div class="mbtns"><a class="soon" href="../comic-short/">스토리 단편 만화<small>준비 중</small></a><a class="soon" href="../character/">캐릭터 설정화<small>준비 중</small></a><a class="soon" href="../novel/">단편 소설<small>(공사중)</small></a><a class="soon" href="../recipe/">생존자의 요리 수첩<small>준비 중</small></a></div></div>
+      <div class="mrow"><span class="mlbl">상품</span><div class="mbtns"><a class="soon" href="../goods/">공식 굿즈 마켓<small>준비 중</small></a><a href="../board/">보드게임 (공사중)</a></div></div>
+      <div class="mrow"><span class="mlbl">갤러리</span><div class="mbtns"><a class="soon" href="../keyvisual/">키비주얼 갤러리<small>준비 중</small></a></div></div>
+      <div class="mrow"><span class="mlbl">비하인드</span><div class="mbtns"><a class="soon" href="../behind/">제작 비하인드<small>준비 중</small></a></div></div>
     </div>
   </section>
 
@@ -243,4 +243,5 @@ $('theme').addEventListener('click',()=>{
 })();
 </script>
 
+<script src="../idle.js"></script>
 </body></html>

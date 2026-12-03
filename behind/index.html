@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>먹을까 말까 · 제작 비하인드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Silkscreen&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#000;font-family:'Nanum Gothic Coding',ui-monospace,monospace;display:grid;place-items:center;padding:24px 16px;word-break:keep-all}
+.box{border:3px solid #000;box-shadow:6px 6px 0 #000;padding:32px clamp(20px,5vw,48px);display:grid;justify-items:center;gap:14px;text-align:center;max-width:460px;width:100%}
+canvas{width:78px;height:78px;image-rendering:pixelated}
+small{font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:.1em}
+h1{margin:0;font-size:clamp(24px,5vw,32px);letter-spacing:-.02em}
+p{margin:0;font-size:15px;line-height:1.6}
+a{margin-top:8px;color:#000;font-weight:700;text-decoration:none;border:2px solid #000;box-shadow:3px 3px 0 #000;padding:6px 14px}
+a:hover{background:#000;color:#fff}
+</style>
+</head>
+<body>
+<main class="box">
+<canvas id="a" width="13" height="13" aria-hidden="true"></canvas>
+<small>그 밖에 · COMING SOON</small>
+<h1>제작 비하인드</h1>
+<p>아직 준비 중이에요.<br>조금만 기다려 주세요.</p>
+<a href="../">← 모음으로</a>
+</main>
+<script>
+const A=["......s.ll...","......sl.l...","...ooosooo...","..offfofffo..",".offfffffffo.","offfffffffffo","offfffffffffo","offfffffffffo","offfffffffffo",".offfffffffo.",".offfffffffo.","..offfofffo..","...ooo.ooo..."];
+const g=document.getElementById('a').getContext('2d');
+A.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='.')return;g.fillStyle=c==='f'?((x+y)%2?'#fff':'#000'):'#000';g.fillRect(x,y,1,1)}));
+</script>
+<script src="../idle.js"></script>
+</body>
+</html>
