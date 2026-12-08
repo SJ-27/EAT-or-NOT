@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>먹을까 말까</title>
 <script src="../config.js"></script>
+<script>window.DEMO=/[?&]demo\b/.test(location.search);if(DEMO){Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){}}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -918,7 +919,7 @@ function kill(why,kind){
   mode='over'; S.cause=why; S.flash=.6; S.hp=Math.max(0,S.hp); S.deathT=0; S.deathKind=kind||'hunger';
   if(kind==='hunger'&&!S.tut)unlock('starve');
   S.woodShow=0; $('woodPop').hidden=true; S.hungerShow=0; $('hungerPop').hidden=true; S.halluc=null; S.gamble=null; $('gamblePop').hidden=true;
-  if(!S.tut){S.rankAt=saveRank(); const sc=Math.floor(S.score); if(sc>best){best=sc;saveBest()}; S.persona=persona(kind==='quit')}
+  if(!S.tut){if(!DEMO)S.rankAt=saveRank(); const sc=Math.floor(S.score); if(sc>best){best=sc;saveBest()}; S.persona=persona(kind==='quit')}
   S.pending=null; showPanel('over'); Music.sting('death');
 }
 /* gamble: the screen dims and you pick a card */
@@ -2058,7 +2059,7 @@ $('nickForm').addEventListener('submit',e=>{
 });
 $('nickDlg').addEventListener('cancel',e=>{if(!nick)e.preventDefault()});
 $('nickTag').addEventListener('click',openNick);
-paintNick(); if(!nick)openNick();
+if(DEMO&&!nick)nick='자동 재생';paintNick(); if(!nick&&!DEMO)openNick();
 let soundOn=true; try{soundOn=localStorage.getItem('mkmk-sound')!=='0'}catch(e){}
 function paintSnd(){const b=$('sndBtn');b.setAttribute('aria-pressed',String(soundOn));b.setAttribute('aria-label',soundOn?'음악 끄기':'음악 켜기');b.title=soundOn?'음악 끄기':'음악 켜기';
   b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3.5L11 4v12l-4.5-3.5H3z" fill="currentColor"/>'+(soundOn?'<path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.5 6.5 0 0 1 0 9.6" stroke-linecap="round"/>':'<path d="M13.5 8l4 4M17.5 8l-4 4" stroke-linecap="round"/>')+'</svg>'}
