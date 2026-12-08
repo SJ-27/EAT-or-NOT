@@ -278,20 +278,21 @@ const scroller=w=>{const d=w.document;return d.scrollingElement||d.documentEleme
 const STEPS=[
   {l:'게임',src:'game/?demo',dur:50,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)},tick(w,t){if(t%2<1)keyTo(w,'Enter');else keyTo(w,String(2+Math.floor(Math.random()*3)))}},
   {l:'게임 트레일러',src:'pages/trailer.html?embed',dur:50},
-  {l:'웹소설',src:'pages/novel.html',dur:30,scroll:1},
-  {l:'4컷 만화',src:'pages/comic4.html',dur:30,scroll:1},
+  {l:'웹소설',slides:[1,2,3,4,5,6].map(n=>`novel-0${n}.png`),per:15},
+  {l:'4컷 만화',slides:Array.from({length:16},(_,n)=>`comic-${String(n+1).padStart(2,'0')}.png`),per:5},
   {l:'리듬게임',src:'rhythm/',dur:40,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)}},
   {l:'음악 감상실',src:'album/',dur:30,local:1,start(w){setTimeout(()=>clickIn(w,'#playBtn'),1200)}},
   {l:'보드게임',src:'board/',dur:14,local:1,scroll:1},
   {l:'성격 테스트',src:'test/',dur:14,local:1},
   {l:'생존자의 레시피',src:'pages/recipe.html',dur:14},
 ].filter(s=>LOCAL||!s.local);
+STEPS.forEach(s=>{if(s.slides){s.src='pages/attract/slide.html#'+s.slides[0];s.dur=s.slides.length*s.per}});
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
 const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch(e){}};
 let quiet=0,on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0,askT=null;
 function fit(){const ww=Math.min(innerWidth*.72,innerHeight*.9*16/9);win.style.width=Math.round(ww)+'px';win.style.height=Math.round(ww*9/16)+'px'}
 function load(){
-  step=STEPS[st.i];tt.textContent=`${st.i+1} / ${STEPS.length} · ${step.l}`;w=null;
+  step=STEPS[st.i];tt.textContent=step.l;step._s=-1;w=null;
   fr.onload=()=>{if(!on)return;w=fr.contentWindow;stepAt=performance.now()-st.t*1000;
     try{w.document.documentElement.style.scrollBehavior='auto';if(step.scroll&&st.y)scroller(w).scrollTop=st.y}catch(e){}
     if(step.start)step.start(w)};
@@ -301,6 +302,7 @@ function run(){
   if(!on)return;
   if(w){
     const t=(performance.now()-stepAt)/1000;st.t=t;
+    if(step.slides){const k=Math.min(step.slides.length-1,Math.floor(t/step.per));if(k!==step._s){step._s=k;try{w.location.hash=step.slides[k]}catch(e){}}}
     if(step.scroll)try{const s=scroller(w);s.scrollTop+=1.2;st.y=s.scrollTop}catch(e){}
     if(step.tick&&Math.floor(t*1.25)!==step._k){step._k=Math.floor(t*1.25);step.tick(w,step._k)}
     if(t>=step.dur){st={i:(st.i+1)%STEPS.length,t:0,y:0};keep();load()}
