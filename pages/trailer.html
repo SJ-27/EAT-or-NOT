@@ -608,4 +608,12 @@ requestAnimationFrame(frame);
 })();
 </script>
 
+<script>
+if(/[?&]embed\b/.test(location.search)){
+  const st=document.createElement('style');
+  st.textContent='html,body{margin:0;height:100%;background:#000;overflow:hidden}main.wrap{max-width:none;margin:0;padding:0;height:100%;display:grid;place-items:center}main.wrap>*:not(#screen){display:none!important}#screen{border:0;box-shadow:none;width:min(100vw,177.78vh);background:#000}';
+  document.head.appendChild(st);
+  addEventListener('load',()=>setTimeout(()=>{const b=document.getElementById('play');if(b)b.click()},300));
+}
+</script>
 </body></html>
