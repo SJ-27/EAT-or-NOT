@@ -1,0 +1,6 @@
+https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap
+https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Press+Start+2P&display=swap
+https://fonts.googleapis.com/css2?family=Jua&display=swap
+https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap
+https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Silkscreen&display=swap
+https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Special+Elite&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic+Coding:wght@400;700&display=swap

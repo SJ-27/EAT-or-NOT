@@ -1,0 +1,268 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>먹을까 말까 칭호 테스트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: one 1-bit game window in the middle of the page; one screen at a time (intro → 12 questions → result) */
+@font-face{font-family:'DungGeunMo';src:url('DungGeunMo.woff') format('woff');font-display:swap}
+:root{
+  --paper:#ffffff; --ink:#000000; --mute:#5c5f55; --ground:#f5fae1; --accent:#ccf238; --shade:rgba(0,0,0,.14);
+  --pix:'DungGeunMo','Galmuri11','Courier New',monospace;
+  --body:'DungGeunMo',ui-monospace,'Apple SD Gothic Neo',monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#111110;--ink:#f1f1ec;--mute:#9a9a94;--ground:#1a1f0c;--accent:#ccf238;--shade:rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111110;--ink:#f1f1ec;--mute:#9a9a94;--ground:#1a1f0c;--accent:#ccf238;--shade:rgba(0,0,0,.5);color-scheme:dark}
+html,body{background:var(--ground);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-user-select:none;user-select:none}
+.win{max-width:560px;margin:0 auto;background:var(--paper);border:4px solid var(--ink);box-shadow:10px 12px 0 var(--shade)}
+.bar{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--paper);padding:6px 12px;font-size:14px;letter-spacing:.06em}
+.scr{padding:24px 22px 26px;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--pix);font-weight:400;font-size:clamp(30px,8vw,42px);line-height:1.15;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--pix);font-weight:400;font-size:22px;line-height:1.35;margin:0;text-wrap:balance}
+p{margin:0}
+.sub{color:var(--mute);font-size:14px}
+canvas{image-rendering:pixelated;display:block}
+.btn{font:inherit;font-size:17px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);padding:12px 14px;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;box-shadow:4px 4px 0 var(--ink);transition:transform .06s}
+.btn:hover{background:var(--accent);color:#000}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+.btn.main{background:var(--accent);color:#000;border:0;padding:15px 17px;justify-content:center;font-size:19px}
+.btn.main:hover{background:var(--ink);color:var(--accent)}
+.key{flex-shrink:0;width:28px;height:28px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:14px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.grid7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.grid7 .btn{flex-direction:column;gap:6px;padding:10px 4px;text-align:center;font-size:13px;justify-content:center}
+.prog{display:flex;gap:4px}
+.prog i{flex:1;height:8px;border:2px solid var(--ink)}
+.prog i.on{background:var(--accent)}
+.timer{height:6px;background:var(--ground);position:relative;overflow:hidden}
+.timer b{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(1)}
+.tl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.hero{display:flex;align-items:flex-end;gap:16px}
+.res-title{font-family:var(--pix);font-size:clamp(32px,9vw,46px);line-height:1.1;border-bottom:8px solid var(--accent);padding-bottom:4px;align-self:flex-start;text-wrap:balance}
+.box{border:3px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.meter{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.meter .m{height:12px;border:2px solid var(--ink)}
+.meter .m b{display:block;height:100%;background:var(--ink)}
+.meter span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair .box{gap:4px}
+.lab{font-size:12px;letter-spacing:.08em;color:var(--mute)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .btn{flex:1 1 180px;justify-content:center}
+.note{font-size:13px;color:var(--mute);text-align:center}
+.hint{font-size:14px;line-height:1.6;background:var(--ground);padding:10px 12px}
+.hint .lab{display:block;margin-bottom:2px}
+.hint b{font-weight:400;border-bottom:2px solid var(--ink)}
+.btn.game{text-decoration:none;justify-content:space-between;border-style:dashed;box-shadow:none}
+.wip{font-size:13px;background:var(--accent);color:#000;padding:2px 8px}
+.foot{max-width:560px;margin:18px auto 0;font-size:12px;color:var(--mute);text-align:center}
+@media (max-width:420px){.grid7{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:1fr}.scr{padding:20px 16px 22px}}
+@media (prefers-reduced-motion:reduce){.timer b{transition:none!important}.btn{transition:none}}
+</style>
+
+<div class="win" id="win">
+  <div class="bar"><span>먹을까 말까 · 칭호 테스트</span><span id="barR">12문항</span></div>
+  <div class="scr" id="scr"></div>
+</div>
+<p class="foot">게임이 끝날 때 붙는 칭호 12가지 가운데 당신과 닮은 것을 찾아 줘요. 재미로 보는 테스트예요.</p>
+
+<script>
+/* ---------- sprites (same pixel art as the game) ---------- */
+const APPLE=["......s.ll...","......sl.l...","...ooosooo...","..offfofffo..",".offfffffffo.","offfffffffffo","offfffffffffo","offfffffffffo","offfffffffffo",".offfffffffo.",".offfffffffo.","..offfofffo..","...ooo.ooo..."];
+const TWIN=APPLE.slice(); TWIN[0]="..ll..s..ll.."; TWIN[1]="...ll.s.ll...";
+const WRINKLE=[".......s.....","......s......","...ooo.ooo...","..offfofffo..",".offfffffffo.",".offfffffffo.","offfffffffffo","offfffffffffo",".offfffffffo.",".offfffffffo.","..offffffoo..","...oooooo....","............."];
+const LOOKS=[['black','새까만'],['dots','점박이'],['stripe','줄무늬'],['worm','벌레 먹은'],['shine','반짝이는'],['twin','잎이 둘인'],['wrinkle','쭈글쭈글한']];
+function fillPix(id,x,y){switch(id){
+  case 'black':return((x===3&&(y===4||y===5))||(x===4&&y===4))?1:0;
+  case 'dots':return((x%4===2&&y%4===1)||(x%4===0&&y%4===3))?0:1;
+  case 'stripe':return x%3===0?0:1;
+  case 'worm':return(x>=8&&x<=9&&y>=7&&y<=8)?0:1;
+  case 'twin':return(x+y)%2?1:0;
+  case 'wrinkle':return((y===5&&(x===3||x===4))||(y===6&&(x===5||x===6))||(y===7&&(x===8||x===9))||(y===9&&x>=4&&x<=6))?0:1;
+  default:return 1}}
+const HEAD=["  ######  "," #......# "," #.#..#.# "," #......# "," #..##..# ","  ######  "];
+const HEAD_OPEN=HEAD.slice(); HEAD_OPEN[4]=" #.####.# ";
+const BODY=["   ####   ","  ######  "," # #### # "," # #### # ","   ####   "];
+const LEGB=["   #  #   ","   #  #   ","   ## ##  "];
+const LOG=[" #######","#.#....#","#.#....#"," #######"];
+const ACC={
+  ribbon:{dx:-1,dy:-6,rows:[" ###    ### ","#...#  #...#","#....##....#","#...#..#...#","#....##....#","#...#  #...#"," ###    ### "]},
+  wig:{dx:0,dy:-1,rows:["  ######  "," ######## ","###    ###","##      ##","##      ##","##      ##","##      ##","#        #","#        #"]},
+  hat:{dx:-1,dy:-4,rows:["   ######   ","   #....#   ","   ######   ","############"]},
+  crown:{dx:0,dy:-5,rows:["#   #   #","##.###.##","#.......#","#.#.#.#.#","#########"]},
+  book:{dx:-2,dy:5,rows:["           ### ### ","#         #...#...#"," #        #.###...#","  #       #...#.###","   #      #.###...#","          #...#...#","          #########"]},
+  apple:{dx:-1,dy:-7,rows:(()=>{const r=APPLE.map(row=>row.replace(/[osl]/g,'#').replace(/\./g,' ').replace(/f/g,'.').split(''));r[6][4]='#';r[6][8]='#';r[9][5]='#';r[9][6]='#';r[9][7]='#';return r.map(a=>a.join(''))})()}
+};
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawS(x,rows,ox,oy){const I=col('--ink'),P=col('--paper');
+  rows.forEach((row,y)=>[...row].forEach((ch,c)=>{if(ch===' ')return;x.fillStyle=ch==='#'?I:P;x.fillRect(ox+c,oy+y,1,1)}))}
+function drawApple(x,id,ox,oy){const I=col('--ink'),P=col('--paper');
+  const sh=id==='twin'?TWIN:id==='wrinkle'?WRINKLE:APPLE;
+  for(let y=0;y<13;y++)for(let c=0;c<13;c++){const ch=sh[y][c];if(ch==='.')continue;x.fillStyle=(ch==='f'&&fillPix(id,c,y))?P:I;x.fillRect(ox+c,oy+y,1,1)}
+  if(id==='shine'){x.fillStyle=I;for(const[cx,cy]of[[12,1],[-2,10]])for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])x.fillRect(ox+cx+dx,oy+cy+dy,1,1)}}
+function canvas(w,h,s){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.width=w*s+'px';c.style.height=h*s+'px';return c}
+function appleCanvas(id,s){const c=canvas(17,15,s);drawApple(c.getContext('2d'),id,2,1);return c}
+function figureCanvas(acc,extra,s){
+  const c=canvas(34,28,s),x=c.getContext('2d');
+  x.fillStyle=col('--ink');x.fillRect(0,25,34,1);for(let i=0;i<34;i+=4)x.fillRect(i,27,2,1);
+  const ox=6,oy=11;drawS(x,HEAD,ox,oy);drawS(x,BODY,ox,oy+6);drawS(x,LEGB,ox,oy+11);
+  if(acc&&ACC[acc]){const a=ACC[acc];drawS(x,a.rows,ox+a.dx,oy+a.dy)}
+  if(extra)extra(x);return c}
+
+/* ---------- the 12 titles (texts from the game's result screen) ---------- */
+const P={
+ walk:{t:'산책하는 사람',s:'사과보다 길 자체를 즐기는 당신.',d:'오늘 산책은 여기까지. 쉬었다가 또 걸어 봐요. 결과보다 과정이 즐거운 사람입니다.',acc:'hat'},
+ pattern:{t:'패턴 메이커',s:'먹고, 지나치고… 규칙적으로 고르는 당신.',d:'혼돈 속에서도 자기만의 리듬을 만드는 당신은, 질서를 사랑하는 사람입니다.',acc:'ribbon'},
+ fan:{t:'사과 애호가',s:'유독 한 가지 사과만 골라 먹을 당신.',d:'한번 마음을 준 것에는 끝까지 의리를 지키는 사람입니다.',acc:'apple'},
+ allcook:{t:'만능 요리사',s:'굽기와 삶기를 골고루 할 당신.',d:'상황에 맞게 불 조절을 하는 당신은, 무엇이든 맛있게 만드는 사람입니다.',item:'log2'},
+ hot:{t:'화끈한 요리사',s:'주로 사과를 구워 먹을 당신.',d:'좋은 일도 나쁜 일도 배로 겪을 준비가 된 당신은, 무척 용감한 사람일지도 모릅니다.',item:'fire'},
+ wait:{t:'기다리는 요리사',s:'주로 사과를 삶아 먹을 당신.',d:'무엇이든 한 김 식혀서 받아들이는 당신은, 쉽게 흔들리지 않는 사람입니다.',item:'pot'},
+ codex:{t:'도감 신봉자',s:'도감에 좋은 효과가 많을 때만 먹을 당신.',d:'기록을 믿고 움직이는 당신은, 같은 실수를 두 번 하지 않는 사람입니다.',acc:'book'},
+ eater:{t:'먹보',s:'보이는 사과는 일단 먹고 볼 당신.',d:'고민보다 실행이 빠른 당신은, 어디서든 잘 먹고 잘 살아남을 사람입니다.',item:'apple',open:true},
+ pass:{t:'지나가는 사람',s:'사과를 거의 다 지나칠 당신.',d:'쉽게 손을 내밀지 않는 당신은, 신중함이 무기인 사람입니다.',acc:'wig'},
+ ponder:{t:'고민 많은 사람',s:'먹을까 말까 고민하다 시간을 다 쓸 당신.',d:'쉽게 정하지 않는 당신은, 누구보다 이 게임에 어울리는 사람입니다.',item:'q'},
+ flash:{t:'번개 손',s:'사과를 보자마자 바로 고를 당신.',d:'망설임 없는 당신은, 자기 직감을 믿는 사람입니다.',item:'bolt'},
+ balance:{t:'균형 잡힌 사람',s:'먹을 땐 먹고, 지나칠 땐 지나칠 당신.',d:'균형 감각이 좋은 당신은, 어디에 있든 제 몫을 해내는 사람입니다.',acc:'crown'}
+};
+/* who gets along with whom, in the game's own logic */
+const PAIR={walk:['balance','flash'],pattern:['codex','flash'],fan:['pattern','pass'],allcook:['wait','eater'],hot:['eater','wait'],wait:['codex','hot'],
+ codex:['wait','eater'],eater:['hot','pass'],pass:['ponder','eater'],ponder:['pass','flash'],flash:['eater','ponder'],balance:['allcook','fan']};
+
+/* ---------- questions: each option adds points to titles ---------- */
+const Q=[
+ {q:'산책길에 처음 보는 사과가 떨어져 있다.',h:'사과는 먹어 봐야 효과를 안다! 먹은 효과는 도감에 차곡차곡.',o:[['일단 한 입 먹어 본다.',{eater:2,flash:1}],['도감부터 펼쳐 본다.',{codex:2,ponder:1}],['못 본 척 지나간다.',{pass:2,walk:1}]]},
+ {q:'먹을까 말까, 타이머가 째깍인다.',o:[['보자마자 정한다.',{flash:2}],['마지막 1초까지 고민한다.',{ponder:2}],['절반쯤 지났을 때, 적당히 보고 정한다.',{balance:2}]]},
+ {q:'장작이 하나 생겼다.',h:'구우면 맛도 효과도 강해진다! 삶으면 슴슴해진다.',o:[['바로 굽는다. 효과는 두 배로!',{hot:2}],['삶아서 효과를 줄인다. 안전이 먼저.',{wait:2}],['사과를 봐 가며 굽거나 삶는다.',{allcook:2,balance:1}]]},
+ {q:'사과를 고르는 나의 버릇은?',h:'길에는 일곱 가지 모양의 사과가 떨어져 있다.',o:[['늘 먹던 그 모양만 찾는다.',{fan:2}],['먹고, 거르고, 먹고… 순서가 생긴다.',{pattern:2}],['그날 기분 따라 다르다.',{balance:1,walk:1}]]},
+ {q:'반짝이는 사과가 떨어져 있다.',o:[['반짝이니까 먹는다.',{hot:1,eater:1,flash:1}],['오히려 수상한데...? 지나간다.',{pass:1,ponder:1}],['배고프면 먹는다.',{balance:2}]]},
+ {q:'체력이 30% 아래로 떨어졌다. 꼬르륵.',h:'어질어질, 비틀비틀... 배가 고프면 이상한 일이 일어난다...',o:[['뭐든 먹는다. 일단 살고 보자.',{eater:2}],['기록상 안전했던 것만 먹는다.',{codex:1,balance:1}],['오늘은 여기까지. 그만할래 버튼을 누른다.',{walk:2}]]},
+ {q:'한 판을 하고 나면 보통…',o:[['먹고 지나친 순서에 규칙이 보인다.',{pattern:2}],['뭘 먹었는지 기억이 안 난다. 손이 먼저 갔다.',{flash:1,eater:1}],['고른 이유를 하나하나 다 댈 수 있다.',{ponder:1,codex:1}]]},
+ {q:'독 사과를 먹어 버렸다.',o:[['다음 사과가 정화이길 빌며 또 먹는다.',{eater:1,hot:1}],['그 모양 사과는 이제 다시 안 먹는다.',{codex:2}],['한동안 다 지나치며 몸을 사린다.',{pass:1,wait:1}]]},
+ {q:'꾸미기 방에 들어왔다.',h:'취향에 맞게 캐릭터를 꾸며보자.',o:[['좋아하는 사과 인형탈부터 입는다.',{fan:2}],['업적왕 왕관이 열릴 때까지 업적을 모은다.',{pattern:1,codex:1}],['꾸미기는 됐고, 바로 출발.',{flash:1,walk:1}]]},
+ {q:'가장 끌리는 사과는?',fav:true},
+ {q:'점수와 오래 걷기, 하나만 고른다면?',o:[['점수. 구운 사과로 한 방에.',{hot:2}],['오래 걷기. 풍경 보는 게 좋다.',{walk:1,wait:1}],['둘 다 적당히 챙긴다.',{balance:1,allcook:1}]]},
+ {q:'게임을 플레이할 때의 당신은…',o:[['화끈하게. 큰 점수 아니면 즉사, 둘 중 하나.',{hot:1,flash:1}],['느긋하게. 한 김 식혀 안전하게 오래 간다.',{wait:2}],['이것저것 다 해 본다. 굽고, 삶고, 피하고.',{allcook:2}]]}
+];
+const KEYS=Object.keys(P);
+/* the fastest and slowest picks count too, like the game's 번개 손 / 고민 많은 사람 */
+/* fast = quicker than it takes to read the screen (about 25 letters a second) plus a beat; slow = past the 15 s limit */
+const LIMIT=15, SLOW=15, TBONUS=.4;
+const fastOf=q=>1.2+(q.q.length+(q.o?q.o.reduce((n,o)=>n+o[0].length,0):0))/25;
+const MAX={};KEYS.forEach(k=>MAX[k]=0);
+Q.forEach(q=>{if(q.fav)return;KEYS.forEach(k=>{MAX[k]+=Math.max(...q.o.map(o=>o[1][k]||0))})});
+MAX.flash+=TBONUS*5;MAX.ponder+=TBONUS*5;MAX.fan+=2;   // the favourite-shape question adds to 애호가 only after a 'same shape' habit (time bonuses are extra, not in MAX)
+
+let st;
+const $=s=>document.querySelector(s), scr=$('#scr');
+let timerRAF=0;
+function reset(){st={i:0,pts:Object.fromEntries(KEYS.map(k=>[k,0])),fav:null,t0:0,hist:[]}}
+function el(html){const d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
+
+function intro(){
+  cancelAnimationFrame(timerRAF);$('#barR').textContent='12문항';
+  scr.innerHTML='';
+  const h=el('<div class="hero"></div>');
+  h.appendChild(figureCanvas(null,x=>{drawApple(x,'shine',19,12)},6));
+  scr.appendChild(h);
+  scr.appendChild(el('<div style="display:flex;flex-direction:column;gap:10px"><h1>나는 어떤<br>사과 먹는 사람?</h1><p>&lsquo;먹을까 말까&rsquo;는 산책길에 만나는 사과를 먹을지 지나칠지 고르는 흑백 도트 게임이에요. 사과마다 좋은 효과와 나쁜 효과가 숨어 있어서, 먹어 보기 전에는 아무도 몰라요.</p><p>당신이 사과를 고르는 버릇으로, 게임이 끝날 때 붙는 칭호 가운데 하나를 붙여 드려요. 게임을 몰라도 괜찮아요. 문항마다 필요한 설명이 함께 나와요.</p><p class="sub">12문항 · 약 3분 · 문항마다 15초 타이머가 있지만, 시간이 지나도 계속 고를 수 있어요.</p></div>'));
+  const b=el('<button class="btn main" id="start" type="button">산책 시작</button>');b.onclick=()=>{reset();ask()};
+  scr.appendChild(b);b.focus({preventScroll:true});
+}
+
+function ask(){
+  const q=Q[st.i];$('#barR').textContent=String(st.i+1).padStart(2,'0')+' / 12';
+  scr.innerHTML='';
+  scr.appendChild(el('<div class="prog">'+Q.map((_,k)=>`<i class="${k<=st.i?'on':''}"></i>`).join('')+'</div>'));
+  const tl=el('<div style="display:flex;flex-direction:column;gap:4px"><div class="timer"><b id="tb"></b></div><div class="tl"><span>먹을까 말까</span><span id="tn">15</span></div></div>');
+  scr.appendChild(tl);
+  scr.appendChild(el(`<h2>${q.q}</h2>`));
+  if(q.h)scr.appendChild(el(`<p class="hint"><span class="lab">게임에서는</span>${q.h}</p>`));
+  if(q.fav){
+    const g=el('<div class="grid7"></div>');
+    LOOKS.forEach(([id,n],k)=>{const b=el(`<button class="btn" type="button"></button>`);b.appendChild(appleCanvas(id,3));b.appendChild(el(`<span>${n}</span>`));b.onclick=()=>pick(null,id);g.appendChild(b)});
+    const b=el('<button class="btn" type="button"><span style="font-size:22px;line-height:39px">?</span><span>다 좋아요</span></button>');b.onclick=()=>pick(null,'');g.appendChild(b);
+    scr.appendChild(g);
+  }else{
+    const box=el('<div class="opts"></div>');
+    q.o.forEach(([t,p],k)=>{const b=el(`<button class="btn" type="button"><span class="key">${'ABC'[k]}</span><span>${t}</span></button>`);b.onclick=()=>pick(p);box.appendChild(b)});
+    scr.appendChild(box);
+  }
+  st.t0=performance.now();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cancelAnimationFrame(timerRAF);
+  const tick=()=>{const t=(performance.now()-st.t0)/1000,r=Math.max(0,1-t/LIMIT);
+    const tb=$('#tb'),tn=$('#tn');if(!tb)return;
+    if(!reduce)tb.style.transform=`scaleX(${r})`;tn.textContent=r>0?Math.ceil(LIMIT-t):'고민 중…';
+    if(r>0||!reduce)timerRAF=requestAnimationFrame(tick)};
+  tick();
+  const first=scr.querySelector('.opts .btn, .grid7 .btn');if(first)first.focus({preventScroll:true});
+}
+
+function pick(p,fav){
+  const dt=(performance.now()-st.t0)/1000;
+  if(p)for(const k in p)st.pts[k]+=p[k];
+  if(fav!==undefined){st.fav=fav||null; if(fav&&st.hist.some(h=>h.fan))st.pts.fan+=2}
+  if(st.i>0&&dt<fastOf(Q[st.i]))st.pts.flash+=TBONUS;      // first question doesn't count: people read the screen first
+  if(st.i>0&&dt>SLOW)st.pts.ponder+=TBONUS;
+  st.hist.push({dt,fan:!!(p&&p.fan)});
+  st.i++; if(st.i<Q.length)ask(); else result();
+}
+
+function score(){
+  const sc={};KEYS.forEach(k=>sc[k]=st.pts[k]/MAX[k]);
+  sc.balance*=.92;                               // like the game: balance is what you get when nothing stands out
+  sc.fan*=st.fav?.85:.4;                         // 애호가 needs a favourite shape and a strong habit
+  return KEYS.map(k=>[k,sc[k]]).sort((a,b)=>b[1]-a[1]);
+}
+const favName=()=>st.fav?LOOKS.find(l=>l[0]===st.fav)[1]:'';
+function titleOf(k){return k==='fan'?(favName()?favName()+' 사과 애호가':'사과 애호가'):P[k].t}
+function styleOf(k){return k==='fan'&&favName()?`유독 ${favName()} 사과만 골라 먹을 당신.`:P[k].s}
+
+function result(){
+  cancelAnimationFrame(timerRAF);$('#barR').textContent='결과';
+  const ranks=score(),top=ranks[0][0],p=P[top];
+  scr.innerHTML='';
+  scr.appendChild(el('<p class="lab">당신은...</p>'));
+  const hero=el('<div class="hero"></div>');
+  hero.appendChild(figureCanvas(p.acc||null,x=>itemDraw(x,p.item,top),6));
+  scr.appendChild(hero);
+  scr.appendChild(el(`<div style="display:flex;flex-direction:column;gap:10px"><div class="res-title">${titleOf(top)}</div><p style="font-size:18px">${styleOf(top)}</p><p>${p.d}</p></div>`));
+  const m=el('<div class="box"><span class="lab">당신의 사과 성향 · 상위 3</span></div>');
+  const top3=ranks.slice(0,3), sum=top3.reduce((s,r)=>s+r[1],0)||1;
+  top3.forEach(([k,v])=>{const pc=Math.round(v/sum*100);m.appendChild(el(`<div class="meter"><span>${titleOf(k)}</span><div class="m"><b style="width:${pc}%"></b></div><span>${pc}%</span></div>`))});
+  scr.appendChild(m);
+  const [good,bad]=PAIR[top];
+  scr.appendChild(el(`<div class="pair"><div class="box"><span class="lab">같이 걷기 좋은 칭호</span><b>${titleOf(good)}</b><span class="sub">${P[good].s}</span></div><div class="box"><span class="lab">사과를 두고 다툴 칭호</span><b>${titleOf(bad)}</b><span class="sub">${P[bad].s}</span></div></div>`));
+  const row=el('<div class="row"></div>');
+  const cp=el('<button class="btn" type="button" id="copy">결과 복사</button>');
+  cp.onclick=()=>{const txt=`[먹을까 말까 칭호 테스트]\n당신은... ${titleOf(top)}\n${styleOf(top)}\n${p.d}`;
+    const done=()=>{cp.textContent='복사했어요'};
+    try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done))}catch(e){fallback(txt,done)}};
+  const again=el('<button class="btn main" type="button" id="again">다시 하기</button>');again.onclick=intro;
+  row.appendChild(cp);row.appendChild(again);scr.appendChild(row);
+  scr.appendChild(el('<a class="btn game" href="../game/"><span>본게임 하러 가기</span><span class="wip">공사 중</span></a>'));
+  scr.appendChild(el('<p class="note">게임은 아직 만드는 중이에요. 게임에서는 실제로 고른 사과로 칭호가 정해지니, 열리면 테스트 결과와 비교해 보세요.</p>'));
+  again.focus({preventScroll:true});
+}
+function fallback(txt,done){const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
+
+function itemDraw(x,item,k){
+  const I=col('--ink'),Pp=col('--paper');
+  if(k==='fan'&&st.fav){drawApple(x,st.fav,20,12);return}
+  if(item==='apple'){drawApple(x,st.fav||'black',20,12);return}
+  if(item==='log2'){drawS(x,LOG,22,21);drawS(x,LOG,22,17);return}
+  if(item==='fire'){drawS(x,LOG,22,21);drawS(x,["  #  "," ### ","##.##","#...#"," ### "],23,16);return}
+  if(item==='pot'){drawS(x,[" #   # ","  # #  ","#######","#.....#","#.....#"," ##### "],21,19);return}
+  if(item==='q'){drawS(x,["#####","#...#","###.#","  #.#"," ##.#"," #.##"," ### "," #.# "," ### "],23,4);return}
+  if(item==='bolt'){drawS(x,["   ##","  ## "," ##  ","#####","  ## "," ##  ","##   "],22,6);return}
+}
+
+/* keyboard: A/B/C or 1-3 pick an option */
+addEventListener('keydown',e=>{const bs=[...scr.querySelectorAll('.opts .btn')];if(!bs.length)return;
+  const i='abc'.indexOf(e.key.toLowerCase()),j='123'.indexOf(e.key);const k=i>=0?i:j;if(k>=0&&bs[k]){e.preventDefault();bs[k].click()}});
+/* redraw pixels when the theme flips */
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!st||st.i===0&&!scr.querySelector('.res-title'))intro();else if(scr.querySelector('.res-title'))result();else ask()});
+reset();intro();
+</script>
+
+</body></html>

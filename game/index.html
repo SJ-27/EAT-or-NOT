@@ -1,8 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>[메인] 게임</title>
+<title>먹을까 말까</title>
+<script src="../config.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../lib/fonts/gfonts.css">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:'DungGeunMo';src:url('DungGeunMo.woff') format('woff');font-weight:400;font-display:block}
@@ -303,6 +305,8 @@ html:not(.fs) .dname .dcount{display:none}
 #rcDlg .rcwrap{border:2px solid var(--ink);max-height:52vh;overflow:auto;line-height:0;background:#fff}
 #rcDlg .rcwrap img{display:block;width:100%;max-width:384px;margin:0 auto;image-rendering:pixelated;-webkit-touch-callout:default}
 #rcDlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+#rcDlg #rcDir{margin-right:auto;font-size:.75rem;opacity:.6;background:none;border:0;padding:4px 0;color:inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
+#rcDlg #rcDir:hover{opacity:1}
 
 /* ---------- 7 receipt (57 mm mini printer) ---------- */
 /* the whole slip is one 1-bit picture, 384 dots wide (57 mm paper, 203 dpi print head), so text never gets resampled */
@@ -499,9 +503,9 @@ html.fs .choices .btn span{gap:calc(var(--u) * .5)}
 </dialog>
 <dialog id="rcDlg" aria-labelledby="rcTitle">
   <h2 id="rcTitle">영수증이 나왔어요</h2>
-  <p>휴대폰: 영수증 그림을 길게 눌러 사진에 저장한 뒤, 프린터 앱에서 사진으로 인쇄하세요. 가로 384점(48mm) 크기라 앱에서 폭에 맞추기만 하면 돼요.</p>
+  <p id="rcMsg">휴대폰: 영수증 그림을 길게 눌러 사진에 저장한 뒤, 프린터 앱에서 사진으로 인쇄하세요. 가로 384점(48mm) 크기라 앱에서 폭에 맞추기만 하면 돼요.</p>
   <div class="rcwrap" id="rcView"></div>
-  <form method="dialog" class="row"><button class="btn wide" type="button" id="rcPrint"><span>PC로 인쇄</span></button><button class="btn wide" type="submit" id="rcClose"><kbd>ESC</kbd><span>닫기</span></button></form>
+  <form method="dialog" class="row"><button type="button" id="rcDir" hidden>폴더 연결</button><button class="btn wide" type="button" id="rcPrint"><span>PC로 인쇄</span></button><button class="btn wide" type="submit" id="rcClose"><kbd>ESC</kbd><span>닫기</span></button></form>
 </dialog>
 <div class="dim" id="dim" aria-hidden="true"></div>
 <main class="wrap">
@@ -1871,6 +1875,7 @@ function makeDeathPic(kind){
 function buildReceipt(){
   const DW=384, M=6, IW=DW-2*M, LH=20, BIG=36;
   let no=1; try{no=(+localStorage.getItem('mkmk-receipt-no')||0)+1}catch(e){}
+  if(NET.on){const nr=NETRES[S.cid];no=nr&&nr.no!=null?nr.no:null}
   const d=new Date(), z=n=>String(n).padStart(2,'0');
   const when=`${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
   const q=pick(QUOTES), f=pick(FARMS), p=S.persona;
@@ -1894,7 +1899,7 @@ function buildReceipt(){
   const gap=n=>{y+=n};
   txt('먹을까 말까',{px:32,al:'c'});
   txt(`— ${nick?nick+'의 ':''}플레이 기록 —`,{al:'c'});
-  hr(); row(when,'No.'+String(no).padStart(4,'0'));
+  hr(); row(when,'No.'+(no==null?'????':String(no).padStart(4,'0')));
   gap(4);
   const pic=makeDeathPic(S.deathKind||'hunger'), sc=6, pw=pic.width*sc, ph=pic.height*sc;
   ops.push({k:'pic',c:pic,x:Math.round((DW-pw)/2),y:y+4,w:pw,h:ph}); y+=ph+8+4;
@@ -1925,21 +1930,93 @@ function buildReceipt(){
   $('receipt').innerHTML=`<img src="${c.toDataURL('image/png')}" alt="">`;
   return {no,img:$('receipt').querySelector('img'),canvas:c};
 }
-function printReceipt(){
+async function printReceipt(){
   if(mode!=='over'||!S||S.tut||S.printed)return;
   if(S.deathT!=null&&S.deathT<=1.3)return;            // wait until the 끝 screen is up
   S.printed=true; showPanel('over');
+  if(NET.on&&!NETRES[S.cid])await Promise.race([flushQ(),new Promise(ok=>setTimeout(ok,2500))]);
   const r=buildReceipt();
-  try{localStorage.setItem('mkmk-receipt-no',String(r.no))}catch(e){}
+  if(!NET.on)try{localStorage.setItem('mkmk-receipt-no',String(r.no))}catch(e){}
   $('rcView').innerHTML=`<img src="${r.canvas.toDataURL('image/png')}" alt="플레이 기록 영수증">`;
+  rcMsg(RC.dir?'wait':'phone');
   try{$('rcDlg').showModal()}catch(e){$('rcDlg').setAttribute('open','')}
+  if(RC.dir)rcSave(r.canvas,r.no).then(ok=>rcMsg(ok?'sent':'fail'));
 }
 $('rcPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
+const RC={dir:null,can:typeof window.showDirectoryPicker==='function'};
+const RC_MSG={
+  phone:'휴대폰: 영수증 그림을 길게 눌러 사진에 저장한 뒤, 프린터 앱에서 사진으로 인쇄하세요. 가로 384점(48mm) 크기라 앱에서 폭에 맞추기만 하면 돼요.',
+  wait:'영수증을 프린터로 보내는 중이에요…',
+  sent:'영수증을 프린터로 보냈어요. 잠시 뒤 안내 데스크에서 받아 가세요.',
+  fail:'영수증을 프린터로 보내지 못했어요. 안내 데스크에 알려 주세요.',
+  nodir:'이 창에서는 폴더를 연결할 수 없어요. 게임을 localhost 주소로 직접 열어 주세요.'
+};
+function rcMsg(k){$('rcMsg').textContent=RC_MSG[k]||k}
+function rcUI(){
+  const b=$('rcDir');
+  b.hidden=!RC.can;
+  b.textContent=RC.dir?'저장 폴더: '+RC.dir.name:'폴더 연결';
+  $('rcPrint').hidden=!!RC.dir;
+}
+function rcDB(){return new Promise((ok,no)=>{const q=indexedDB.open('mkmk-rc',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function rcGet(){try{const d=await rcDB();return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get('dir');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function rcPut(h){try{const d=await rcDB();await new Promise(ok=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(h,'dir');t.oncomplete=ok;t.onerror=ok})}catch(e){}}
+async function rcSave(canvas,no){
+  if(!RC.dir)return false;
+  try{
+    let p=await RC.dir.queryPermission({mode:'readwrite'});
+    if(p!=='granted')p=await RC.dir.requestPermission({mode:'readwrite'});
+    if(p!=='granted')return false;
+    const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+    const d=new Date(),z=n=>String(n).padStart(2,'0');
+    const name=`receipt-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}-${no==null?'xxxx':String(no).padStart(4,'0')}.png`;
+    const fh=await RC.dir.getFileHandle(name,{create:true});
+    const w=await fh.createWritable();await w.write(blob);await w.close();
+    return true;
+  }catch(e){return false}
+}
+$('rcDir').addEventListener('click',async()=>{
+  try{
+    const h=await window.showDirectoryPicker({id:'mkmk-receipt',mode:'readwrite'});
+    RC.dir=h;await rcPut(h);rcUI();rcMsg('저장 폴더를 연결했어요. 이제 영수증이 이 폴더에 자동으로 저장돼요.');
+  }catch(e){if(e&&e.name!=='AbortError')rcMsg('nodir')}
+});
+rcGet().then(h=>{if(h&&h.kind==='directory')RC.dir=h;rcUI()});
 /* ---------- ranking (this browser) ---------- */
+const NET=(()=>{const c=(window.EON&&window.EON.supabase)||{};return {on:!!(c.url&&c.anonKey),url:String(c.url||'').replace(/\/+$/,''),key:c.anonKey||''}})();
+const NETRES={};
+const SRC=matchMedia('(pointer:coarse)').matches?'mobile':'pc';
+function netH(){const h={'Content-Type':'application/json',apikey:NET.key};if(/^eyJ/.test(NET.key))h.Authorization='Bearer '+NET.key;return h}
+async function rpc(fn,body){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);try{const r=await fetch(`${NET.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:netH(),body:JSON.stringify(body||{}),signal:ac.signal});if(!r.ok)throw new Error('rpc '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&3|8).toString(16)});
+function loadQ(){try{const q=JSON.parse(localStorage.getItem('mkmk-q')||'[]');return Array.isArray(q)?q:[]}catch(e){return []}}
+function saveQ(q){try{localStorage.setItem('mkmk-q',JSON.stringify(q))}catch(e){}}
+let flushing=null;
+function flushQ(){
+  if(!NET.on)return Promise.resolve();
+  if(flushing)return flushing;
+  flushing=(async()=>{let q=loadQ();while(q.length){const e=q[0];try{NETRES[e.id]=await rpc('submit_result',{p_client_id:e.id,p_nick:e.n,p_score:e.s,p_lv:e.lv,p_src:e.src,p_played_at:new Date(e.at).toISOString()})}catch(err){break}q.shift();saveQ(q)}})().finally(()=>{flushing=null});
+  return flushing;
+}
+if(NET.on){addEventListener('online',()=>flushQ());setInterval(()=>flushQ(),60000);flushQ()}
+function showRankNet(){
+  if(!NET.on||!S)return;
+  const me=S.cid;
+  flushQ().then(()=>rpc('get_ranking',{p_limit:5})).then(list=>{
+    if($('rank').hidden||!Array.isArray(list))return;
+    const res=NETRES[me];
+    const row=(e,rk,mine)=>`<li class="${mine?'me':''}"><span>${rk}위</span><span class="nm">${esc(e.nick)}</span><b>${Number(e.score).toLocaleString()}</b><span class="lvv">LV ${e.lv}</span></li>`;
+    let rows=list.map((e,i)=>row(e,i+1,e.client_id===me)).join('');
+    if(res&&res.rank>list.length){if(res.rank>list.length+1)rows+='<li class="gap" aria-hidden="true">…</li>';rows+=row({nick:nick||'이름 없음',score:Math.floor(S.score),lv:S.lv},res.rank,true)}
+    $('rank').innerHTML=`<h2>전체 랭킹<small>${res?'이번 기록 '+res.rank+'위 · 전체 '+res.total+'판':''}</small></h2><ol>${rows}</ol><p class="hint">Enter 또는 [다시 걷기]로 다시 시작</p>`;
+  }).catch(()=>{});
+}
 function loadRank(){try{const r=JSON.parse(localStorage.getItem('mkmk-rank')||'[]');return Array.isArray(r)?r:[]}catch(e){return []}}
 function saveRank(){
   const at=Date.now(), r=loadRank();
-  r.push({n:nick||'이름 없음',s:Math.floor(S.score),lv:S.lv,at});
+  const id=uid(); S.cid=id;
+  r.push({n:nick||'이름 없음',s:Math.floor(S.score),lv:S.lv,at,id});
+  if(NET.on){const q=loadQ();q.push({id,n:nick||'이름 없음',s:Math.floor(S.score),lv:S.lv,at,src:SRC});saveQ(q);flushQ()}
   r.sort((a,b)=>b.s-a.s||a.at-b.at);
   try{localStorage.setItem('mkmk-rank',JSON.stringify(r.slice(0,100)))}catch(e){}
   return at;
@@ -1952,6 +2029,7 @@ function showRank(){
   if(me>=TOP){if(me>TOP)rows+='<li class="gap" aria-hidden="true">…</li>';rows+=row(r[me],me)}
   $('rank').innerHTML=`<h2>점수 랭킹<small>${me>=0?'이번 기록 '+(me+1)+'위 · 전체 '+r.length+'판':''}</small></h2><ol>${rows}</ol><p class="hint">Enter 또는 [다시 걷기]로 다시 시작</p>`;
   $('rank').hidden=false;
+  showRankNet();
 }
 /* after the 끝 box: 3.4 s → personality card (main game only) → ranking */
 const PERSONA_AT=3.4, PERSONA_END=10;
@@ -2128,5 +2206,4 @@ requestAnimationFrame(frame);
 </script>
 
 <div id="receipt" aria-hidden="true"></div>
-<script src="../idle.js"></script>
 </body></html>

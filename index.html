@@ -3,66 +3,99 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="lib/fonts/gfonts.css">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a game's world, quiet 1-bit
-   IDEA the whole IP is one walk; each medium is a distance sign along the road, one for each of the seven apple looks
-   PICTURE a wide pixel road: the walker passes seven signposts, each with its own apple, stopping to think at each
-   COLOUR pure white ground, black ink, nothing else (the original is 1-bit)
-   TYPE Silkscreen for numbers and distances + Nanum Gothic Coding for everything Korean
-   LAYOUT title, road full width, a sign grid (game 2fr spanning two rows + six media 3x2), then shelves and a small 'more' list */
-:root{color-scheme:light;--ink:#000;--paper:#fff;--ko:'Nanum Gothic Coding',ui-monospace,'Apple SD Gothic Neo','Malgun Gothic',monospace;--px:'Silkscreen','Nanum Gothic Coding',ui-monospace,monospace}
+@font-face{font-family:'DGM';src:url('fonts/DungGeunMo-Thin.woff') format('woff');font-weight:200;font-style:normal;font-display:swap}
+@font-face{font-family:'DGM';src:url('fonts/DungGeunMo.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'DGM';src:url('fonts/DungGeunMo.woff') format('woff');font-weight:500 800;font-style:normal;font-display:swap}
+@font-face{font-family:'DGM';src:url('fonts/DungGeunMo-Bold.woff') format('woff');font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:'DGM';src:url('fonts/DungGeunMo.woff') format('woff');font-weight:900;font-style:normal;font-display:swap;unicode-range:U+00B7,U+2018-201D,U+2026,U+203A-203B,U+2190-2193,U+2605-2606,U+3001-3002,U+3008-300F}
+:root{color-scheme:light;--ink:#000;--paper:#fff;--dgm:'DGM','Nanum Gothic Coding',ui-monospace,monospace;--ko:'Nanum Gothic Coding',ui-monospace,'Apple SD Gothic Neo','Malgun Gothic',monospace;--px:'Silkscreen','Nanum Gothic Coding',ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--ko);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--paper);color:var(--ink);font:16px/1.6 var(--dgm);font-synthesis:none;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .inner{max-width:1120px;margin:0 auto}
 header.band{padding-block:clamp(28px,4vw,52px) 18px}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0}
+h1{font-weight:400;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0}
 header p{margin:8px 0 0;font-size:17px;max-width:36em}
 .road{border-block:3px solid var(--ink);margin-top:22px}
 .fig{position:relative;height:clamp(150px,22vw,250px)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.signs{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));grid-template-rows:auto auto;border-top:3px solid var(--ink)}
-.sign{display:grid;align-content:center;gap:0;padding:10px 8px 12px;text-align:center;color:var(--ink);text-decoration:none;border-left:3px solid var(--ink)}
-.sign:nth-child(n+5){border-top:3px solid var(--ink)}
+.signs{display:grid;grid-template-columns:2fr repeat(7,minmax(0,1fr));gap:3px;background:var(--ink);border-top:3px solid var(--ink)}
+.sign{display:grid;align-content:center;gap:2px;padding:10px 6px 12px;text-align:center;color:var(--ink);background:var(--paper);text-decoration:none}
 .sign b{font-size:15px;line-height:1.3}
-.sign span{font-family:var(--px);font-size:12px}
+.sign span{font-family:var(--px);font-size:11px;line-height:1.2}
 .sign:hover,.sign.on{background:var(--ink);color:var(--paper)}
-.sign.go{grid-row:span 2;border-left:0;background:var(--ink);color:var(--paper);padding:18px 16px}
-.sign.go b{font-size:clamp(20px,2.6vw,28px)}
-.sign.go.on{background:var(--ink);color:var(--paper)}
+.sign.go{background:var(--ink);color:var(--paper);padding:14px 16px}
+.sign.go b{font-size:clamp(18px,2.2vw,24px)}
 .sign.go:hover{background:var(--paper);color:var(--ink)}
-.sign:focus-visible,.card a:focus-visible,.more a:focus-visible{outline:3px dashed var(--ink);outline-offset:-6px}
+.sign.go.on{background:var(--ink);color:var(--paper);outline:3px solid var(--paper);outline-offset:-7px}
+.galrow{display:flex;justify-content:flex-end;padding:16px max(5vw,16px,env(safe-area-inset-right,0px)) 0}
+.gal{display:inline-block;font-size:15px;color:var(--ink);background:var(--paper);text-decoration:none;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 12px;white-space:nowrap}
+.gal:hover{background:var(--ink);color:var(--paper)}
+.gal:active{transform:translate(3px,3px);box-shadow:none}
+.sign:focus-visible,.gal:focus-visible,.links a:focus-visible{outline:3px dashed var(--ink);outline-offset:-6px}
 main.band{padding-block:clamp(36px,5vw,64px)}
-.shelf{display:grid;grid-template-columns:13em minmax(0,1fr);gap:16px 32px;padding-block:24px;border-bottom:3px solid var(--ink);scroll-margin-top:16px}
-.shelf:first-child{padding-top:0}
-.head{display:grid;align-content:start;gap:4px}
-.head span{font-family:var(--px);font-size:13px}
-.head h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0}
-.links{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;justify-items:start}
+.side{display:none}
+#shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.shelf{display:grid;grid-template-rows:auto 1fr;gap:14px;padding-block:22px 28px;scroll-margin-top:16px}
+.shelf.wide{grid-column:1/-1}
+.chips{display:inline-flex;gap:3px;margin-left:10px;vertical-align:middle;position:relative;top:-3px}
+.chips i{display:block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
+.chips i.rb{width:26px;border-radius:5px}
+.top{display:grid;grid-template-columns:clamp(88px,8.5vw,120px) minmax(0,1fr);gap:16px;align-items:center}
+.top .tx{display:grid;gap:12px;align-content:center}
+.thumb{aspect-ratio:1/1;border:3px solid var(--ink);overflow:hidden;background:var(--paper);margin:0}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.top.multi{display:flex;flex-wrap:wrap;gap:16px clamp(24px,4vw,56px);align-items:center}
+.top.multi .grp{display:grid;grid-template-columns:clamp(88px,8.5vw,120px) auto;gap:16px;align-items:center}
+.top.multi .ghost{visibility:hidden}
+.thumb.soon{border-style:dashed;display:grid;place-items:center;font-size:13px;text-align:center}
+.shelf h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0}
+.links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .links a,.links span{display:inline-block;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:4px 12px;white-space:nowrap}
 .links a:hover{background:var(--ink);color:var(--paper)}
 .links a:active{transform:translate(3px,3px);box-shadow:none}
 .links span{border-style:dashed;box-shadow:none;font-weight:400}
-.links span small,.links a small{font-size:12px;margin-left:6px}
-.links a .wip{font-weight:400}
-.links a:has(.wip){border-style:dashed}
-.note{display:grid;border:3px solid var(--ink);margin:0;align-self:start}
-.note div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;padding:10px 14px}
+.links span small{font-size:12px;margin-left:6px}
+.note{display:grid;grid-template-rows:auto 1fr auto;border:3px solid var(--ink);margin:4px 0 0}
+.note div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 14px}
 .note div+div{border-top:2px solid var(--ink)}
-.note dt{font-size:13px;font-weight:700;padding-top:2px}
-.note dd{margin:0;font-size:15px;line-height:1.55}
-.more{display:grid;grid-template-columns:13em minmax(0,1fr);gap:14px 32px;padding-block:28px 0}
-.more h2{font-size:20px;margin:0}
-.more ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.more a,.more .soon{display:inline-block;border:2px solid var(--ink);padding:5px 12px;font-weight:700;color:var(--ink);text-decoration:none;font-size:15px}
-.more a:hover{background:var(--ink);color:var(--paper)}
-.more .soon{border-style:dashed;font-weight:400}
-footer.band{padding-block:32px 40px}
-footer .inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;border-top:3px solid var(--ink);padding-top:10px}
-@media(max-width:720px){.shelf,.more{grid-template-columns:1fr;gap:14px}}
-@media(max-width:600px){.note div{grid-template-columns:1fr;gap:2px}.links{grid-auto-flow:row}}
-@media(max-width:600px){.signs{grid-template-columns:repeat(2,minmax(0,1fr))}.sign.go{grid-row:auto;grid-column:1/-1}.sign{border-top:3px solid var(--ink)}.sign.go{border-top:0}.sign:nth-child(even){border-left:0}.fig{height:150px}}
+.note dt{font-size:16px;font-weight:400;line-height:1.45;padding-top:1px}
+.note dd{margin:0;font-family:var(--ko);font-size:15px;line-height:1.55}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:20px}
+.win{position:relative;background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:26px 28px 72px;width:min(380px,100%);display:grid;justify-items:center;gap:14px;text-align:center}
+.win h3{margin:0;font-size:24px;font-weight:400;line-height:1.2}
+.win p{margin:0;font-size:15px;line-height:1.55}
+#qrcode{width:240px;height:240px;padding:0;display:grid;place-items:center}
+#qrcode img,#qrcode canvas{display:block;width:240px;height:240px;image-rendering:pixelated}
+.win .go{display:inline-block;font-size:16px;color:#000;background:#CCF238;text-decoration:none;padding:9px 18px;box-shadow:3px 3px 0 var(--ink)}
+.win .go:hover{background:var(--ink);color:#CCF238}
+.x{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-size:22px;line-height:1;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.x:hover{background:var(--ink);color:var(--paper)}
+.vwin{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);width:min(1280px,94vw);height:min(900px,90vh);display:grid;grid-template-rows:minmax(0,1fr) auto}
+.vwin iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:3px solid var(--ink);padding:8px 10px 8px 16px;font-size:18px}
+.x.vx{position:static}
+.x:focus-visible,.win .go:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+@media(max-width:900px){.signs{grid-template-columns:repeat(7,minmax(0,1fr))}.sign.go{grid-column:1/-1}}
+@media(min-width:901px){
+header.band{display:none}
+.galrow{position:relative;height:0;padding:0;z-index:1}
+.gal{position:absolute;top:12px;right:max(5vw,16px,env(safe-area-inset-right,0px))}
+main.band{padding-top:56px}
+.road{margin-top:0}
+main.band{display:grid;grid-template-columns:2fr repeat(7,minmax(0,1fr));column-gap:3px;padding-left:0;padding-right:0}
+main.band>.inner{grid-column:2/-1;max-width:none;margin:0;padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.side{display:flex;grid-column:1;grid-row:1;justify-content:center;align-self:start;position:sticky;top:clamp(36px,5vw,64px);padding-inline:16px}
+.side .v{display:flex;flex-direction:row;gap:clamp(10px,1.2vw,18px);align-items:flex-start;transform:translateX(clamp(-22px,-1.4vw,-10px))}
+.side h1,.side p{writing-mode:vertical-rl}
+.side h1{font-size:clamp(40px,4.4vw,64px);line-height:1;letter-spacing:.04em;margin:0}
+.side p{margin:0;font-size:17px;letter-spacing:.06em;line-height:1.4}
+}
+@media(max-width:760px){#shelves{grid-template-columns:1fr}}
+@media(max-width:600px){.signs{grid-template-columns:repeat(4,minmax(0,1fr))}.sign:last-child{grid-column:span 2}.note div{grid-template-columns:1fr;gap:2px}.fig{height:150px}}
 </style>
 
 <header class="band">
@@ -73,47 +106,49 @@ footer .inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
 </header>
 
 <div class="road">
-  <div class="fig"><canvas id="road" aria-label="캐릭터가 길을 걸으며 사과가 놓인 이정표 일곱 곳에서 멈춰 고민하는 장면"></canvas></div>
+  <div class="fig"><canvas id="road" aria-label="캐릭터가 오두막에서 나와 GAME 간판을 지나, 사과가 놓인 매체 간판 일곱 곳에서 차례로 멈춰 고민하는 장면"></canvas></div>
   <nav class="signs" id="signs" aria-label="매체 바로 가기"></nav>
 </div>
+<div class="galrow"><a class="gal" href="#gallery">갤러리 ›</a></div>
 
-<main class="band"><div class="inner">
+<main class="band"><div class="side" aria-hidden="true"><div class="v"><h1>먹을까 말까</h1><p>먹을까, 말까. 계속 그것만 고민하는 이야기.</p></div></div><div class="inner">
   <div id="shelves"></div>
-  <section class="more" aria-labelledby="more-h">
-    <h2 id="more-h">그 밖에</h2>
-    <ul>
-      <li><a class="soon" href="behind/">제작 비하인드 · 준비 중</a></li>
-      <li><a class="soon" href="character/">캐릭터 설정화 · 준비 중</a></li>
-      <li><a class="soon" href="keyvisual/">키비주얼 갤러리 · 준비 중</a></li>
-    </ul>
-  </section>
 </div></main>
+<div class="ov" id="qrov" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="qrt"><h3 id="qrt"></h3><div id="qrcode"></div><p>휴대폰 카메라로 스캔하면<br>내 기기에서 바로 할 수 있어요.</p><a class="go" id="qrgo" href="#">이 PC에서 해 보기 ›</a><button class="x" id="qrx" type="button" aria-label="닫기">×</button></div></div>
+<div class="ov" id="vwov" hidden><div class="vwin" role="dialog" aria-modal="true" aria-labelledby="vwt"><iframe id="vwf" title="작품 보기" src="about:blank" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><div class="vbar"><span id="vwt"></span><button class="x vx" id="vwx" type="button" aria-label="닫기">×</button></div></div></div>
+<script src="config.js"></script>
+<script src="lib/qr.js"></script>
 
-<footer class="band"><div class="inner"><span>먹을까 말까</span><span>먹을까, 말까. 계속 그것만 고민하는 이야기.</span></div></footer>
 
 <script>
 {
 const GAME='game/';
+const SITE=(()=>{let s=(window.EON&&EON.site)||'';if(!s&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))s=new URL('./',location.href).href;return s&&!s.endsWith('/')?s+'/':s})();
 const SHELVES=[
-  {id:'game',m:'0m',name:'게임',look:'shine',note:["다른 걸 다 걷어낸 채 '먹을지 말지' 하나만 계속 고민하는 경험.", "보는 게 아니라 직접 고르고, 그 결과를 내 캐릭터가 그대로 받아요. 그사이에도 시간은 흘러요.", "제한 시간 안에 먹기·구워 먹기·삶아 먹기·지나치기 중 하나를 고르게 했어요. 사과 모양은 힌트일 뿐, 효과는 먹어 봐야 알아요."],items:[{l:'게임 하러 가기',u:GAME},{l:'게임 소개',u:'info/'},{l:'음악 감상실',u:'music/'}]},
-  {id:'novel',m:'48m',name:'소설',look:'dots',note:["고르는 사람의 머릿속.", "한 화씩 끊어 읽고, 다음 화를 누를지 말지는 독자가 정해요. 그림 없이 문장만으로 망설임을 들려줄 수 있어요.", "웹소설 형식을 빌려 편을 나눴어요. 1인칭 시점으로, 고민하는 목소리를 직접 들려줘요."],items:[{l:'웹소설',u:'novel/',wip:1}]},
-  {id:'comic',m:'96m',name:'만화',look:'black',note:["게임이 비워 둔, 고민하는 사람 쪽의 이야기.", "칸과 칸 사이를 독자가 채우고, 읽는 속도도 독자가 정해요.", "4컷은 고민 하나를 네 칸의 기승전결로 가볍게 풀었어요. 단편은 애니메이션풍 그림으로, 게임과 달리 깊은 톤으로 한 사람의 선택을 따라가요."],items:[{l:'4컷 만화',u:'comic/'},{l:'스토리 단편 만화',u:'comic-short/',soon:1}]},
-  {id:'film',m:'144m',name:'영상',look:'stripe',note:["사과 앞에서 망설이는 바로 그 순간.", "보는 사람이 멈추거나 고를 수 없는, 정해진 시간과 리듬이 있어요.", "트레일러는 걷고, 멈추고, 고르는 리듬을 편집으로 살렸어요. PV는 영화 타이틀 시퀀스처럼 모션그래픽으로 만들어요."],items:[{l:'트레일러',u:'trailer/'},{l:'타이틀 시퀀스 PV',u:'pv/',soon:1}]},
-  {id:'goods',m:'192m',name:'굿즈',look:'worm',note:["일상에서 문득 마주치는 먹을까 말까.", "손에 쥐고, 쓰고, 곁에 두는 물건이에요.", "도트 사과와 캐릭터를 물건의 모양과 크기에 맞춰 옮겼어요."],items:[{l:'공식 굿즈 마켓',u:'goods/',soon:1}]},
-  {id:'book',m:'240m',name:'레시피북',look:'wrinkle',note:["게임 속 '구워 먹기·삶아 먹기'가 실제 생활이 된다면.", "손에 쥐고 넘기며, 직접 따라 해 볼 수 있는 기록이에요.", "겨울을 난 탐사자의 일지처럼 꾸몄어요. 왼쪽엔 사과 사진, 오른쪽엔 레시피와 그날의 일기."],items:[{l:'생존자의 요리 수첩',u:'recipe/',soon:1}]},
-  {id:'board',m:'288m',name:'보드게임',look:'twin',note:["혼자 하던 고민을 여럿이 마주 앉아 하면.", "한 테이블에 모인 사람들 사이의 눈치, 숨긴 정보, 말이 있어요.", "앞면을 몰래 보고 넘기는 '패스'(거짓말 OK)와 마을 곳간을 함께 채우는 '겨울 대비'로, 내 씨앗과 모두의 곳간 사이에서 고민하게 했어요."],items:[{l:'웹에서 해 보기',u:'board/',wip:1}]}
+  {id:'game',t:'thumbs/game.jpg',en:'GAME',c:'GAME',name:'게임',col:'kw',note:["다른 것은 전부 걷어냈다. 먹을지 말지만 고민하는 세계.", "게임은 현실의 그래픽과 행동을 덜어 내고, 정해진 규칙 안에서 플레이어가 직접 고른 결과를 곧바로 돌려받는 특성을 가지고 있습니다. 이 특징을 살려 그래픽은 1비트 도트로, 행동은 네 가지 선택지로 줄여, 제한 시간 안에 먹을지 말지 고민하는 즐거움에만 집중하게 했습니다.", "사과를 먹어 보며 도감을 채우고 고득점을 노리자."],items:[{l:'게임 하러 가기',u:GAME,qr:1},{l:'게임 트레일러',v:'pages/trailer.html'}]},
+  {id:'novel',t:'thumbs/novel.jpg',en:'NOVEL',c:'NOVEL',name:'소설',look:'dots',col:'kwr',note:["고르는 사람의 머릿속.", "소설은 이미지 없이 문장만으로 한 사람의 머릿속을 들여다볼 수 있는 특성을 가지고 있습니다. 이 특징을 살려, 웹소설 형식을 차용해 편을 나누고 1인칭 시점의 화자를 내세워 게임에서는 알 수 없던 주인공의 심리를 탐색할 수 있게 했습니다.", "문장을 곱씹으며 〈먹을까 말까〉의 세계를 음미하자."],items:[{l:'웹소설 읽기',v:'pages/novel.html'}]},
+  {id:'comic',t:'thumbs/comic.jpg',en:'COMIC',c:'COMIC',name:'만화',look:'black',col:'kwg',note:["게임에서 경험할 수 없던 역동적인 작화와 몰입감.", "만화는 칸과 칸 사이를 독자가 채우고, 칸 연출과 페이지 넘김으로 읽는 호흡을 이끄는 특성이 있습니다. 이 특징을 살려 4컷 만화는 고민 하나를 기승전결로 가볍게 풀고, 출판만화식 페이지 구성의 단편은 다양한 컷과 구도로 한 사람의 선택을 따라가며 본편 게임보다 깊은 톤의 세계관을 보여 줍니다.", "형식에 따라 달라지는 만화 읽는 재미를 경험해 보자."],items:[{l:'스토리 단편 만화'},{l:'4컷 만화',v:'pages/comic4.html'}]},
+  {id:'movie',t:'thumbs/movie.jpg',en:'MOVIE',c:'MOVIE',name:'영화',look:'stripe',col:'kwm',note:["큰 스크린 위에 실사로 펼쳐지는 〈먹을까 말까〉.", "영화는 아주 큰 스크린에 걸려 압도적인 스케일을 보여 주고, 실제 배우의 얼굴과 연기로 인물의 감정을 전하는 특성을 가지고 있습니다. 이 특징을 살려 2D 도트 그래픽 속 캐릭터를 실사 인물로 옮기고, 블록버스터 예고편처럼 거대한 화면에서 사과 앞의 망설임을 배우의 연기로 감상하게 했습니다.", "도트 캐릭터가 실사 배우가 되면 어떤 표정을 짓는지 지켜보자."],items:[{l:'예고편',v:'pages/soon-movie.html'}]},
+  {id:'board',t:'thumbs/board.jpg',en:'BOARD GAME',c:'BOARD',name:'보드게임',look:'twin',col:'kwrl',note:["혼자 하던 고민을 여럿이 마주 앉아 나눈다면?", "보드게임은 한 테이블에 모인 사람들 사이에 눈치싸움과 정보 거래, 대화가 오가는 놀이입니다. 또한 토큰과 카드처럼 물성을 가진 구성물을 직접 만지는 촉각 경험이 가능합니다. 이 특징을 살려 마을 사람들이 함께 겨울을 대비하며 곳간을 채우는 세계를 만들고, 내 잇속과 공동의 이익 사이에서 저울질하는 재미를 담았습니다.", "패스할 땐 마음껏 거짓말을 해 보자."],items:[{l:'실제로 해 보기',v:'pages/soon-board.html'},{l:'웹에서 해 보기',u:'board/',qr:1}]},
+  {id:'rhythm',t:'thumbs/rhythm.jpg',en:'RHYTHM GAME',c:'RHYTHM',name:'리듬게임',look:'shine',col:'kwrl',note:["99초에 즐기는 〈먹을까 말까〉.", "리듬게임은 곡 하나가 흐르는 짧은 시간 동안 밀도 높은 체험이 가능하다는 특성을 가지고 있습니다. 이 특징을 살려 귀여운 그래픽으로 누구나 부담 없이 즐기게 하면서도, 원작 게임의 사과 종류와 효과를 그대로 옮겨 와 원작 팬과 새로운 팬이 함께 즐길 수 있게 했습니다.", "사과를 먹으며 뛰고 춤추는 귀여워진 캐릭터를 구경하자."],items:[{l:'리듬게임 하러 가기',v:'rhythm/'}]},
+  {id:'album',t:'thumbs/album.jpg',en:'ALBUM',c:'ALBUM',name:'앨범',look:'wrinkle',col:'kwl',note:["일상과 함께하는 〈먹을까 말까〉.", "음악은 화면을 보지 않아도 곁에 틀어 두고 들을 수 있다는 특성을 가지고 있습니다. 이 특징을 살려 게임에 흐르는 곡들을 하나의 플레이리스트에 담아, 다른 일을 하는 중에도 〈먹을까 말까〉를 즐길 수 있게 했습니다.", "게임 속 장면을 떠올리며 들어 보자."],items:[{l:'음악 감상실',v:'album/'}]},
+  {id:'promo',t:'thumbs/test.jpg',en:'PROMO',c:'PROMO',name:'홍보',look:'worm',col:'kwrl',note:["게임 밖에서 만나는 〈먹을까 말까〉.", "홍보물은 작품을 아직 모르는 사람에게 작품의 흥미로운 부분을 선보여 관심을 이끌어 냅니다. 이 특징을 살려 작품을 몰라도 쉽게 해 볼 수 있는 성격 테스트와, 원작 게임의 장점을 보여 주며 게임으로 이끄는 게임 트레일러를 마련했습니다. 또한 원작을 즐긴 사람이라면 숨은 요소를 찾는 재미가 있는 생존자의 레시피처럼, 상품화가 이루어지기도 합니다.", "성격 테스트 결과를 친구와 공유하고 칭호를 비교해 보자."],items:[{l:'성격 테스트',u:'test/',qr:1},{l:'생존자의 레시피',v:'pages/recipe.html'},{l:'게임 트레일러',v:'pages/trailer.html'}]}
 ];
+SHELVES.push({id:'gallery',wide:1,t:'thumbs/keyvisual.jpg',name:'갤러리',col:'kwrl',note:["한눈에 보는 〈먹을까 말까〉의 세계.", "그래픽 디자인은 색과 형태, 글자만으로 작품의 인상을 한눈에 전하는 특성을 가지고 있습니다. 이 특징을 살려 1비트 도트와 흑백처럼 지킬 것은 지키고 매체마다 바꿀 것은 과감하게 바꿔, 하나의 IP를 유지하면서도 여러 매체의 특성에 맞춰 즐길 수 있게 했습니다.", "같은 사과가 매체마다 어떤 색을 입었는지 찾아보자."],items:[{l:'키비주얼 갤러리'}]});
+const COL={g:['#D9D9D9','밝은 회색'],k:['#000','흑'],w:['#fff','백'],r:['#E23B2E','적'],l:['#CCF238','라임'],m:['linear-gradient(90deg,#E23B2E,#F59B23,#F5D923,#7CCB3A,#3A8EE2,#7A4FD6)','총천연색']};
+const chips=c=>`<span class="chips" role="img" aria-label="사용한 색: ${[...c].map(k=>COL[k][1]).join(', ')}">${[...c].map(k=>`<i${k==='m'?' class="rb"':''} style="background:${COL[k][0]}"></i>`).join('')}</span>`;
+const MEDIA=SHELVES.slice(1).filter(s=>!s.wide);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('signs').innerHTML=SHELVES.map((s,i)=>i===0
-  ?`<a class="sign go" href="${GAME}" data-i="0"><span>${s.m}</span><b>게임 하러 가기 →</b></a>`
-  :`<a class="sign" href="#${s.id}" data-i="${i}"><span>${s.m}</span><b>${esc(s.name)}</b></a>`).join('');
-const ext=u=>/^https?:/.test(u)?' target="_blank" rel="noopener"':'';
-const link=it=>it.u?`<li><a href="${it.u}"${ext(it.u)}>${esc(it.l)}${it.wip?'<small class="wip">(공사중)</small>':''}${it.soon?'<small class="wip">준비 중</small>':''} ›</a></li>`:`<li><span>${esc(it.l)}<small>준비 중</small></span></li>`;
-document.getElementById('shelves').innerHTML=SHELVES.map(s=>`<section class="shelf" id="${s.id}"><div class="head"><span>${s.m}</span><h2>${esc(s.name)}</h2><ul class="links">${s.items.map(link).join('')}</ul></div><dl class="note">${['보여주려는 것','이 매체는','이렇게 썼어요'].map((h,i)=>`<div><dt>${h}</dt><dd>${esc(s.note[i])}</dd></div>`).join('')}</dl></section>`).join('');
+document.getElementById('signs').innerHTML=SHELVES.filter(s=>!s.wide).map((s,i)=>i===0
+  ?`<a class="sign go qrl" href="${GAME}" data-l="게임 하러 가기"><span>${s.en}</span><b>게임 하러 가기 →</b></a>`
+  :`<a class="sign" href="#${s.id}"><span>${s.en}</span><b>${esc(s.name)}</b></a>`).join('');
+const thumb=s=>s.t?`<figure class="thumb"><img src="${s.t}" alt="${esc(s.name)} 썸네일" loading="lazy"></figure>`:`<figure class="thumb soon" aria-label="${esc(s.name)} 썸네일 준비 중">준비 중</figure>`;
+const link=it=>it.v?`<li><a class="vw" href="${it.v}" data-l="${esc(it.l)}">${esc(it.l)} ›</a></li>`:it.u&&it.qr?`<li><a class="qrl" href="${it.u}" data-l="${esc(it.l)}">${esc(it.l)} ›</a></li>`:it.u?`<li><a href="${it.u}" target="_blank" rel="noopener">${esc(it.l)} ›</a></li>`:`<li><span>${esc(it.l)}<small>준비 중</small></span></li>`;
+document.getElementById('shelves').innerHTML=SHELVES.map(s=>`<section class="shelf${s.wide?' wide':''}" id="${s.id}">${s.more?`<div class="top multi"><div class="grp">${thumb(s)}<div class="tx"><h2>${esc(s.name)}${chips(s.col)}</h2><ul class="links">${s.items.map(link).join('')}</ul></div></div>${s.more.map(m=>`<div class="grp">${thumb(m)}<div class="tx"><h2 class="ghost" aria-hidden="true">${esc(s.name)}</h2><ul class="links">${m.items.map(link).join('')}</ul></div></div>`).join('')}</div>`:`<div class="top">${thumb(s)}<div class="tx"><h2>${esc(s.name)}${chips(s.col)}</h2><ul class="links">${s.items.map(link).join('')}</ul></div></div>`}<dl class="note">${['보여주려는 것','이 매체는','여기에 주목!'].map((h,i)=>`<div><dt>${h}</dt><dd>${esc(s.note[i])}</dd></div>`).join('')}</dl></section>`).join('');
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=document.getElementById('road'),fig=cv.parentElement,g=cv.getContext('2d');
-const H=120,GR=96;let W=480;
+const H=120,GR=96,CX=4,GS=CX+46,START=CX+60;let W=480;
 const HEAD=["  ######  "," #......# "," #.#..#.# "," #......# "," #..##..# ","  ######  "];
 const BODY=["   ####   ","  ######  "," # #### # "," # #### # ","   ####   "];
 const LA=["   #  #   ","  #    #  "," ##    ## "],LB=["   #  #   ","   #  #   ","   ## ##  "];
@@ -136,31 +171,52 @@ function apple(id,ox,oy,t){
   for(let y=0;y<13;y++)for(let x=0;x<13;x++){const c=sh[y][x];if(c==='.')continue;g.fillStyle=(c==='f'&&fillPix(id,x,y))?'#fff':'#000';g.fillRect(ox+x,oy+y,1,1)}
   if(id==='shine'){const ph=Math.floor(t*3)%2,pts=ph?[[-2,3],[13,9]]:[[12,1],[-2,10]];g.fillStyle='#000';for(const[cx,cy]of pts)for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])g.fillRect(ox+cx+dx,oy+cy+dy,1,1)}
 }
-const PXF={'0':['###','#.#','#.#','#.#','###'],'1':['.#.','##.','.#.','.#.','###'],'2':['###','..#','###','#..','###'],'4':['#.#','#.#','###','..#','..#'],'6':['###','#..','###','#.#','###'],'8':['###','#.#','###','#.#','###'],'9':['###','#.#','###','..#','###'],'m':['.....','##.#.','#.#.#','#.#.#','#.#.#']};
+const PXF={
+A:['.#.','#.#','###','#.#','#.#'],B:['##.','#.#','##.','#.#','##.'],C:['###','#..','#..','#..','###'],D:['##.','#.#','#.#','#.#','##.'],
+E:['###','#..','##.','#..','###'],G:['###','#..','#.#','#.#','###'],H:['#.#','#.#','###','#.#','#.#'],I:['###','.#.','.#.','.#.','###'],
+L:['#..','#..','#..','#..','###'],M:['#...#','##.##','#.#.#','#...#','#...#'],N:['#..#','##.#','#.##','#..#','#..#'],O:['###','#.#','#.#','#.#','###'],P:['##.','#.#','##.','#..','#..'],
+R:['##.','#.#','##.','#.#','#.#'],S:['###','#..','###','..#','###'],T:['###','.#.','.#.','.#.','.#.'],U:['#.#','#.#','#.#','#.#','###'],
+V:['#.#','#.#','#.#','#.#','.#.'],Y:['#.#','#.#','.#.','.#.','.#.']};
 const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 function spr(r,ox,oy){ox=Math.round(ox);oy=Math.round(oy);for(let y=0;y<r.length;y++)for(let x=0;x<r[y].length;x++){const c=r[y][x];if(c===' ')continue;g.fillStyle=c==='#'?'#000':'#fff';g.fillRect(ox+x,oy+y,1,1)}}
 function halo(r,ox,oy){g.fillStyle='#fff';for(let y=0;y<r.length;y++)for(let x=0;x<r[y].length;x++)if(r[y][x]!==' ')g.fillRect(Math.round(ox)+x-1,Math.round(oy)+y-1,3,3)}
 function pxW(t){let w=0;for(const c of t)w+=(PXF[c]?PXF[c][0].length:3)+1;return w-1}
-function pxText(t,x,y){g.fillStyle='#000';let cx=x;for(const c of t){const f=PXF[c];if(f){for(let r=0;r<5;r++)for(let q=0;q<f[r].length;q++)if(f[r][q]==='#')g.fillRect(cx+q,y+r,1,1);cx+=f[0].length+1}}}
-const N=SHELVES.length,signX=i=>Math.round(W*(i+.5)/N);
-let px=-12,phase='walk',pt=0,target=0,clock=0,dist=0;
+function pxText(t,x,y){g.fillStyle='#000';let cx=x;for(const c of t){const f=PXF[c];if(f){for(let r=0;r<5;r++)for(let q=0;q<f[r].length;q++)if(f[r][q]==='#')g.fillRect(cx+q,y+r,1,1);cx+=f[0].length+1}else cx+=4}}
+function board(t,sx){const bw=pxW(t)+6,bx=sx+1-(bw>>1);g.fillStyle='#000';g.fillRect(sx,GR-22,2,22);g.fillRect(bx-1,GR-33,bw+2,12);g.fillStyle='#fff';g.fillRect(bx,GR-32,bw,10);pxText(t,bx+3,GR-30)}
+function cabin(open){
+  const x0=CX,wy=GR-16;
+  g.fillStyle='#000';g.fillRect(x0+22,wy-14,4,8);
+  for(let k=0;k<12;k++){const y=wy-1-k,xl=x0-3+Math.round(k*1.4),xr=x0+32-Math.round(k*1.4);if(xl>xr)break;g.fillStyle='#fff';g.fillRect(xl,y,xr-xl+1,1);g.fillStyle='#000';if(k===0||k===11)g.fillRect(xl,y,xr-xl+1,1);else{g.fillRect(xl,y,1,1);g.fillRect(xr,y,1,1)}}
+  g.fillStyle='#fff';g.fillRect(x0,wy,30,16);g.fillStyle='#000';g.fillRect(x0,wy,1,16);g.fillRect(x0+29,wy,1,16);
+  for(let y=wy+3;y<GR;y+=3)for(let x=x0+1;x<x0+29;x+=2)g.fillRect(x,y,1,1);
+  g.fillStyle=open?'#000':'#fff';g.fillRect(x0+9,GR-13,10,13);g.fillStyle='#000';
+  if(!open){g.fillRect(x0+9,GR-13,10,1);g.fillRect(x0+9,GR-13,1,13);g.fillRect(x0+18,GR-13,1,13);g.fillRect(x0+16,GR-7,1,1)}
+  g.fillStyle='#fff';g.fillRect(x0+21,wy+3,6,6);g.fillStyle='#000';g.fillRect(x0+21,wy+3,6,1);g.fillRect(x0+21,wy+8,6,1);g.fillRect(x0+21,wy+3,1,6);g.fillRect(x0+26,wy+3,1,6);g.fillRect(x0+23,wy+3,1,6);g.fillRect(x0+21,wy+5,6,1);
+}
+const N=MEDIA.length,signX=i=>Math.round(START+(W-START)*(i+.5)/N);
+const DOOR=CX+9;
+let px=DOOR,phase='door',pt=0,target=0,clock=0,dist=0;
 const signs=[...document.querySelectorAll('.sign')];
 function mark(i){signs.forEach((s,k)=>s.classList.toggle('on',k===i))}
 function size(){const r=fig.getBoundingClientRect();W=Math.max(200,Math.round(H*r.width/r.height));cv.width=W;cv.height=H;g.imageSmoothingEnabled=false}
 function step(dt){
   pt+=dt;
-  if(phase==='walk'){px+=30*dt;dist+=30*dt;const stop=target<N?signX(target)-16:W+14;if(px>=stop){if(target<N){phase='think';pt=0;mark(target)}else{px=-12;target=0;mark(-1)}}}
-  else if(phase==='think'&&pt>1.4){phase='walk';pt=0;target++}
+  if(phase==='door'){if(pt>1.1){phase='walk';pt=0}}
+  else if(phase==='walk'){px+=30*dt;dist+=30*dt;const stop=target<N?signX(target)-16:W+14;if(px>=stop){if(target<N){phase='think';pt=0;mark(target+1)}else{px=DOOR;target=0;phase='door';pt=0;mark(0)}}}
+  else if(phase==='think'&&pt>1.4){phase='walk';pt=0;target++;mark(-1)}
 }
 function draw(){
   g.fillStyle='#fff';g.fillRect(0,0,W,H);
   for(let i=0;i<Math.ceil(W/90);i++){const x=((i*97+30-clock*3)%(W+60)+W+60)%(W+60)-30;spr(CLOUD,x,6+(i*29)%26)}
   g.fillStyle='#000';
   for(let x=0;x<W;x++){const y=Math.round(64-6*Math.sin(x/37)-4*Math.sin(x/13+1));g.fillRect(x,y,1,1);for(let yy=y+3;yy<GR-12;yy+=3)if((x+yy)%6===0)g.fillRect(x,yy,1,1)}
-  for(let k=0;k<Math.ceil(W/44);k++){if(hash(k*1.37+5)<.5)continue;const x=Math.round(k*44+hash(k+9)*20);if(SHELVES.some((s,i)=>Math.abs(x+4-signX(i))<24))continue;spr(TREE,x,GR-TREE.length)}
+  for(let k=0;k<Math.ceil(W/44);k++){if(hash(k*1.37+5)<.5)continue;const x=Math.round(k*44+hash(k+9)*20);if(x<START+4)continue;if(MEDIA.some((s,i)=>Math.abs(x+4-signX(i))<24))continue;spr(TREE,x,GR-TREE.length)}
   g.fillStyle='#000';g.fillRect(0,GR,W,2);
   for(let x=0;x<W;x++)for(let y=GR+3;y<H;y++){if(y===GR+10&&x%8<4){g.fillRect(x,y,1,1);continue}if(hash(x*31+y*7.3)<.05)g.fillRect(x,y,1,1)}
-  SHELVES.forEach((s,i)=>{const sx=signX(i),bw=pxW(s.m)+6,bx=sx+1-(bw>>1);g.fillStyle='#000';g.fillRect(sx,GR-22,2,22);g.fillRect(bx-1,GR-33,bw+2,12);g.fillStyle='#fff';g.fillRect(bx,GR-32,bw,10);pxText(s.m,bx+3,GR-30);apple(s.look,sx+5,GR-13,clock)});
+  const open=phase==='door'||(phase==='walk'&&target===0&&px<CX+30);
+  cabin(open);
+  board('GAME',GS);
+  MEDIA.forEach((s,i)=>{const sx=signX(i);board(s.c,sx);apple(s.look,sx+5,GR-13,clock)});
   const moving=phase==='walk',fr=moving?Math.floor(dist/6)%2:0,y=GR-14-(fr?1:0),L=fr?LB:LA;
   halo(HEAD,px,y);halo(BODY,px,y+6);halo(L,px,y+11);spr(HEAD,px,y);spr(BODY,px,y+6);spr(L,px,y+11);
   if(phase==='think')spr(BUB,px+9,y-10);
@@ -168,9 +224,23 @@ function draw(){
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;step(dt);draw();requestAnimationFrame(frame)}
 const ro=new ResizeObserver(()=>{size();draw()});ro.observe(fig);size();
-if(reduce){px=signX(0)-16;phase='think';draw()}else requestAnimationFrame(frame);
+if(reduce){draw()}else{mark(0);requestAnimationFrame(frame)}
+const qov=document.getElementById('qrov'),qbox=document.getElementById('qrcode');
+function openQR(u,l){document.getElementById('qrt').textContent=l;const go=document.getElementById('qrgo');go.setAttribute('href',u);go.dataset.l=l;qbox.textContent='';try{if(!SITE)throw 0;EONQR(qbox,new URL(u,SITE).href,240)}catch(e){qbox.textContent='QR 주소가 아직 설정되지 않았어요.'}qov.hidden=false;go.focus({preventScroll:true})}
+function closeQR(){qov.hidden=true}
+document.addEventListener('click',e=>{const a=e.target.closest('a.qrl');if(!a)return;e.preventDefault();openQR(a.getAttribute('href'),a.dataset.l)});
+const vov=document.getElementById('vwov'),vfr=document.getElementById('vwf');
+function openV(src,l){document.getElementById('vwt').textContent=l;vfr.src=src;vov.hidden=false;document.getElementById('vwx').focus({preventScroll:true})}
+function closeV(){vov.hidden=true;vfr.src='about:blank'}
+document.addEventListener('click',e=>{const a=e.target.closest('a.vw');if(!a)return;e.preventDefault();openV(a.getAttribute('href'),a.dataset.l)});
+document.getElementById('vwx').addEventListener('click',closeV);
+vov.addEventListener('click',e=>{if(e.target===vov)closeV()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!vov.hidden)closeV()});
+document.getElementById('qrx').addEventListener('click',closeQR);
+qov.addEventListener('click',e=>{if(e.target===qov)closeQR()});
+document.getElementById('qrgo').addEventListener('click',e=>{e.preventDefault();const a=e.currentTarget;closeQR();openV(a.getAttribute('href'),a.dataset.l)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!qov.hidden)closeQR()});
 }
 </script>
 
-<script src="idle.js"></script>
 </body></html>
