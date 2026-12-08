@@ -225,7 +225,7 @@ function draw(){
   if(phase==='think')spr(BUB,px+9,y-10);
 }
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&vov.hidden&&qov.hidden&&document.getElementById('atov').hidden){clock+=dt;step(dt);draw()}requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&vov.hidden&&qov.hidden&&(document.getElementById('atov')||{hidden:true}).hidden){clock+=dt;step(dt);draw()}requestAnimationFrame(frame)}
 const ro=new ResizeObserver(()=>{size();draw()});ro.observe(fig);size();
 if(reduce){draw()}else{mark(0);requestAnimationFrame(frame)}
 const qov=document.getElementById('qrov'),qbox=document.getElementById('qrcode');
@@ -251,21 +251,27 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!qov.hidden)closeQR()});
 </script>
 
 <style>
-#atov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.82);display:grid;place-items:center;cursor:none}
+#atov{position:fixed;inset:0;z-index:80;background:#0a0a0a;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;cursor:none;color:#fff}
 #atov[hidden]{display:none}
-.atwin{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr)}
-.atbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding:8px 16px;font-size:18px}
-.atbar b{font-weight:400;display:flex;align-items:center;gap:10px}
-.atbar b::before{content:'';width:10px;height:10px;background:var(--ink);animation:atblink 1s steps(1) infinite}
-@keyframes atblink{50%{opacity:0}}
-.atbar small{font-size:14px;opacity:.7}
+#atov.ask{cursor:auto}
+.atwin{grid-column:2;background:var(--paper);border:3px solid #fff;overflow:hidden}
 .atwin iframe{display:block;width:100%;height:100%;border:0;background:#fff;pointer-events:none}
+.atside{grid-column:1;justify-self:center;text-align:center;padding:0 16px;animation:atfade 4.8s ease-in-out infinite}
+.atside b{display:block;font-weight:400;font-size:clamp(18px,1.6vw,30px);letter-spacing:.08em;writing-mode:vertical-rl;margin:0 auto}
+.atside small{display:block;margin-top:18px;font-size:clamp(12px,.9vw,16px);opacity:.75}
+@keyframes atfade{0%,100%{opacity:1}50%{opacity:.12}}
+.atask{grid-column:3;justify-self:center;text-align:center;padding:0 16px}
+.atask[hidden]{display:none}
+.atask p{margin:0 0 16px;font-size:clamp(18px,1.5vw,26px)}
+.atask .row{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.atask button{font:inherit;font-size:clamp(15px,1.1vw,20px);padding:8px 22px;border:3px solid #fff;background:#000;color:#fff;cursor:pointer}
+.atask button:hover,.atask button:focus-visible{background:#fff;color:#000;outline:0}
 </style>
-<div id="atov" hidden aria-live="polite"><div class="atwin"><div class="atbar"><b>자동 재생 중 · <span id="att"></span></b><small>마우스를 움직이거나 키를 누르면 돌아가요</small></div><iframe id="atf" title="자동 재생" src="about:blank" allow="autoplay; fullscreen" tabindex="-1"></iframe></div></div>
+<div id="atov" hidden aria-live="polite"><div class="atside"><b>자동 재생 중</b><small id="att"></small></div><div class="atwin"><iframe id="atf" title="자동 재생" src="about:blank" allow="autoplay; fullscreen" tabindex="-1"></iframe></div><div class="atask" id="atask" hidden><p>계속 볼까?</p><div class="row"><button type="button" id="atyes">예</button><button type="button" id="atno">아니오</button></div></div></div>
 <script>
 (()=>{
-const IDLE=60000,LOCAL=!!document.querySelector('script[src="config.js"]');
-const ov=document.getElementById('atov'),fr=document.getElementById('atf'),tt=document.getElementById('att'),win=ov.querySelector('.atwin');
+const IDLE=60000,ASKWAIT=15000,LOCAL=!!document.querySelector('script[src="config.js"]');
+const ov=document.getElementById('atov'),fr=document.getElementById('atf'),tt=document.getElementById('att'),win=ov.querySelector('.atwin'),ask=document.getElementById('atask');
 const keyTo=(w,k)=>{try{w.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}));w.dispatchEvent(new w.KeyboardEvent('keyup',{key:k,bubbles:true}))}catch(e){}};
 const clickIn=(w,sel)=>{try{const el=w.document.querySelector(sel);if(el)el.click()}catch(e){}};
 const scroller=w=>{const d=w.document;return d.scrollingElement||d.documentElement};
@@ -282,10 +288,10 @@ const STEPS=[
 ].filter(s=>LOCAL||!s.local);
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
 const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch(e){}};
-let on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0;
-function fit(){const bar=win.querySelector('.atbar').offsetHeight+6,aw=innerWidth*.94,ah=innerHeight*.9,ww=Math.min(aw,(ah-bar)*16/9);win.style.width=Math.round(ww)+'px';win.style.height=Math.round(ww*9/16+bar)+'px'}
+let on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0,askT=null;
+function fit(){const ww=Math.min(innerWidth*.72,innerHeight*.9*16/9);win.style.width=Math.round(ww)+'px';win.style.height=Math.round(ww*9/16)+'px'}
 function load(){
-  step=STEPS[st.i];tt.textContent=`${st.i+1}/${STEPS.length} ${step.l}`;w=null;
+  step=STEPS[st.i];tt.textContent=`${st.i+1} / ${STEPS.length} · ${step.l}`;w=null;
   fr.onload=()=>{if(!on)return;w=fr.contentWindow;stepAt=performance.now()-st.t*1000;
     try{w.document.documentElement.style.scrollBehavior='auto';if(step.scroll&&st.y)scroller(w).scrollTop=st.y}catch(e){}
     if(step.start)step.start(w)};
@@ -304,19 +310,34 @@ function run(){
 function start(){
   if(on)return;on=true;
   try{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank';document.getElementById('qrov').hidden=true}catch(e){}
-  ov.hidden=false;fit();load();timer=requestAnimationFrame(run);
+  hideAsk();ov.hidden=false;fit();load();timer=requestAnimationFrame(run);
 }
 function stop(){
-  if(!on)return;on=false;cancelAnimationFrame(timer);keep();ov.hidden=true;fr.onload=null;fr.src='about:blank';w=null;
+  if(!on)return;on=false;cancelAnimationFrame(timer);keep();hideAsk();ov.hidden=true;fr.onload=null;fr.src='about:blank';w=null;
 }
+function showAsk(){if(!ask.hidden)return;ask.hidden=false;ov.classList.add('ask');clearTimeout(askT);askT=setTimeout(yes,ASKWAIT)}
+function hideAsk(){ask.hidden=true;ov.classList.remove('ask');clearTimeout(askT)}
+function yes(){hideAsk();last=Date.now()}
+function toTop(){
+  const y0=scrollY;if(y0<=0)return;const dur=Math.min(2200,600+y0*.6),t0=performance.now();
+  const go=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,Math.round(y0*(1-e)));if(k<1)requestAnimationFrame(go)};
+  requestAnimationFrame(go);
+}
+function no(){stop();last=Date.now();toTop()}
+document.getElementById('atyes').addEventListener('click',e=>{e.stopPropagation();yes()});
+document.getElementById('atno').addEventListener('click',e=>{e.stopPropagation();no()});
 function poke(e){
   if(e&&(e.type==='pointermove'||e.type==='mousemove')){if(Math.abs(e.screenX-px)<4&&Math.abs(e.screenY-py)<4)return;px=e.screenX;py=e.screenY}
-  last=Date.now();if(on)stop();
+  last=Date.now();
+  if(!on)return;
+  if(ask.hidden){showAsk();if(e&&e.type==='keydown'){e.preventDefault()}return}
+  clearTimeout(askT);askT=setTimeout(yes,ASKWAIT);
+  if(e&&e.type==='keydown'){if(e.key==='Enter'&&document.activeElement!==document.getElementById('atno')){e.preventDefault();yes()}else if(e.key==='Escape'){e.preventDefault();no()}}
 }
 const EV=['pointermove','pointerdown','keydown','wheel','touchstart'];
-EV.forEach(n=>addEventListener(n,poke,{capture:true,passive:true}));
+EV.forEach(n=>addEventListener(n,poke,{capture:true}));
 const vf=document.getElementById('vwf');
-vf.addEventListener('load',()=>{try{const cw=vf.contentWindow;EV.forEach(n=>cw.addEventListener(n,poke,{capture:true,passive:true}));cw.addEventListener('scroll',()=>{last=Date.now()},{passive:true})}catch(e){}});
+vf.addEventListener('load',()=>{try{const cw=vf.contentWindow;EV.forEach(n=>cw.addEventListener(n,()=>{last=Date.now()},{capture:true,passive:true}));cw.addEventListener('scroll',()=>{last=Date.now()},{passive:true})}catch(e){}});
 setInterval(()=>{if(!on&&!document.hidden&&Date.now()-last>=IDLE)start()},1000);
 addEventListener('resize',()=>{if(on)fit()});
 })();
