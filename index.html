@@ -147,7 +147,7 @@ const link=it=>it.v?`<li><a class="vw" href="${it.v}" data-l="${esc(it.l)}">${es
 document.getElementById('shelves').innerHTML=SHELVES.map(s=>`<section class="shelf${s.wide?' wide':''}" id="${s.id}">${s.more?`<div class="top multi"><div class="grp">${thumb(s)}<div class="tx"><h2>${esc(s.name)}${chips(s.col)}</h2><ul class="links">${s.items.map(link).join('')}</ul></div></div>${s.more.map(m=>`<div class="grp">${thumb(m)}<div class="tx"><h2 class="ghost" aria-hidden="true">${esc(s.name)}</h2><ul class="links">${m.items.map(link).join('')}</ul></div></div>`).join('')}</div>`:`<div class="top">${thumb(s)}<div class="tx"><h2>${esc(s.name)}${chips(s.col)}</h2><ul class="links">${s.items.map(link).join('')}</ul></div></div>`}<dl class="note">${['보여주려는 것','이 매체는','여기에 주목!'].map((h,i)=>`<div><dt>${h}</dt><dd>${esc(s.note[i])}</dd></div>`).join('')}</dl></section>`).join('');
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cv=document.getElementById('road'),fig=cv.parentElement,g=cv.getContext('2d');
+const cv=document.getElementById('road'),fig=cv.parentElement,G0=cv.getContext('2d'),bgc=document.createElement('canvas');let g=G0;
 const H=120,GR=96,CX=4,GS=CX+46,START=CX+60;let W=480;
 const HEAD=["  ######  "," #......# "," #.#..#.# "," #......# "," #..##..# ","  ######  "];
 const BODY=["   ####   ","  ######  "," # #### # "," # #### # ","   ####   "];
@@ -198,21 +198,24 @@ const DOOR=CX+9;
 let px=DOOR,phase='door',pt=0,target=0,clock=0,dist=0;
 const signs=[...document.querySelectorAll('.sign')];
 function mark(i){signs.forEach((s,k)=>s.classList.toggle('on',k===i))}
-function size(){const r=fig.getBoundingClientRect();W=Math.max(200,Math.round(H*r.width/r.height));cv.width=W;cv.height=H;g.imageSmoothingEnabled=false}
+function size(){const r=fig.getBoundingClientRect();W=Math.max(200,Math.round(H*r.width/r.height));cv.width=W;cv.height=H;G0.imageSmoothingEnabled=false;bgc.width=W;bgc.height=H;g=bgc.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;scenery();g=G0}
 function step(dt){
   pt+=dt;
   if(phase==='door'){if(pt>1.1){phase='walk';pt=0}}
   else if(phase==='walk'){px+=30*dt;dist+=30*dt;const stop=target<N?signX(target)-16:W+14;if(px>=stop){if(target<N){phase='think';pt=0;mark(target+1)}else{px=DOOR;target=0;phase='door';pt=0;mark(0)}}}
   else if(phase==='think'&&pt>1.4){phase='walk';pt=0;target++;mark(-1)}
 }
-function draw(){
-  g.fillStyle='#fff';g.fillRect(0,0,W,H);
-  for(let i=0;i<Math.ceil(W/90);i++){const x=((i*97+30-clock*3)%(W+60)+W+60)%(W+60)-30;spr(CLOUD,x,6+(i*29)%26)}
+function scenery(){
   g.fillStyle='#000';
   for(let x=0;x<W;x++){const y=Math.round(64-6*Math.sin(x/37)-4*Math.sin(x/13+1));g.fillRect(x,y,1,1);for(let yy=y+3;yy<GR-12;yy+=3)if((x+yy)%6===0)g.fillRect(x,yy,1,1)}
   for(let k=0;k<Math.ceil(W/44);k++){if(hash(k*1.37+5)<.5)continue;const x=Math.round(k*44+hash(k+9)*20);if(x<START+4)continue;if(MEDIA.some((s,i)=>Math.abs(x+4-signX(i))<24))continue;spr(TREE,x,GR-TREE.length)}
   g.fillStyle='#000';g.fillRect(0,GR,W,2);
   for(let x=0;x<W;x++)for(let y=GR+3;y<H;y++){if(y===GR+10&&x%8<4){g.fillRect(x,y,1,1);continue}if(hash(x*31+y*7.3)<.05)g.fillRect(x,y,1,1)}
+}
+function draw(){
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  for(let i=0;i<Math.ceil(W/90);i++){const x=((i*97+30-clock*3)%(W+60)+W+60)%(W+60)-30;spr(CLOUD,x,6+(i*29)%26)}
+  g.drawImage(bgc,0,0);
   const open=phase==='door'||(phase==='walk'&&target===0&&px<CX+30);
   cabin(open);
   board('GAME',GS);
@@ -222,7 +225,7 @@ function draw(){
   if(phase==='think')spr(BUB,px+9,y-10);
 }
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;step(dt);draw();requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&vov.hidden&&qov.hidden){clock+=dt;step(dt);draw()}requestAnimationFrame(frame)}
 const ro=new ResizeObserver(()=>{size();draw()});ro.observe(fig);size();
 if(reduce){draw()}else{mark(0);requestAnimationFrame(frame)}
 const qov=document.getElementById('qrov'),qbox=document.getElementById('qrcode');
