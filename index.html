@@ -288,7 +288,7 @@ const STEPS=[
 ].filter(s=>LOCAL||!s.local);
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
 const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch(e){}};
-let on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0,askT=null;
+let quiet=0,on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0,askT=null;
 function fit(){const ww=Math.min(innerWidth*.72,innerHeight*.9*16/9);win.style.width=Math.round(ww)+'px';win.style.height=Math.round(ww*9/16)+'px'}
 function load(){
   step=STEPS[st.i];tt.textContent=`${st.i+1} / ${STEPS.length} · ${step.l}`;w=null;
@@ -310,14 +310,14 @@ function run(){
 function start(){
   if(on)return;on=true;
   try{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank';document.getElementById('qrov').hidden=true}catch(e){}
-  hideAsk();ov.hidden=false;fit();load();timer=requestAnimationFrame(run);
+  quiet=0;hideAsk();ov.hidden=false;fit();load();timer=requestAnimationFrame(run);
 }
 function stop(){
   if(!on)return;on=false;cancelAnimationFrame(timer);keep();hideAsk();ov.hidden=true;fr.onload=null;fr.src='about:blank';w=null;
 }
 function showAsk(){if(!ask.hidden)return;ask.hidden=false;ov.classList.add('ask');clearTimeout(askT);askT=setTimeout(yes,ASKWAIT)}
 function hideAsk(){ask.hidden=true;ov.classList.remove('ask');clearTimeout(askT)}
-function yes(){hideAsk();last=Date.now()}
+function yes(){hideAsk();last=Date.now();quiet=Date.now()+30000}
 function toTop(){
   const y0=scrollY;if(y0<=0)return;const dur=Math.min(2200,600+y0*.6),t0=performance.now();
   const go=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,Math.round(y0*(1-e)));if(k<1)requestAnimationFrame(go)};
@@ -330,7 +330,7 @@ function poke(e){
   if(e&&(e.type==='pointermove'||e.type==='mousemove')){if(Math.abs(e.screenX-px)<4&&Math.abs(e.screenY-py)<4)return;px=e.screenX;py=e.screenY}
   last=Date.now();
   if(!on)return;
-  if(ask.hidden){showAsk();if(e&&e.type==='keydown'){e.preventDefault()}return}
+  if(ask.hidden){if(Date.now()<quiet)return;showAsk();if(e&&e.type==='keydown'){e.preventDefault()}return}
   clearTimeout(askT);askT=setTimeout(yes,ASKWAIT);
   if(e&&e.type==='keydown'){if(e.key==='Enter'&&document.activeElement!==document.getElementById('atno')){e.preventDefault();yes()}else if(e.key==='Escape'){e.preventDefault();no()}}
 }
