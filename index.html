@@ -286,7 +286,7 @@ const STEPS=[
   {l:'성격 테스트',src:'test/',dur:14,local:1},
   {l:'생존자의 레시피',src:'pages/recipe.html',dur:14},
 ].filter(s=>LOCAL||!s.local);
-STEPS.forEach(s=>{if(s.slides){s.src='pages/attract/slide.html#'+s.slides[0];s.dur=s.slides.length*s.per}});
+STEPS.forEach((s,i)=>{if(s.slides){s.src='pages/attract/slide.html?step='+i+'#'+s.slides[0];s.dur=s.slides.length*s.per}});
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
 const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch(e){}};
 let quiet=0,on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0,askT=null;
@@ -297,6 +297,7 @@ function load(){
     try{w.document.documentElement.style.scrollBehavior='auto';if(step.scroll&&st.y)scroller(w).scrollTop=st.y}catch(e){}
     if(step.start)step.start(w)};
   fr.src=step.src;
+  const me=step;setTimeout(()=>{if(on&&step===me&&!w&&fr.onload)fr.onload()},6000);
 }
 function run(){
   if(!on)return;
