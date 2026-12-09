@@ -7,31 +7,45 @@ html,body{height:100%;margin:0}
 html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{background:#e8e8e6;color:#000;font-family:'Nanum Gothic Coding',ui-monospace,monospace;overflow:hidden;word-break:keep-all}
 #stage{position:fixed;inset:0;display:grid;place-items:center;padding:24px 24px 64px;cursor:pointer}
-.pg{position:relative;height:100%;max-width:100%;aspect-ratio:var(--ar,0.7071);background:#fff;border:3px solid #000;box-shadow:6px 6px 0 #000;display:grid;place-items:center;overflow:hidden}
+.sp{display:flex;border:3px solid #000;box-shadow:6px 6px 0 #000;background:#e7e7e7}
+.pg{flex:1 1 0;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden;background:#e7e7e7}
+.pg+.pg{border-left:1px solid #c9c9c9}
 .pg img{display:block;width:100%;height:100%;object-fit:contain}
-.pg .miss{font-size:15px;color:#888}
-.soon{display:grid;justify-items:center;gap:12px;text-align:center;padding:24px}
+.pg.soon,.pg.white{background:#fff}
+.soon div{display:grid;justify-items:center;gap:12px;text-align:center;padding:24px}
 .soon small{font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:.1em}
-.soon b{font-size:clamp(20px,3vw,28px)}
-.soon p{margin:0;font-size:14px;line-height:1.6}
+.soon b{font-size:clamp(16px,2.2vw,26px)}
+.soon p{margin:0;font-size:clamp(12px,1.2vw,14px);line-height:1.6}
 #bar{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:center;gap:14px;font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.08em}
-#bar button{font:inherit;width:36px;height:30px;border:2px solid #000;background:#fff;box-shadow:3px 3px 0 #000;cursor:pointer}
+#bar button{font:inherit;width:36px;height:30px;border:2px solid #000;background:#fff;box-shadow:3px 3px 0 #000;cursor:pointer;color:#000}
 #bar button:disabled{opacity:.3;cursor:default}
 </style></head><body>
 <div id="stage"></div>
 <div id="bar"><button id="prev" type="button" aria-label="이전 장">&lt;</button><span id="num"></span><button id="next" type="button" aria-label="다음 장">&gt;</button></div>
 <script>
-const PAGES=['comic-short/p01.png','comic-short/p02.png','comic-short/p03.png','comic-short/p04.png'];
-const N=PAGES.length,stage=document.getElementById('stage'),num=document.getElementById('num'),pv=document.getElementById('prev'),nx=document.getElementById('next');
+const PAGES=['comic-short/p01.jpg','comic-short/p02.jpg','comic-short/p03.jpg','comic-short/p04.jpg','comic-short/p05.jpg'];
+const N=PAGES.length,LAST=Math.floor((N+1)/2),stage=document.getElementById('stage'),num=document.getElementById('num'),pv=document.getElementById('prev'),nx=document.getElementById('next');
 let i=0;
 PAGES.forEach(s=>{const m=new Image();m.src=s});
-function show(){
-  stage.innerHTML='';const d=document.createElement('div');d.className='pg';
-  if(i<N){const m=new Image();m.alt=(i+1)+'쪽';m.onload=()=>d.style.setProperty('--ar',m.naturalWidth/m.naturalHeight);m.onerror=()=>{d.innerHTML='<span class="miss">'+(i+1)+'쪽 원고 자리</span>'};m.src=PAGES[i];d.appendChild(m);num.textContent=(i+1)+' / '+N}
-  else{d.innerHTML='<div class="soon"><small>COMING SOON</small><b>다음 장은 준비 중이에요</b><p>조금만 기다려 주세요.</p></div>';num.textContent='—'}
-  stage.appendChild(d);pv.disabled=i===0;nx.disabled=i===N;
+function page(n,soon){
+  const d=document.createElement('div');d.className='pg';
+  if(n>=1&&n<=N){const m=new Image();m.alt=n+'쪽';m.src=PAGES[n-1];d.appendChild(m)}
+  else if(soon===2){d.classList.add('white')}
+  else if(soon){d.classList.add('soon');d.innerHTML='<div><small>COMING SOON</small><b>다음 장은 준비 중이에요</b><p>조금만 기다려 주세요.</p></div>'}
+  return d;
 }
-const go=k=>{const j=Math.max(0,Math.min(N,i+k));if(j!==i){i=j;show()}};
+const AR=2*1588/2204;
+function fit(sp){sp=sp||stage.firstChild;if(!sp)return;const cs=getComputedStyle(stage),W=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-9,H=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-9,w=Math.min(W,H*AR);sp.style.width=w+'px';sp.style.height=w/AR+'px'}
+addEventListener('resize',()=>fit());
+function show(){
+  const l=i*2,r=i*2+1,sp=document.createElement('div');sp.className='sp';
+  sp.append(page(l,l>N),page(r,r>N?(l>N?2:1):0));fit(sp);
+  stage.replaceChildren(sp);
+  const ns=[l,r].filter(n=>n>=1&&n<=N);
+  num.textContent=ns.length?ns.join('-')+' / '+N:'—';
+  pv.disabled=i===0;nx.disabled=i===LAST;
+}
+const go=k=>{const j=Math.max(0,Math.min(LAST,i+k));if(j!==i){i=j;show()}};
 pv.onclick=e=>{e.stopPropagation();go(-1)};nx.onclick=e=>{e.stopPropagation();go(1)};
 stage.addEventListener('click',e=>go(e.clientX<innerWidth/2?-1:1));
 addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
@@ -39,4 +53,5 @@ let sx=null;addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:
 addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)go(dx<0?1:-1)});
 show();
 </script>
-</body></html>
+</body>
+</html>

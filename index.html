@@ -233,7 +233,7 @@ function openQR(u,l){document.getElementById('qrt').textContent=l;const go=docum
 function closeQR(){qov.hidden=true}
 document.addEventListener('click',e=>{const a=e.target.closest('a.qrl');if(!a)return;e.preventDefault();openQR(a.getAttribute('href'),a.dataset.l)});
 const vov=document.getElementById('vwov'),vfr=document.getElementById('vwf');
-const VSIZE={'pages/novel.html':[430,9/19.5],'test/':[430,9/19.5],'pages/comic4.html':[980],'pages/comic-short.html':[1100,4/3],'pages/recipe.html':[1280,3/2],'pages/trailer.html?embed':[1600,16/9],'pages/soon-movie.html':[1280,1.85],'rhythm/':[1280,4/3],'game/':[1180],'album/':[1280],'board/':[1280],'pages/soon-board.html':[1280],'pages/gallery.html':[1400]};
+const VSIZE={'pages/novel.html':[430,9/19.5],'test/':[430,9/19.5],'pages/comic4.html':[980],'pages/comic-short.html':[1400,1.6],'pages/recipe.html':[1280,3/2],'pages/trailer.html?embed':[1600,16/9],'pages/soon-movie.html':[1280,1.85],'rhythm/':[1280,4/3],'game/':[1180],'album/':[1280],'board/':[1280],'pages/soon-board.html':[1280],'pages/gallery.html':[1400]};
 let vcur=null;
 function fitV(){if(!vcur)return;const win=vov.querySelector('.vwin'),bar=win.querySelector('.vbar').offsetHeight+6,[mw,ar]=VSIZE[vcur]||[1280],aw=innerWidth*.94,ah=innerHeight*.9;let w,h;if(ar){w=Math.min(mw,aw,(ah-bar)*ar);h=w/ar+bar}else{w=Math.min(mw,aw);h=Math.min(900,ah)}win.style.width=Math.round(w)+'px';win.style.height=Math.round(h)+'px'}
 function openV(src,l){document.getElementById('vwt').textContent=l;vcur=src;vfr.src=src;vov.hidden=false;fitV();document.getElementById('vwx').focus({preventScroll:true})}
