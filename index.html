@@ -254,13 +254,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!qov.hidden)closeQR()});
 #atov{position:fixed;inset:0;z-index:80;background:rgba(10,10,10,.7);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;cursor:none;color:#fff}
 #atov[hidden]{display:none}
 #atov.ask{cursor:auto}
-.atwin{grid-column:2;background:var(--paper);border:3px solid #fff;overflow:hidden}
+.atwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--paper);border:3px solid #fff;overflow:hidden;box-sizing:content-box}
 .atwin iframe{display:block;width:100%;height:100%;border:0;background:#fff;pointer-events:none}
-.atside{grid-column:1;justify-self:center;text-align:center;padding:0 16px;animation:atfade 4.8s ease-in-out infinite}
+.atside{position:absolute;left:0;top:0;bottom:0;width:calc((100vw - var(--ww,72vw))/2 - 3px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:atfade 4.8s ease-in-out infinite}
 .atside b{display:block;font-weight:400;font-size:clamp(18px,1.6vw,30px);letter-spacing:.08em;writing-mode:vertical-rl;margin:0 auto}
 .atside small{display:block;margin-top:18px;font-size:clamp(12px,.9vw,16px);opacity:.75}
 @keyframes atfade{0%,100%{opacity:1}50%{opacity:.12}}
-.atask{grid-column:3;justify-self:center;text-align:center;padding:0 16px}
+.atask{position:absolute;right:0;top:50%;transform:translateY(-50%);width:calc((100vw - var(--ww,72vw))/2 - 3px);box-sizing:border-box;text-align:center;padding:0 16px}
 .atask[hidden]{display:none}
 .atask p{margin:0 0 16px;font-size:clamp(18px,1.5vw,26px)}
 .atask .row{display:flex;flex-direction:column;gap:10px;align-items:stretch}
@@ -290,7 +290,7 @@ STEPS.forEach((s,i)=>{if(s.slides){s.src='pages/attract/slide.html?step='+i+(s.f
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
 const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch(e){}};
 let on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0;
-function fit(){const ar=(step&&step.ar)||16/9,hh0=innerHeight*.9,ww=Math.min(innerWidth*.72,hh0*ar);win.style.width=Math.round(ww)+'px';win.style.height=Math.round(ww/ar)+'px'}
+function fit(){const ar=(step&&step.ar)||16/9,hh0=innerHeight*.9,ww=Math.min(innerWidth*.72,hh0*ar);win.style.width=Math.round(ww)+'px';win.style.height=Math.round(ww/ar)+'px';ov.style.setProperty('--ww',Math.round(ww)+'px')}
 function load(){
   step=STEPS[st.i];tt.textContent=step.l;fit();step._s=-1;w=null;
   fr.onload=()=>{if(!on)return;w=fr.contentWindow;stepAt=performance.now()-st.t*1000;
