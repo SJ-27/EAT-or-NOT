@@ -252,7 +252,7 @@ function sz(){const k=Math.min(innerWidth*.9/W,innerHeight*.5/H);el.style.setPro
 function tick(){if(!on)return;sz();xs.forEach(x=>{x.imageSmoothingEnabled=false;x.drawImage(cv,0,0)});if(!split&&target>=N&&phase==='walk'){split=true;tm=setTimeout(open,260)}}
 function open(){if(!on||el.classList.contains('open'))return;split=true;el.classList.add('open');clearTimeout(tm);tm=setTimeout(done,1250)}
 function done(){on=false;el.hidden=true;el.classList.remove('open');SPD=1}
-function play(){if(reduce)return;clearTimeout(tm);px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);split=false;SPD=1.6;on=true;el.classList.remove('open');el.hidden=false;sz();draw();tick()}
+function play(){if(reduce)return;clearTimeout(tm);px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);split=false;SPD=Math.max(1.6,(1.1+(signX(N-1)-16-DOOR)/30+N*1.4)/11.7);on=true;el.classList.remove('open');el.hidden=false;sz();draw();tick()}
 el.addEventListener('pointerdown',open);
 addEventListener('keydown',()=>{if(on)open()},true);
 return{play,tick,get on(){return on}}})();
