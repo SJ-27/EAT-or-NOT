@@ -1699,7 +1699,9 @@ function setFs(on){
   setTimeout(paintNick,60);
 }
 $('fsBtn').addEventListener('click',()=>setFs(true));
-$('fsExit').addEventListener('click',()=>setFs(false));
+const EMBFS=/[?&]fs\b/.test(location.search)&&parent!==window;
+$('fsExit').addEventListener('click',()=>{if(EMBFS){parent.postMessage('eon-close','*');return}setFs(false)});
+if(EMBFS){document.documentElement.classList.add('fs');{const b=$('fsExit').querySelector('.bt');if(b)b.textContent='닫기'}$('fsExit').setAttribute('aria-label','닫기');{const pa=$('fsExit').querySelector('svg path');if(pa)pa.setAttribute('d','M5 5l10 10M15 5L5 15')}setTimeout(paintNick,60)}
 /* corner buttons: faded while playing; the pointer coming near (or a tap there) brings them back for 3 s.
    A tap on a faded button only wakes it, so a thumb can't restart the game by accident. */
 const topEl=document.querySelector('.top'); let wakeT=null, swallow=false;

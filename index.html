@@ -76,6 +76,13 @@ main.band{padding-block:clamp(36px,5vw,64px)}
 .x:hover{background:var(--ink);color:var(--paper)}
 .vwin{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);width:min(1280px,94vw);height:min(900px,90vh);display:grid;grid-template-rows:minmax(0,1fr) auto}
 .vwin iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+#vwov.full{padding:0;background:#000}
+#vwov.full .vwin{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;box-shadow:none;grid-template-rows:minmax(0,1fr)}
+#vwov.full .vbar{display:none}
+.vfx{display:none}
+#vwov.full .vfx{display:block;position:fixed;z-index:3;right:18px;top:16px;width:44px;height:44px;font:inherit;font-size:28px;line-height:38px;background:#000;color:#fff;border:3px solid #fff;cursor:pointer;opacity:.35;transition:opacity .2s}
+#vwov.full .vfx:hover,#vwov.full .vfx:focus-visible{opacity:1;outline:0}
+#vwov.fullg .vfx{display:none}
 .vbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:3px solid var(--ink);padding:8px 10px 8px 16px;font-size:18px}
 .x.vx{position:static}
 .x:focus-visible,.win .go:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
@@ -115,7 +122,7 @@ main.band>.inner{grid-column:2/-1;max-width:none;margin:0;padding-right:max(5vw,
   <div id="shelves"></div>
 </div></main>
 <div class="ov" id="qrov" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="qrt"><h3 id="qrt"></h3><div id="qrcode"></div><p>휴대폰 카메라로 스캔하면<br>내 기기에서 바로 할 수 있어요.</p><a class="go" id="qrgo" href="#">이 PC에서 해 보기 ›</a><button class="x" id="qrx" type="button" aria-label="닫기">×</button></div></div>
-<div class="ov" id="vwov" hidden><div class="vwin" role="dialog" aria-modal="true" aria-labelledby="vwt"><iframe id="vwf" title="작품 보기" src="about:blank" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><div class="vbar"><span id="vwt"></span><button class="x vx" id="vwx" type="button" aria-label="닫기">×</button></div></div></div>
+<div class="ov" id="vwov" hidden><div class="vwin" role="dialog" aria-modal="true" aria-labelledby="vwt"><iframe id="vwf" title="작품 보기" src="about:blank" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button class="vfx" id="vwfx" type="button" aria-label="닫기">×</button><div class="vbar"><span id="vwt"></span><button class="x vx" id="vwx" type="button" aria-label="닫기">×</button></div></div></div>
 <script src="config.js"></script>
 <script src="lib/qr.js"></script>
 
@@ -128,7 +135,7 @@ const SHELVES=[
   {id:'game',t:'thumbs/game.jpg',en:'GAME',c:'GAME',name:'게임',col:'kw',note:["다른 것은 전부 걷어냈다. 먹을지 말지만 고민하는 세계.", "게임은 현실의 그래픽과 행동을 덜어 내고, 정해진 규칙 안에서 플레이어가 직접 고른 결과를 곧바로 돌려받는 특성을 가지고 있습니다. 이 특징을 살려 그래픽은 1비트 도트로, 행동은 네 가지 선택지로 줄여, 제한 시간 안에 먹을지 말지 고민하는 즐거움에만 집중하게 했습니다.", "사과를 먹어 보며 도감을 채우고 고득점을 노리자."],items:[{l:'게임 하러 가기',u:GAME,qr:1},{l:'게임 트레일러',v:'pages/trailer.html?embed'}]},
   {id:'novel',t:'thumbs/novel.jpg',en:'NOVEL',c:'NOVEL',name:'소설',look:'dots',col:'kwr',note:["고르는 사람의 머릿속.", "소설은 이미지 없이 문장만으로 한 사람의 머릿속을 들여다볼 수 있는 특성을 가지고 있습니다. 이 특징을 살려, 웹소설 형식을 차용해 편을 나누고 1인칭 시점의 화자를 내세워 게임에서는 알 수 없던 주인공의 심리를 탐색할 수 있게 했습니다.", "문장을 곱씹으며 〈먹을까 말까〉의 세계를 음미하자."],items:[{l:'웹소설 읽기',v:'pages/novel.html'}]},
   {id:'comic',t:'thumbs/comic.jpg',en:'COMIC',c:'COMIC',name:'만화',look:'black',col:'kwg',note:["게임에서 경험할 수 없던 역동적인 작화와 몰입감.", "만화는 칸과 칸 사이를 독자가 채우고, 칸 연출과 페이지 넘김으로 읽는 호흡을 이끄는 특성이 있습니다. 이 특징을 살려 4컷 만화는 고민 하나를 기승전결로 가볍게 풀고, 출판만화식 페이지 구성의 단편은 다양한 컷과 구도로 한 사람의 선택을 따라가며 본편 게임보다 깊은 톤의 세계관을 보여 줍니다.", "형식에 따라 달라지는 만화 읽는 재미를 경험해 보자."],items:[{l:'스토리 단편 만화',v:'pages/comic-short.html'},{l:'4컷 만화',v:'pages/comic4.html'}]},
-  {id:'movie',t:'thumbs/movie.jpg',en:'MOVIE',c:'MOVIE',name:'영화',look:'stripe',col:'kwm',note:["큰 스크린 위에 실사로 펼쳐지는 〈먹을까 말까〉.", "영화는 아주 큰 스크린에 걸려 압도적인 스케일을 보여 주고, 실제 배우의 얼굴과 연기로 인물의 감정을 전하는 특성을 가지고 있습니다. 이 특징을 살려 2D 도트 그래픽 속 캐릭터를 실사 인물로 옮기고, 블록버스터 예고편처럼 거대한 화면에서 사과 앞의 망설임을 배우의 연기로 감상하게 했습니다.", "도트 캐릭터가 실사 배우가 되면 어떤 표정을 짓는지 지켜보자."],items:[{l:'예고편',v:'pages/soon-movie.html'}]},
+  {id:'movie',t:'thumbs/movie.jpg',en:'MOVIE',c:'MOVIE',name:'영화',look:'stripe',col:'kwm',note:["큰 스크린 위에 실사로 펼쳐지는 〈먹을까 말까〉.", "영화는 아주 큰 스크린에 걸려 압도적인 스케일을 보여 주고, 실제 배우의 얼굴과 연기로 인물의 감정을 전하는 특성을 가지고 있습니다. 이 특징을 살려 2D 도트 그래픽 속 캐릭터를 실사 인물로 옮기고, 블록버스터 예고편처럼 거대한 화면에서 사과 앞의 망설임을 배우의 연기로 감상하게 했습니다.", "도트 캐릭터가 실사 배우가 되면 어떤 표정을 짓는지 지켜보자."],items:[{l:'예고편',v:'movie/'}]},
   {id:'board',t:'thumbs/board.jpg',en:'BOARD GAME',c:'BOARD',name:'보드게임',look:'twin',col:'kwrl',note:["혼자 하던 고민을 여럿이 마주 앉아 나눈다면?", "보드게임은 한 테이블에 모인 사람들 사이에 눈치싸움과 정보 거래, 대화가 오가는 놀이입니다. 또한 토큰과 카드처럼 물성을 가진 구성물을 직접 만지는 촉각 경험이 가능합니다. 이 특징을 살려 마을 사람들이 함께 겨울을 대비하며 곳간을 채우는 세계를 만들고, 내 잇속과 공동의 이익 사이에서 저울질하는 재미를 담았습니다.", "패스할 땐 마음껏 거짓말을 해 보자."],items:[{l:'실제로 해 보기',v:'pages/soon-board.html'},{l:'웹에서 해 보기',u:'board/',qr:1}]},
   {id:'rhythm',t:'thumbs/rhythm.jpg',en:'RHYTHM GAME',c:'RHYTHM',name:'리듬게임',look:'shine',col:'kwrl',note:["99초에 즐기는 〈먹을까 말까〉.", "리듬게임은 곡 하나가 흐르는 짧은 시간 동안 밀도 높은 체험이 가능하다는 특성을 가지고 있습니다. 이 특징을 살려 귀여운 그래픽으로 누구나 부담 없이 즐기게 하면서도, 원작 게임의 사과 종류와 효과를 그대로 옮겨 와 원작 팬과 새로운 팬이 함께 즐길 수 있게 했습니다.", "사과를 먹으며 뛰고 춤추는 귀여워진 캐릭터를 구경하자."],items:[{l:'리듬게임 하러 가기',v:'rhythm/'}]},
   {id:'album',t:'thumbs/album.jpg',en:'ALBUM',c:'ALBUM',name:'앨범',look:'wrinkle',col:'kwl',note:["일상과 함께하는 〈먹을까 말까〉.", "음악은 화면을 보지 않아도 곁에 틀어 두고 들을 수 있다는 특성을 가지고 있습니다. 이 특징을 살려 게임에 흐르는 곡들을 하나의 플레이리스트에 담아, 다른 일을 하는 중에도 〈먹을까 말까〉를 즐길 수 있게 했습니다.", "게임 속 장면을 떠올리며 들어 보자."],items:[{l:'음악 감상실',v:'album/'}]},
@@ -233,12 +240,15 @@ function openQR(u,l){document.getElementById('qrt').textContent=l;const go=docum
 function closeQR(){qov.hidden=true}
 document.addEventListener('click',e=>{const a=e.target.closest('a.qrl');if(!a)return;e.preventDefault();openQR(a.getAttribute('href'),a.dataset.l)});
 const vov=document.getElementById('vwov'),vfr=document.getElementById('vwf');
-const VSIZE={'pages/novel.html':[430,9/19.5],'test/':[430,9/19.5],'pages/comic4.html':[980],'pages/comic-short.html':[1400,1.6],'pages/recipe.html':[1280,3/2],'pages/trailer.html?embed':[1600,16/9],'pages/soon-movie.html':[1280,1.85],'rhythm/':[1280,4/3],'game/':[1180],'album/':[1280],'board/':[1280],'pages/soon-board.html':[1280],'pages/gallery.html':[1400]};
+const VSIZE={'pages/novel.html':[430,9/19.5],'test/':[430,9/19.5],'pages/comic4.html':[980],'pages/comic-short.html':[1400,1.6],'pages/recipe.html':[1280,3/2],'pages/trailer.html?embed':[1600,16/9],'movie/':[1600,2.39],'rhythm/':[1280,4/3],'game/':[1180],'album/':[1280],'board/':[1280],'pages/soon-board.html':[1280],'pages/gallery.html':[1400]};
 let vcur=null;
-function fitV(){if(!vcur)return;const win=vov.querySelector('.vwin'),bar=win.querySelector('.vbar').offsetHeight+6,[mw,ar]=VSIZE[vcur]||[1280],aw=innerWidth*.94,ah=innerHeight*.9;let w,h;if(ar){w=Math.min(mw,aw,(ah-bar)*ar);h=w/ar+bar}else{w=Math.min(mw,aw);h=Math.min(900,ah)}win.style.width=Math.round(w)+'px';win.style.height=Math.round(h)+'px'}
-function openV(src,l){document.getElementById('vwt').textContent=l;vcur=src;vfr.src=src;vov.hidden=false;fitV();document.getElementById('vwx').focus({preventScroll:true})}
-function closeV(){vov.hidden=true;vfr.src='about:blank';vcur=null}
+const FULL={'game/':'game/?fs','rhythm/':'rhythm/?fs'};
+function fitV(){if(!vcur)return;if(FULL[vcur]){const win=vov.querySelector('.vwin');win.style.width='';win.style.height='';return}const win=vov.querySelector('.vwin'),bar=win.querySelector('.vbar').offsetHeight+6,[mw,ar]=VSIZE[vcur]||[1280],aw=innerWidth*.94,ah=innerHeight*.9;let w,h;if(ar){w=Math.min(mw,aw,(ah-bar)*ar);h=w/ar+bar}else{w=Math.min(mw,aw);h=Math.min(900,ah)}win.style.width=Math.round(w)+'px';win.style.height=Math.round(h)+'px'}
+function openV(src,l){document.getElementById('vwt').textContent=l;vcur=src;vov.classList.toggle('full',!!FULL[src]);vov.classList.toggle('fullg',src==='game/');vfr.src=FULL[src]||src;vov.hidden=false;fitV();document.getElementById('vwx').focus({preventScroll:true})}
+function closeV(){vov.hidden=true;vov.classList.remove('full','fullg');vfr.src='about:blank';vcur=null}
 addEventListener('resize',fitV);
+addEventListener('message',e=>{if(e.data==='eon-close'&&!vov.hidden)closeV()});
+document.getElementById('vwfx').addEventListener('click',closeV);
 document.addEventListener('click',e=>{const a=e.target.closest('a.vw');if(!a)return;e.preventDefault();openV(a.getAttribute('href'),a.dataset.l)});
 document.getElementById('vwx').addEventListener('click',closeV);
 vov.addEventListener('click',e=>{if(e.target===vov)closeV()});
@@ -276,11 +286,12 @@ const keyTo=(w,k)=>{try{const t=w.document.body||w;t.dispatchEvent(new w.Keyboar
 const clickIn=(w,sel)=>{try{const el=w.document.querySelector(sel);if(el)el.click()}catch(e){}};
 const scroller=w=>{const d=w.document;return d.scrollingElement||d.documentElement};
 const STEPS=[
-  {l:'게임',q:'게임을 해 볼까?',go:'game/',src:'game/?demo',dur:50,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)},tick(w,t){if(t%2<1)keyTo(w,'Enter');else keyTo(w,String(2+Math.floor(Math.random()*3)))}},
+  {l:'게임',q:'게임을 해 볼까?',go:'game/',src:'game/?demo&fs',dur:50,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)},tick(w,t){if(t%2<1)keyTo(w,'Enter');else keyTo(w,String(2+Math.floor(Math.random()*3)))}},
   {l:'게임 트레일러',q:'트레일러를 볼까?',go:'pages/trailer.html?embed',src:'pages/trailer.html?embed',dur:50},
+  {l:'영화 예고편',q:'예고편을 볼까?',go:'movie/',src:'movie/?auto',dur:90},
   {l:'웹소설',q:'이 소설을 읽어 볼까?',go:'pages/novel.html',ar:9/19.5,fill:1,slides:[1,2,3,4,5,6].map(n=>`novel-0${n}.png`),per:15},
   {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',slides:Array.from({length:16},(_,n)=>`comic-${String(n+1).padStart(2,'0')}.png`),per:5},
-  {l:'리듬게임',q:'리듬게임을 해 볼까?',go:'rhythm/',src:'rhythm/',dur:40,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)}},
+  {l:'리듬게임',q:'리듬게임을 해 볼까?',go:'rhythm/',src:'rhythm/?fs',dur:40,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)}},
   {l:'음악 감상실',q:'음악을 들어 볼까?',go:'album/',src:'album/',dur:30,local:1,start(w){setTimeout(()=>clickIn(w,'#playBtn'),1200)}},
   {l:'보드게임',q:'보드게임을 해 볼까?',go:'board/',src:'board/',dur:14,local:1,scroll:1},
   {l:'성격 테스트',q:'성격 테스트를 해 볼까?',go:'test/',src:'test/',dur:14,local:1},
@@ -315,7 +326,7 @@ const RESET=['mkmk-nick','mkmk-best','mkmk-codex','mkmk-ach','mkmk-acc','mkmk-ac
 function resetRecords(){if(!/github\.io$/.test(location.hostname))return;try{RESET.forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
 function start(){
   if(on)return;on=true;resetRecords();
-  try{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank';document.getElementById('qrov').hidden=true}catch(e){}
+  try{if(typeof closeV==='function')closeV();else{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank'}document.getElementById('qrov').hidden=true}catch(e){}
   ov.hidden=false;hideAsk();fit();load();timer=requestAnimationFrame(run);
 }
 function stop(){
