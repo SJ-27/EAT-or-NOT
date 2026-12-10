@@ -304,9 +304,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!qov.hidden)closeQR()});
 #atov.ask{cursor:auto}
 .atwin{position:absolute;inset:0;background:#000;overflow:hidden}
 .atwin iframe{display:block;width:100%;height:100%;border:0;background:#000;pointer-events:none}
-.atside{position:absolute;z-index:2;left:24px;top:20px;display:flex;align-items:baseline;gap:12px;background:#000;border:2px solid #fff;padding:8px 16px;animation:atblink 1.6s linear infinite;pointer-events:none}
-.atside b{font-weight:400;font-size:clamp(14px,1.1vw,20px);letter-spacing:.06em}
-.atside small{font-size:clamp(12px,.9vw,16px);opacity:.75}
+.atside{position:absolute;z-index:2;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:baseline;gap:.5em;white-space:nowrap;background:#000;border:2px solid #fff;padding:10px 22px;font-size:clamp(20px,1.6vw,30px);animation:atblink 1.6s linear infinite;pointer-events:none}
+.atside b{font-weight:400;font-size:1em;letter-spacing:.04em}
+.atside small{font-size:1em}
+.atside i{font-style:normal}
 @keyframes atblink{0%,55%{opacity:1}56%,100%{opacity:0}}
 #atov{transition:background-color .45s}
 #atov.atw{background:rgba(0,0,0,.5)}
@@ -327,7 +328,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!qov.hidden)closeQR()});
 .atask button{font:inherit;font-size:18px;height:46px;padding:0 22px;border:3px solid #fff;background:#000;color:#fff;cursor:pointer}
 .atask button:hover,.atask button:focus-visible{background:#fff;color:#000;outline:0}
 </style>
-<div id="atov" hidden aria-live="polite"><div class="atside"><b>자동 재생 중</b><small id="att"></small></div><span class="atmin" id="atmin">–</span><div class="atwin"><div class="atbar"><span id="atbt"></span><i id="atbx">×</i></div><iframe id="atf" title="자동 재생" src="about:blank" allow="autoplay; fullscreen" tabindex="-1"></iframe></div><div class="atask" id="atask" hidden><p>계속 볼까?</p><div class="row"><button type="button" id="atyes">예</button><button type="button" id="atno">아니오</button></div></div></div>
+<div id="atov" hidden aria-live="polite"><div class="atside"><b>자동 재생 중</b><i>/</i><small id="att"></small></div><span class="atmin" id="atmin">–</span><div class="atwin"><div class="atbar"><span id="atbt"></span><i id="atbx">×</i></div><iframe id="atf" title="자동 재생" src="about:blank" allow="autoplay; fullscreen" tabindex="-1"></iframe></div><div class="atask" id="atask" hidden><p>계속 볼까?</p><div class="row"><button type="button" id="atyes">예</button><button type="button" id="atno">아니오</button></div></div></div>
 <script>
 (()=>{
 const IDLE=60000,REASK=20000,LOCAL=!!document.querySelector('script[src="config.js"]');
@@ -339,10 +340,10 @@ const STEPS=[
   {l:'게임',q:'게임을 해 볼까?',go:'game/',src:'game/?demo&fs',dur:50,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)},tick(w,t){if(t%2<1)keyTo(w,'Enter');else keyTo(w,String(2+Math.floor(Math.random()*3)))}},
   {l:'게임 트레일러',q:'트레일러를 볼까?',go:'pages/trailer.html?embed',src:'pages/trailer.html?embed',dur:50},
   {l:'영화 예고편',q:'예고편을 볼까?',go:'movie/',src:'movie/?auto',dur:90},
-  {l:'웹소설',q:'이 소설을 읽어 볼까?',go:'pages/novel.html',ar:9/19.5,fill:1,slides:[1,2,3,4,5,6].map(n=>`novel-0${n}.png`),per:15},
+  {l:'웹소설',q:'이 소설을 읽어 볼까?',go:'pages/novel.html',src:'pages/attract/novel.html',ar:9/16,wr:9/19.5,dur:32},
   {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',slides:['comic-all.png'],per:25},
   {l:'리듬게임',q:'리듬게임을 해 볼까?',go:'rhythm/',src:'rhythm/?fs&demo',dur:240,local:1,endMsg:1},
-  {l:'음악 감상실',q:'음악을 들어 볼까?',go:'album/',src:'album/?full',dur:30,local:1,start(w){setTimeout(()=>clickIn(w,'#playBtn'),1200)}},
+  {l:'음악 감상실',q:'음악을 들어 볼까?',go:'album/',src:'album/?full&demo',dur:90,local:1,endMsg:1},
   {l:'보드게임',q:'보드게임을 해 볼까?',go:'board/',src:'board/?demo',dur:45,local:1},
   {l:'성격 테스트',q:'성격 테스트를 해 볼까?',go:'test/',src:'test/',dur:14,local:1,ar:9/16},
 ].filter(s=>LOCAL||!s.local);
@@ -350,7 +351,7 @@ STEPS.forEach((s,i)=>{if(s.slides){s.src='pages/attract/slide.html?step='+i+(s.f
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
 const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch(e){}};
 let on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0,tr=0;
-function fit(){win.style.width='';win.style.height='';win.style.left=win.style.right='';if(step&&step.ar&&!step.slides){const m=Math.max(0,Math.round((innerWidth-innerHeight*step.ar)/2));win.style.left=win.style.right=m+'px'}let r='6vw';if(step&&step.ar){const cw=innerHeight*step.ar,m=(innerWidth-cw)/2;if(m>=400)r=Math.round((m-340)/2)+'px'}ov.style.setProperty('--askr',r)}
+function fit(){win.style.width='';win.style.height='';win.style.left=win.style.right='';win.style.top=win.style.bottom='';if(step&&step.wr){const wd=Math.round(innerHeight*step.wr),hh=Math.min(innerHeight,Math.round(wd/step.ar));win.style.left=win.style.right=Math.round((innerWidth-wd)/2)+'px';win.style.top=win.style.bottom=Math.round((innerHeight-hh)/2)+'px'}else if(step&&step.ar&&!step.slides){const m=Math.max(0,Math.round((innerWidth-innerHeight*step.ar)/2));win.style.left=win.style.right=m+'px'}let r='6vw';if(step&&step.ar){const cw=step.wr?innerHeight*step.wr:innerHeight*step.ar,m=(innerWidth-cw)/2;if(m>=400)r=Math.round((m-340)/2)+'px'}ov.style.setProperty('--askr',r)}
 function load(){
   step=STEPS[st.i];tt.textContent=step.l;ask.querySelector('p').textContent=step.q||'계속 볼까?';fit();step._s=-1;w=null;
   fr.onload=()=>{if(!on)return;w=fr.contentWindow;stepAt=performance.now()-st.t*1000;

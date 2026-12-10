@@ -1114,7 +1114,7 @@ function update(dt){
   if(active('hungry',t)){S.growl=(S.growl||0)-dt;if(S.growl<=0){S.growl=1.6;S.pops.push({s:'꼬르륵',life:1.2})}}
   const wm=winMul(t);
   if(DEMO){
-    for(let i=S.next;i<S.notes.length;i++){const n=S.notes[i];if(n._j==null)n._j=(Math.random()-.45)*.05;if(n.t+n._j>t)break;if(n.res||n._ap)continue;n._ap=1;const cf=active('confuse',t);for(const k0 of(n.keys||[n.l])){const k=cf&&(k0===1||k0===2)?3-k0:k0;press(k)}}
+    for(let i=S.next;i<S.notes.length;i++){const n=S.notes[i];if(n.t-.3>t)break;if(n._j==null){const r=Math.random()*10.5,w2=winMul(n.t),sg=Math.random()<.5?-1:1;n._j=r<5.5?(Math.random()-.5)*.06:r<8?sg*(.065+Math.random()*.02)*w2:r<8.5?(.105+Math.random()*.025)*w2:r<9.5?(.15+Math.random()*.04)*w2:9}if(n._j>=9||n.t+n._j>t)continue;if(n.res||n._ap)continue;n._ap=1;const cf=active('confuse',t);for(const k0 of(n.keys||[n.l])){const k=cf&&(k0===1||k0===2)?3-k0:k0;press(k)}}
     for(let l=0;l<4;l++){const hd=S.holding&&S.holding[l];if(hd&&hd.end&&t>=hd.end-.02){const cf=active('confuse',t);release(cf&&(l===1||l===2)?3-l:l)}}
     for(let l=0;l<4;l++)if(S.down[l]&&!(S.holding&&S.holding[l])&&S.press[l]<=0)S.down[l]=false;
   }

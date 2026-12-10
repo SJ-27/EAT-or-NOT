@@ -321,6 +321,56 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .wcm img{width:44px;height:44px;image-rendering:pixelated;border:3px solid var(--ink);border-radius:10px;background:var(--card);flex-shrink:0}
 .wcm .bub{flex:1;font-size:15px;border-color:var(--red)}
 .wcm .bub::after{left:-8px;top:50%;bottom:auto;transform:translateY(-50%) rotate(135deg)}
+
+.seat{display:flex;flex-direction:column;gap:8px;min-width:0}
+.seat .unit{display:flex;align-items:center;gap:8px;min-width:0}
+.seat .unit .pl{flex:1;min-width:0}
+.growl{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.growl:empty{display:none}
+.gw{width:24px;height:30px;border:2.5px solid var(--ink);border-radius:6px;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 var(--ink)}
+.gw img{width:14px;height:19px;image-rendering:pixelated;filter:brightness(10)}
+.seat .row{display:flex;gap:8px;align-items:center}.seat .row .bub{flex:1;min-width:0;align-self:stretch}
+.seat.cur .bub:not(.empty){border-color:var(--red)}
+@media (min-width:1100px){
+  body{font-size:16px}
+  .wrap{max-width:none;min-height:100vh;box-sizing:border-box;padding-block:18px 18px;gap:12px}
+  .top{justify-content:center;gap:24px}
+  .brand{font-size:36px}
+  .top .btn{font-size:16px;padding:6px 16px}
+  .news{font-size:18px;padding:8px 22px}
+  .main{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto;gap:16px 26px;justify-content:center;align-items:center}
+  .players{display:contents}
+  .stage{grid-row:2;grid-column:2;width:max-content;max-width:760px;padding:20px 24px}
+  .seat{width:max-content}
+  .seat .pl{width:270px}
+  .seat .row{width:270px}
+  .seat.s0{grid-row:1;grid-column:2;justify-self:end;flex-direction:column-reverse;align-items:flex-end}
+  .seat.s1{grid-row:2;grid-column:3;align-self:end;flex-direction:row;align-items:flex-end}
+  .seat.s2{grid-row:3;grid-column:2;justify-self:start;flex-direction:column;align-items:flex-start}
+  .seat.s3{grid-row:2;grid-column:1;align-self:start;flex-direction:row-reverse;align-items:flex-start}
+  .seat.s4{grid-row:1;grid-column:2;justify-self:start;flex-direction:column-reverse;align-items:flex-start}
+  .seat.s1 .row,.seat.s3 .row{width:220px}
+  .seat.s0 .bub::after,.seat.s4 .bub::after{bottom:auto;top:-9px;transform:rotate(225deg)}
+  .seat.s1 .bub::after{left:auto;right:-9px;bottom:auto;top:50%;margin-top:-6px;transform:rotate(-45deg)}
+  .seat.s3 .bub::after{left:-9px;bottom:auto;top:50%;margin-top:-6px;transform:rotate(135deg)}
+  .seat.s0 .bub::after{left:auto;right:30px}
+  .bub{font-size:17px;min-height:46px;padding:8px 12px}
+  .pl{padding:12px 14px}
+  .pl .hd img{width:42px;height:42px}
+  .pl .hd b{font-size:23px}
+  .tag{font-size:13px}
+  .stat b{font-size:23px}
+  .stat img{width:19px;height:24px}
+  .stc{font-size:15px}.stc b{font-size:19px}
+  .chip{font-size:16px;padding:4px 14px}.chip b{font-size:19px}
+  .trait{font-size:17px}
+  .trait .meter i{width:15px;height:15px}
+  .cardback .lk{font-size:17px}
+  .act{font-size:19px;padding:9px 8px}
+  .acts-wrap{max-width:620px}
+  .gw{width:28px;height:36px}.gw img{width:16px;height:22px}
+  .mini .n{font-size:15px}.mini .r{font-size:12px}
+}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -888,18 +938,20 @@ function render(){
       ${NET.mode !== 'client' ? `<div class="sub"><button class="btn primary" id="again">처음 화면으로</button></div>` : `<p class="note">방장이 새 게임을 열면 다시 초대받을 수 있어요.</p>`}</div></section>`;
   }
   const rv = V.ph === 'turn' ? V.rv : null;
+  const POS = {2:[0,2], 3:[0,1,2], 4:[0,1,2,3], 5:[0,1,2,3,4]}[V.pl.length] || V.pl.map((_, i) => i);
+  const growl = g => { let h = ''; for (let k = 0; k < g; k++) h += `<span class="gw"><img src="${IMG.core}" alt=""></span>`; return h; };
   const pls = V.pl.map((q, i) => { const sy = q.sy, pop = sy && BUBSEEN[i] !== sy[2]; if (sy) BUBSEEN[i] = sy[2];
-    return `<article class="pl ${i === V.cur && V.ph === 'turn' ? 'cur' : ''}">
+    return `<div class="seat s${POS[i]} ${i === V.cur && V.ph === 'turn' ? 'cur' : ''}">
     <div class="row"><div class="bub ${sy ? sy[1] : 'empty'} ${pop ? 'blink' : ''}" aria-live="polite">${sy ? esc(sy[0]) : '⋯'}</div>${rv && rv.by === i ? miniHTML(rv) : ''}</div>
+    <div class="unit"><article class="pl ${i === V.cur && V.ph === 'turn' ? 'cur' : ''}">
     <div class="hd"><img src="${IMG['f_' + q.f]}" alt=""><b>${esc(q.n)}</b>${kindTag(q.k, q.f)}${i === mySeat ? '<span class="tag me">나</span>' : ''}</div>
-    <div class="stat"><span title="씨앗"><img src="${IMG.seed}" alt="씨앗"><b>${q.s}</b></span><span title="장작"><img src="${IMG.wood}" alt="장작"><b>${q.w}</b></span><span class="gp" title="꼬르륵">${pips(q.g)}</span></div>
-    <div class="stc">저장 <b>${q.c}</b>장</div></article>`; }).join('');
+    <div class="stat"><span title="씨앗"><img src="${IMG.seed}" alt="씨앗"><b>${q.s}</b></span><span title="장작"><img src="${IMG.wood}" alt="장작"><b>${q.w}</b></span></div>
+    <div class="stc">저장 <b>${q.c}</b>장</div></article><div class="growl" title="꼬르륵 ${q.g}/${LIMIT}" aria-label="꼬르륵 ${q.g}개">${growl(q.g)}</div></div></div>`; }).join('');
   const nw = V.nw, nwPop = nw && NEWSSEEN !== nw[1]; if (nw) NEWSSEEN = nw[1];
   app.innerHTML = `<header class="top"><div class="brand">먹을까 말까 · 겨울 대비</div><button class="btn" id="rulesbtn">규칙 보기</button>
     <div class="chips">${NET.mode !== 'local' ? `<span class="chip">방 <b>${esc(NET.code)}</b></span>` : ''}${V.gone ? '<span class="chip snow">방장 연결 끊김</span>' : ''}</div></header>
     ${nw ? `<div class="news ${nwPop ? 'pop' : ''}" role="status">${esc(nw[0])}</div>` : ''}
-    <div class="main"><div class="players">${pls}</div>${stage}</div>
-    <p class="note">시제품 v4.14 · 꼬르륵 ${LIMIT}개면 쓰러짐 · 사과 2–3인 36장 · 4–5인 45장 · 겨울 목표 ${goalText()}</p>`;
+    <div class="main"><div class="players">${pls}</div>${stage}</div>`;
   const act = a => NET.mode === 'client' ? clientAct(a) : localAct(a);
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => act({a:'eat', m:+b.dataset.m}));
   $('#store') && ($('#store').onclick = () => act({a:'store'}));

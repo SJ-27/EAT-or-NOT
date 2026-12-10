@@ -104,6 +104,11 @@ input[type=range]:focus-visible{outline:2px dashed var(--ink);outline-offset:3px
 }
 html.full .brand,html.full .main,html.full .foot{max-width:none}
 html.full .app{padding-right:clamp(32px,4vw,72px)}
+@media (min-width:860px){
+html.full .app{grid-template-columns:minmax(0,50%) minmax(0,50%);column-gap:0;padding-right:clamp(32px,4vw,72px);box-sizing:border-box;width:100%}
+html.full .brand,html.full .main,html.full .foot{margin-left:clamp(36px,5vw,80px)}
+html.full .disc{left:calc(min(92vh,760px) / -4)}
+}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.disc canvas{animation:none!important}.playing .trk .eq i{animation:none!important;height:8px}}
 </style>
@@ -410,4 +415,16 @@ paintIcons(); paintRep(); paintDurations(); select(0,false); requestAnimationFra
 })();
 </script>
 
+<script src="../lib/fakecursor.js"></script>
+<script>
+if(/[?&]demo\b/.test(location.search)&&window.FakeCursor)(async()=>{
+  const C=FakeCursor,W=C.wait,q=s=>document.querySelector(s),rows=[...document.querySelectorAll('.trk')];
+  const pick=async(el,ms)=>{if(!el)return;await C.to(el,850);await W(200);await C.click(el);await W(ms)};
+  await W(1400);C.show(innerWidth*.72,innerHeight*.55);await W(300);
+  await pick(q('#playBtn'),600);C.move(innerWidth*.86,innerHeight*.8,1200);await W(14400);
+  for(const i of [2,4])await pick(rows[i],4000);
+  await pick(rows[1],5000);
+  C.hide();try{parent.postMessage('eon-demo-end','*')}catch(e){}
+})();
+</script>
 </body></html>
