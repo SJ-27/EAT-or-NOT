@@ -290,7 +290,7 @@ const STEPS=[
   {l:'게임 트레일러',q:'트레일러를 볼까?',go:'pages/trailer.html?embed',src:'pages/trailer.html?embed',dur:50},
   {l:'영화 예고편',q:'예고편을 볼까?',go:'movie/',src:'movie/?auto',dur:90},
   {l:'웹소설',q:'이 소설을 읽어 볼까?',go:'pages/novel.html',ar:9/19.5,fill:1,slides:[1,2,3,4,5,6].map(n=>`novel-0${n}.png`),per:15},
-  {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',slides:Array.from({length:16},(_,n)=>`comic-${String(n+1).padStart(2,'0')}.png`),per:5},
+  {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',slides:Array.from({length:16},(_,n)=>`comic-${String(n+1).padStart(2,'0')}.png`),per:2.5},
   {l:'리듬게임',q:'리듬게임을 해 볼까?',go:'rhythm/',src:'rhythm/?fs',dur:40,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)}},
   {l:'음악 감상실',q:'음악을 들어 볼까?',go:'album/',src:'album/',dur:30,local:1,start(w){setTimeout(()=>clickIn(w,'#playBtn'),1200)}},
   {l:'보드게임',q:'보드게임을 해 볼까?',go:'board/',src:'board/',dur:14,local:1,scroll:1},
