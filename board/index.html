@@ -719,7 +719,7 @@ async function doPass(seat){
 }
 
 function winter(){
-  S.phase = 'done'; log('☃ 겨울 카드! 겨울이 왔다', true);
+  S.phase = 'done'; log('☃ 겨울 카드! 겨울이 왔다', true); if (DEMO) setTimeout(() => { try { parent.postMessage('eon-demo-end', '*') } catch (e) {} }, 9000);
   let total = 0;
   S.players.forEach(p => { p.food = p.cellar.reduce((a, c) => a + c.snow + (c.smoked ? SMOKE : 0), 0); total += p.food; });
   const ps = S.players, min = Math.min(...ps.map(p => p.cellar.length)), same = ps.every(p => p.cellar.length === min);

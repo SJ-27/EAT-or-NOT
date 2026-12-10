@@ -267,4 +267,21 @@ reset();intro();
 </script>
 
 <script src="../lib/click.js"></script>
+<script src="../lib/fakecursor.js"></script>
+<script>
+if(/[?&]demo\b/.test(location.search)&&window.FakeCursor)(async()=>{
+  const C=FakeCursor,W=C.wait,q=x=>document.querySelector(x),rnd=(a,b)=>a+Math.random()*(b-a);
+  await W(2200);C.show(innerWidth*.5,innerHeight*.8);await W(300);
+  const sb=q('#start');if(sb){await C.to(sb,900);await W(300);await C.click(sb)}
+  const waits=[[1200,2000],[4200,6200],[700,1300],[2600,3800]];
+  for(let k=0;k<4;k++){
+    await W(400);const opts=[...document.querySelectorAll('.opts .btn, .grid7 .btn')];if(!opts.length)break;
+    const [a,b]=waits[k],think=rnd(a,b),t0=performance.now();
+    if(think>2500&&opts.length>1){await C.to(opts[Math.floor(Math.random()*opts.length)],700);await W(think*.35)}
+    const pick=opts[Math.floor(Math.random()*opts.length)];await C.to(pick,k===2?350:750);
+    const left=think-(performance.now()-t0);if(left>0)await W(left);await C.click(pick)
+  }
+  await W(1500);C.hide();try{parent.postMessage('eon-demo-end','*')}catch(e){}
+})();
+</script>
 </body></html>
