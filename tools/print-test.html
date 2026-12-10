@@ -8,6 +8,9 @@ ol{padding-left:1.3em;margin:0 0 18px}
 b{font-weight:400;background:#000;color:#fff;padding:0 4px}
 button{font:inherit;font-size:18px;border:3px solid #000;background:#fff;box-shadow:4px 4px 0 #000;padding:10px 20px;cursor:pointer}
 button:active{transform:translate(4px,4px);box-shadow:none}
+h2{font-weight:400;font-size:18px;margin:20px 0 6px;border-top:2px solid #000;padding-top:14px}
+.modes{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 6px}
+.modes button.on{background:#000;color:#fff}
 #slip{display:none}
 @media print{
   @page{size:57mm auto;margin:0}
@@ -21,13 +24,22 @@ button:active{transform:translate(4px,4px);box-shadow:none}
 }
 </style></head><body>
 <div class="guide">
-<h1>영수증 프린터 설정</h1>
+<h1>영수증 출력 방식</h1>
+<p>지금 방식: <b id="cur">-</b></p>
+<div class="modes"><button type="button" data-m="direct">아이맥 프린터로 바로 출력</button><button type="button" data-m="folder">폰으로 보내기 (폴더 저장)</button></div>
+<h2>아이맥 프린터 (Ablemark M50 USB)</h2>
 <ol>
-<li>아래 <b>테스트 인쇄</b>를 누르면 Chrome 인쇄 창이 열려요.</li>
-<li>대상: 연결한 영수증 프린터를 고르세요.</li>
-<li>설정 더보기 → 용지 크기: 57mm(또는 58mm) 롤, 여백: <b>없음</b>, 배율: <b>기본값(100)</b>, 머리글과 바닥글: <b>끔</b>, 배경 그래픽: <b>켬</b>.</li>
-<li>인쇄를 눌러 종이가 잘리지 않고 양옆 끝까지 맞게 나오는지 확인하세요.</li>
-<li>이 창을 닫고 <b>전시 시작</b>을 열면, 게임의 영수증이 방금 고른 설정으로 대화창 없이 바로 출력돼요.</li>
+<li>프린터를 USB로 연결하고 켠 뒤, 맥 <b>시스템 설정 → 프린터 및 스캐너</b>에 M50이 보이는지 확인하세요. 안 보이면 Ablemark에서 받은 맥용 드라이버를 먼저 설치하세요.</li>
+<li>M50을 <b>기본 프린터</b>로 지정하세요.</li>
+<li>위에서 <b>아이맥 프린터로 바로 출력</b>을 고르고, 아래 <b>테스트 인쇄</b>를 누르세요.</li>
+<li>인쇄 창: 대상 M50, 용지 57mm(58mm), 여백 없음, 배율 기본값, 머리글과 바닥글 끔, 배경 그래픽 켬 → 인쇄.</li>
+<li>테두리와 검은 칸이 잘리지 않고 나오면, 창을 닫고 <b>전시 시작</b>으로 켜세요. 게임 영수증이 대화창 없이 바로 나와요.</li>
+</ol>
+<h2>폰으로 보내기</h2>
+<ol>
+<li>위에서 <b>폰으로 보내기</b>를 고르세요.</li>
+<li>게임에서 영수증을 한 번 뽑으면 나오는 창에서 <b>폴더 연결</b>을 눌러, Syncthing으로 폰과 공유하는 폴더를 고르세요. 이후 영수증이 그 폴더에 자동 저장돼요.</li>
+<li>폰에 넘어온 영수증 그림을 M50 앱에서 사진 인쇄로 뽑으면 돼요. 폭 384점(48mm)이라 폭 맞춤만 하면 돼요.</li>
 </ol>
 <button type="button" onclick="print()">테스트 인쇄</button>
 </div>
@@ -40,4 +52,9 @@ button:active{transform:translate(4px,4px);box-shadow:none}
 <div class="rule"></div>
 <div>가나다라마바사 ABC 0123</div>
 </div>
-</body></html>
+<script>
+const cur=document.getElementById('cur'),bs=[...document.querySelectorAll('.modes button')];
+function get(){try{return localStorage.getItem('eon-print')==='direct'?'direct':'folder'}catch(e){return 'folder'}}
+function show(){const m=get();cur.textContent=m==='direct'?'아이맥 프린터로 바로 출력':'폰으로 보내기 (폴더 저장)';bs.forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+bs.forEach(b=>b.onclick=()=>{try{localStorage.setItem('eon-print',b.dataset.m)}catch(e){}show()});show();
+</script></body></html>

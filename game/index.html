@@ -1950,7 +1950,7 @@ async function printReceipt(){
   if(RC.dir)rcSave(r.canvas,r.no).then(ok=>rcMsg(ok?'sent':'fail'));
 }
 $('rcPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
-const RC={dir:null,can:typeof window.showDirectoryPicker==='function',direct:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.DEMO};
+const RC={dir:null,can:typeof window.showDirectoryPicker==='function',direct:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.DEMO&&(()=>{try{return localStorage.getItem('eon-print')==='direct'}catch(e){return false}})()};
 const RC_MSG={
   phone:'휴대폰: 영수증 그림을 길게 눌러 사진에 저장한 뒤, 프린터 앱에서 사진으로 인쇄하세요. 가로 384점(48mm) 크기라 앱에서 폭에 맞추기만 하면 돼요.',
   direct:'영수증을 출력하고 있어요. 프린터에서 받아 가세요.',
