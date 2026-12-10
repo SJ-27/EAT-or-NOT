@@ -326,35 +326,35 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .seat .unit{display:flex;align-items:center;gap:8px;min-width:0}
 .seat .unit .pl{flex:1;min-width:0}
 .growl{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
-.growl:empty{display:none}
-.gw{width:24px;height:30px;border:2.5px solid var(--ink);border-radius:6px;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 var(--ink)}
+.gs{width:24px;height:30px;border:2.5px dashed var(--ink);border-radius:6px;position:relative;opacity:.9}
+.gw{position:absolute;inset:-2.5px;border:2.5px solid var(--ink);border-radius:6px;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 var(--ink)}
 .gw img{width:14px;height:19px;image-rendering:pixelated;filter:brightness(10)}
 .seat .row{display:flex;gap:8px;align-items:center}.seat .row .bub{flex:1;min-width:0;align-self:stretch}
 .seat.cur .bub:not(.empty){border-color:var(--red)}
 @media (min-width:1100px){
   body{font-size:16px}
-  .wrap{max-width:none;min-height:100vh;box-sizing:border-box;padding-block:18px 18px;gap:12px}
+  .wrap{max-width:none;min-height:100vh;box-sizing:border-box;padding-block:14px;gap:10px;justify-content:center}
   .top{justify-content:center;gap:24px}
-  .brand{font-size:36px}
+  .brand{font-size:34px}
   .top .btn{font-size:16px;padding:6px 16px}
-  .news{font-size:18px;padding:8px 22px}
-  .main{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto;gap:16px 26px;justify-content:center;align-items:center}
+  .news{font-size:19px;padding:8px 24px}
+  .main{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto;gap:14px 24px;justify-content:center;align-items:center}
   .players{display:contents}
-  .stage{grid-row:2;grid-column:2;width:max-content;max-width:760px;padding:20px 24px}
-  .seat{width:max-content}
+  .stage{grid-row:2;grid-column:2;width:max-content;max-width:780px;padding:18px 24px}
+  .seat{width:max-content;gap:12px}
   .seat .pl{width:270px}
-  .seat .row{width:270px}
-  .seat.s0{grid-row:1;grid-column:2;justify-self:end;flex-direction:column-reverse;align-items:flex-end}
-  .seat.s1{grid-row:2;grid-column:3;align-self:end;flex-direction:row;align-items:flex-end}
-  .seat.s2{grid-row:3;grid-column:2;justify-self:start;flex-direction:column;align-items:flex-start}
-  .seat.s3{grid-row:2;grid-column:1;align-self:start;flex-direction:row-reverse;align-items:flex-start}
-  .seat.s4{grid-row:1;grid-column:2;justify-self:start;flex-direction:column-reverse;align-items:flex-start}
-  .seat.s1 .row,.seat.s3 .row{width:220px}
-  .seat.s0 .bub::after,.seat.s4 .bub::after{bottom:auto;top:-9px;transform:rotate(225deg)}
-  .seat.s1 .bub::after{left:auto;right:-9px;bottom:auto;top:50%;margin-top:-6px;transform:rotate(-45deg)}
-  .seat.s3 .bub::after{left:-9px;bottom:auto;top:50%;margin-top:-6px;transform:rotate(135deg)}
-  .seat.s0 .bub::after{left:auto;right:30px}
-  .bub{font-size:17px;min-height:46px;padding:8px 12px}
+  .seat .row{width:360px;flex:none}
+  .seat .row .bub{height:calc(3 * 1.25em + 22px);min-height:0;align-items:center}
+  .bub{font-size:27px;line-height:1.25;padding:10px 16px}
+  .seat.s0{grid-row:1;grid-column:2;justify-self:end;flex-direction:row;align-items:center}
+  .seat.s1{grid-row:2;grid-column:3;align-self:end;flex-direction:column;align-items:flex-end}
+  .seat.s2{grid-row:3;grid-column:2;justify-self:start;flex-direction:row-reverse;align-items:center}
+  .seat.s3{grid-row:2;grid-column:1;align-self:start;flex-direction:column-reverse;align-items:flex-start}
+  .seat.s4{grid-row:1;grid-column:2;justify-self:start;flex-direction:row-reverse;align-items:center}
+  .seat.s0 .bub::after{left:auto;right:-9px;bottom:auto;top:50%;margin-top:-6px;transform:rotate(-45deg)}
+  .seat.s2 .bub::after,.seat.s4 .bub::after{left:-9px;bottom:auto;top:50%;margin-top:-6px;transform:rotate(135deg)}
+  .seat.s1 .bub::after{left:auto;right:40px}
+  .seat.s3 .bub::after{bottom:auto;top:-9px;left:40px;transform:rotate(225deg)}
   .pl{padding:12px 14px}
   .pl .hd img{width:42px;height:42px}
   .pl .hd b{font-size:23px}
@@ -368,7 +368,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
   .cardback .lk{font-size:17px}
   .act{font-size:19px;padding:9px 8px}
   .acts-wrap{max-width:620px}
-  .gw{width:28px;height:36px}.gw img{width:16px;height:22px}
+  .gs{width:28px;height:34px}.gw img{width:16px;height:21px}
   .mini .n{font-size:15px}.mini .r{font-size:12px}
 }
 </style>
@@ -939,7 +939,7 @@ function render(){
   }
   const rv = V.ph === 'turn' ? V.rv : null;
   const POS = {2:[0,2], 3:[0,1,2], 4:[0,1,2,3], 5:[0,1,2,3,4]}[V.pl.length] || V.pl.map((_, i) => i);
-  const growl = g => { let h = ''; for (let k = 0; k < g; k++) h += `<span class="gw"><img src="${IMG.core}" alt=""></span>`; return h; };
+  const growl = g => { let h = ''; for (let k = 0; k < LIMIT; k++) h += `<span class="gs">${k < g ? `<span class="gw"><img src="${IMG.core}" alt=""></span>` : ''}</span>`; return h; };
   const pls = V.pl.map((q, i) => { const sy = q.sy, pop = sy && BUBSEEN[i] !== sy[2]; if (sy) BUBSEEN[i] = sy[2];
     return `<div class="seat s${POS[i]} ${i === V.cur && V.ph === 'turn' ? 'cur' : ''}">
     <div class="row"><div class="bub ${sy ? sy[1] : 'empty'} ${pop ? 'blink' : ''}" aria-live="polite">${sy ? esc(sy[0]) : '⋯'}</div>${rv && rv.by === i ? miniHTML(rv) : ''}</div>
@@ -1020,4 +1020,5 @@ render();
 if (DEMO) { setup.n = 4; setup.seats = setup.seats.map(() => ({kind:'bot'})); showRules = false; startLocal(); }
 </script>
 
+<script src="../lib/click.js"></script>
 </body></html>

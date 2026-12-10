@@ -53,5 +53,6 @@ let sx=null;addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:
 addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)go(dx<0?1:-1)});
 show();
 </script>
+<script src="../lib/click.js"></script>
 </body>
 </html>

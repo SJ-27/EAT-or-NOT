@@ -341,11 +341,12 @@ const STEPS=[
   {l:'게임 트레일러',q:'트레일러를 볼까?',go:'pages/trailer.html?embed',src:'pages/trailer.html?embed',dur:50},
   {l:'영화 예고편',q:'예고편을 볼까?',go:'movie/',src:'movie/?auto',dur:90},
   {l:'웹소설',q:'이 소설을 읽어 볼까?',go:'pages/novel.html',src:'pages/attract/novel.html',ar:9/16,wr:9/19.5,dur:32},
-  {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',slides:['comic-all.png'],per:25},
+  {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',src:'pages/attract/comic4.html',dur:25},
+  {l:'스토리 단편 만화',q:'이 만화를 볼까?',go:'pages/comic-short.html',slides:[1,2,3,4].map(n=>`../comic-short/p0${n}.jpg`),per:5},
   {l:'리듬게임',q:'리듬게임을 해 볼까?',go:'rhythm/',src:'rhythm/?fs&demo',dur:240,local:1,endMsg:1},
   {l:'음악 감상실',q:'음악을 들어 볼까?',go:'album/',src:'album/?full&demo',dur:90,local:1,endMsg:1},
   {l:'보드게임',q:'보드게임을 해 볼까?',go:'board/',src:'board/?demo',dur:45,local:1},
-  {l:'성격 테스트',q:'성격 테스트를 해 볼까?',go:'test/',src:'test/',dur:14,local:1,ar:9/16},
+  {l:'성격 테스트',q:'성격 테스트를 해 볼까?',go:'test/',src:'test/?center',dur:14,local:1,ar:9/16},
 ].filter(s=>LOCAL||!s.local);
 STEPS.forEach((s,i)=>{if(s.slides){s.src='pages/attract/slide.html?step='+i+(s.fill?'&fill=1':'')+'#'+s.slides[0];s.dur=s.slides.length*s.per}});
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
@@ -439,4 +440,5 @@ setInterval(()=>{if(window.EONIntro&&EONIntro.on){last=Date.now();return}if(!on&
 addEventListener('resize',()=>{if(on)fit()});
 })();
 </script>
+<script src="lib/click.js"></script>
 </body></html>

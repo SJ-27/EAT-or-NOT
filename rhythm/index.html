@@ -599,7 +599,7 @@ function buildSong(def){
     for(let i=0;i<N;i++){
       const[r,q]=CH[sc.ch[i]];let n=sc.mel[i];if(sc.gaps&&i%16>=12)n=null;
       const tones=(q==='M'?[0,4,7]:[0,3,7]).map(v=>mm(72+tr+r+v,mn));
-      steps.push({i,N,bpm:sc.bpm[0]+(sc.bpm[1]-sc.bpm[0])*i/N,tr,n:n?mm(n.m,mn)+tr+(sc.oct||0):null,len:n?n.len:0,lead:sc.lead,lv:sc.lv,stacc:sc.stacc,vib:sc.vib||0,sag:!!sc.sag,
+      steps.push({mn,i,N,bpm:sc.bpm[0]+(sc.bpm[1]-sc.bpm[0])*i/N,tr,n:n?mm(n.m,mn)+tr+(sc.oct||0):null,len:n?n.len:0,lead:sc.lead,lv:sc.lv,stacc:sc.stacc,vib:sc.vib||0,sag:!!sc.sag,
         hold:sc.hold&&i===N-2?4.6:0,bassHold:sc.hold&&i===N-4?4.6:0,arp:sc.arp?tones[i%3]+12:null,root:mm(48+r,mn)+tr,bass:sc.bass,drums:sc.drums,soft:!!sc.hold,roll:sc.roll&&i>=N-8,sting:i===0?sc.sting:null,dense:!!(sc.arp||sc.drums==='fast')});
     }
   }
@@ -1061,7 +1061,7 @@ function hitSound(l,r,preview){if(!ac||(!preview&&(!S||!S.out)))return;const t=a
 function sting(kind){if(!ac)return;const t=ac.currentTime+.01;const o=(m,d,v,w='square',bend=0)=>{const s=ac.createOscillator(),gg=ac.createGain();s.type=w;s.frequency.setValueAtTime(mtof(m),t+d);if(bend)s.frequency.exponentialRampToValueAtTime(mtof(m+bend),t+d+.3);gg.gain.setValueAtTime(v,t+d);gg.gain.exponentialRampToValueAtTime(.001,t+d+.25);s.connect(gg).connect(MG);s.start(t+d);s.stop(t+d+.3)};
   if(kind==='good')[84,88,91,96].forEach((m,i)=>o(m,i*.05,.035));else if(kind==='bad'){o(67,0,.04);o(61,.12,.04,'square',-5)}else if(kind==='death')o(60,0,.06,'square',-24);else if(kind==='coin'){o(88,0,.03);o(95,.05,.03)}}
 function die(why){
-  if(S.dead)return;S.dead=true;S.deathTc=S.cur||0;S.deathBt=Math.max(0,S.P.beatAt(S.cur||0));S.cause=why;S.deathT=0;S.form='dead';S.scene='death';sting('death');stopAudio(true);
+  if(S.dead)return;S.dead=true;if(DEMO)setTimeout(()=>{try{parent.postMessage('eon-demo-end','*')}catch(e){}},6000);S.deathTc=S.cur||0;S.deathBt=Math.max(0,S.P.beatAt(S.cur||0));S.cause=why;S.deathT=0;S.form='dead';S.scene='death';sting('death');stopAudio(true);
   setTimeout(()=>finish(true),2300);
 }
 function finish(failed){
@@ -1096,6 +1096,12 @@ function pause(on){
   else{ac.resume().catch(()=>{});$('midMsg').hidden=true}
 }
 
+const DCYC=['g2','g3','b1','g2','b2','g1','g3','b1','g2','b3'];
+function demoMinor(t){if(!S._mr){S._mr=[];const sg=SONGS.find(x=>x.id===save.sel),B=sg&&sg.builtin&&BUILT[sg.builtin];if(B){let a=null;B.steps.forEach((st,i)=>{if(st.mn&&a==null)a=B.T[i];if(!st.mn&&a!=null){S._mr.push([a,B.T[i]]);a=null}});if(a!=null)S._mr.push([a,1e9])}}return S._mr.some(([a,b])=>t>=a-.2&&t<b)}
+function demoPlan(n){S._pl=S._pl||{};const k=n.ph==null?-1:n.ph;if(S._pl[k])return S._pl[k];let v;if(demoMinor(n.t))v=Math.random()<.5?'b2':'b3';else{S._pc=S._pc||0;v=DCYC[S._pc++%DCYC.length]}return S._pl[k]=v}
+function demoOff(n){const v=demoPlan(n),r=Math.random(),w2=winMul(n.t),sg=Math.random()<.5?-1:1;
+  const J=v==='g3'?'apple':v==='g2'?(r<.5?'apple':'good'):v==='g1'?(r<.6?'good':'soso'):v==='b1'?(r<.5?'soso':'meh'):v==='b2'?(r<.7?'meh':'yuck'):(r<.3?'meh':'yuck');
+  return J==='apple'?(Math.random()-.5)*.06:J==='good'?sg*(.065+Math.random()*.02)*w2:J==='soso'?(.105+Math.random()*.025)*w2:J==='meh'?(.15+Math.random()*.04)*w2:9}
 function update(dt){
   clock+=dt;
   if(!S||mode!=='play'||S.paused)return;
@@ -1114,7 +1120,7 @@ function update(dt){
   if(active('hungry',t)){S.growl=(S.growl||0)-dt;if(S.growl<=0){S.growl=1.6;S.pops.push({s:'꼬르륵',life:1.2})}}
   const wm=winMul(t);
   if(DEMO){
-    for(let i=S.next;i<S.notes.length;i++){const n=S.notes[i];if(n.t-.3>t)break;if(n._j==null){const r=Math.random()*10.5,w2=winMul(n.t),sg=Math.random()<.5?-1:1;n._j=r<5.5?(Math.random()-.5)*.06:r<8?sg*(.065+Math.random()*.02)*w2:r<8.5?(.105+Math.random()*.025)*w2:r<9.5?(.15+Math.random()*.04)*w2:9}if(n._j>=9||n.t+n._j>t)continue;if(n.res||n._ap)continue;n._ap=1;const cf=active('confuse',t);for(const k0 of(n.keys||[n.l])){const k=cf&&(k0===1||k0===2)?3-k0:k0;press(k)}}
+    for(let i=S.next;i<S.notes.length;i++){const n=S.notes[i];if(n.t-.3>t)break;if(n._j==null)n._j=demoOff(n);if(n._j>=9||n.t+n._j>t)continue;if(n.res||n._ap)continue;n._ap=1;const cf=active('confuse',t);for(const k0 of(n.keys||[n.l])){const k=cf&&(k0===1||k0===2)?3-k0:k0;press(k)}}
     for(let l=0;l<4;l++){const hd=S.holding&&S.holding[l];if(hd&&hd.end&&t>=hd.end-.02){const cf=active('confuse',t);release(cf&&(l===1||l===2)?3-l:l)}}
     for(let l=0;l<4;l++)if(S.down[l]&&!(S.holding&&S.holding[l])&&S.press[l]<=0)S.down[l]=false;
   }
@@ -1604,5 +1610,6 @@ if(DEMO&&window.FakeCursor)(async()=>{
 })();
 }
 </script>
+<script src="../lib/click.js"></script>
 </body>
 </html>

@@ -34,5 +34,6 @@ const g=document.getElementById('a').getContext('2d');
 A.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='.')return;g.fillStyle=c==='f'?((x+y)%2?'#fff':'#000'):'#000';g.fillRect(x,y,1,1)}));
 </script>
 <script src="../idle.js"></script>
+<script src="../lib/click.js"></script>
 </body>
 </html>

@@ -15,4 +15,5 @@ if(/[?&]fill\b/.test(location.search))document.body.classList.add('fill');
 const A=document.getElementById('a'),B=document.getElementById('b');let front=A,curSrc='';
 function show(){const h=decodeURIComponent(location.hash.slice(1));if(!h||h===curSrc)return;curSrc=h;const back=front===A?B:A;back.onload=()=>{back.classList.add('on');front.classList.remove('on');front=back};back.src=h}
 addEventListener('hashchange',show);show();
-</script></body></html>
+</script><script src="../../lib/click.js"></script>
+</body></html>

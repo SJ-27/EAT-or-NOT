@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4컷 만화</title>
+<style>
+@font-face{font-family:'DGM';src:url('../../fonts/DungGeunMo.woff') format('woff')}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;cursor:none}
+.grid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:calc(var(--g) * 3)}
+.ep{display:flex;flex-direction:column;gap:var(--g)}
+.ep h2{margin:0;font-family:'DGM',monospace;font-weight:400;font-size:var(--fs);line-height:1;color:#000;height:var(--lh);display:flex;align-items:flex-end}
+.ep img{display:block;width:var(--pw);height:var(--ph);border:2px solid #000;object-fit:cover;background:#fff}
+</style></head><body>
+<div class="grid" id="g"></div>
+<script>
+const g=document.getElementById('g');
+for(let e=0;e<4;e++){const c=document.createElement('div');c.className='ep';c.innerHTML=`<h2>${e+1}화</h2>`+[0,1,2,3].map(k=>`<img src="comic-${String(e*4+k+1).padStart(2,'0')}.png" alt="">`).join('');g.appendChild(c)}
+function fit(){const R=732/972,W=innerWidth*.94,H=innerHeight*.94;
+  let pw=Math.min((W)/(4+9*.045),(H/(1+0.03*0))/(4*R+3*.045+.12));
+  const gp=pw*.045,lh=pw*.12;const root=document.documentElement.style;
+  root.setProperty('--pw',pw+'px');root.setProperty('--ph',pw*R+'px');root.setProperty('--g',gp+'px');root.setProperty('--lh',lh+'px');root.setProperty('--fs',lh*.82+'px')}
+fit();addEventListener('resize',fit);
+</script><script src="../../lib/click.js"></script>
+</body></html>

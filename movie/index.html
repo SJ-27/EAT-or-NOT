@@ -4,4 +4,5 @@ if(/[?&]loop\b/.test(Q))v.loop=true;
 if(!auto)v.controls=true;
 const go=()=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
 go();
-</script></body></html>
+</script><script src="../lib/click.js"></script>
+</body></html>
