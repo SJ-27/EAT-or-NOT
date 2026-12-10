@@ -348,5 +348,100 @@ document.addEventListener('visibilitychange',wake);
 wake();
 }
 </script>
+<script src="../config.js"></script>
+<style>
+#rcvBadge{position:fixed;z-index:90;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));font:12px/1 'Noto Sans KR',sans-serif;background:#000;color:#fff;border:2px solid #fff;padding:7px 10px;display:flex;gap:6px;align-items:center;opacity:.55}
+#rcvBadge[hidden],#rcvOv[hidden],#rcvLogin[hidden],#rcvMenu[hidden]{display:none}
+#rcvBadge i{width:8px;height:8px;border-radius:50%;background:#CCF238;display:block}
+#rcvBadge.off i{background:#E23B2E}
+#rcvBadge.bt b{display:inline}
+#rcvBadge b{display:none;font-weight:400}
+.rcvSheet{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Noto Sans KR',sans-serif}
+.rcvBox{background:#fff;color:#000;border:3px solid #000;box-shadow:6px 6px 0 #CCF238;width:min(420px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:10px;padding:16px}
+.rcvBox h3{margin:0;font-size:18px}
+.rcvBox p{margin:0;font-size:13px;line-height:1.5}
+.rcvImg{flex:1 1 auto;min-height:0;overflow:auto;border:2px solid #000;background:#fff;line-height:0}
+.rcvImg img{display:block;width:100%;max-width:384px;margin:0 auto;image-rendering:pixelated}
+.rcvBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rcvBtns button,.rcvBox input{font:inherit;font-size:15px;border:2px solid #000;background:#fff;color:#000;padding:11px 10px;border-radius:0}
+.rcvBtns button.pri{background:#000;color:#fff}
+.rcvBtns button.wide{grid-column:1/-1}
+.rcvBtns button[hidden]{display:none}
+.rcvBox input{width:100%}
+.rcvNote{font-size:12px;min-height:1.2em}
+</style>
+<div id="rcvBadge" hidden><i></i><span>영수증 수신</span><b>· BT</b></div>
+<div class="rcvSheet" id="rcvLogin" hidden><form class="rcvBox" id="rcvLoginF"><h3>영수증 수신 관리자</h3><p>관리자 비밀번호를 넣으면 이 기기가 관람객 영수증을 받아요.</p><input type="password" id="rcvPw" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호"><div class="rcvNote" id="rcvLoginMsg"></div><div class="rcvBtns"><button type="button" id="rcvLoginX">취소</button><button class="pri" type="submit">로그인</button></div></form></div>
+<div class="rcvSheet" id="rcvMenu" hidden><div class="rcvBox"><h3>영수증 수신 중</h3><p id="rcvStat"></p><label style="font-size:14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="rcvAuto" style="width:auto"> 블루투스 프린터에 자동 출력</label><div class="rcvNote" id="rcvMenuMsg"></div><div class="rcvBtns"><button type="button" id="rcvBt" class="wide">블루투스 프린터 연결 (실험)</button><button type="button" id="rcvTest" class="wide">테스트 출력</button><button type="button" id="rcvOut">로그아웃</button><button type="button" class="pri" id="rcvMenuX">닫기</button></div></div></div>
+<div class="rcvSheet" id="rcvOv" hidden><div class="rcvBox"><h3 id="rcvTitle">영수증이 도착했어요</h3><div class="rcvImg"><img id="rcvImgEl" alt="영수증"></div><div class="rcvNote" id="rcvMsg"></div><div class="rcvBtns"><button type="button" class="pri wide" id="rcvShare">M50 앱으로 보내기</button><button type="button" id="rcvPrint" class="wide" hidden>블루투스로 출력</button><button type="button" id="rcvSave">사진 저장</button><button type="button" id="rcvDone">완료</button></div></div></div>
+<script>
+(()=>{
+const C=(window.EON&&window.EON.supabase)||{},URL_=String(C.url||'').replace(/\/+$/,''),KEY=C.anonKey||'';
+const $=id=>document.getElementById(id),badge=$('rcvBadge');
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let pw=store.get('eon-rc-pw'),after=0,queue=[],cur=null,timer=null,fails=0,bt=null,wake=null,ac=null,busy=false;
+function h(){const o={'Content-Type':'application/json',apikey:KEY};if(/^eyJ/.test(KEY))o.Authorization='Bearer '+KEY;return o}
+async function rpc(fn,body){const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:h(),body:JSON.stringify(body)});if(!r.ok)throw new Error(String(r.status));return r.json()}
+function beep(){try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(pw&&document.visibilityState==='visible'){keepAwake();poll()}});
+function ui(){badge.hidden=!pw;badge.classList.toggle('off',fails>2);badge.classList.toggle('bt',!!bt)}
+async function poll(){
+  if(!pw||busy)return;busy=true;
+  try{const rows=await rpc('get_receipts',{p_pw:pw,p_after:after});fails=0;
+    for(const r of rows){after=Math.max(after,r.id);if(!queue.some(q=>q.id===r.id)&&(!cur||cur.id!==r.id))queue.push(r)}
+    if(rows.length)beep();next();
+  }catch(e){fails++}finally{busy=false;ui()}
+}
+function start(){clearInterval(timer);if(!pw)return;ui();keepAwake();poll();timer=setInterval(poll,3000)}
+function next(){
+  if(cur||!queue.length)return;cur=queue.shift();
+  $('rcvImgEl').src=cur.img;$('rcvTitle').textContent='영수증이 도착했어요'+(cur.no?` · ${cur.no}번`:'')+(queue.length?` (대기 ${queue.length})`:'');
+  $('rcvMsg').textContent='';$('rcvPrint').hidden=!bt;$('rcvOv').hidden=false;
+  if(bt&&store.get('eon-rc-auto')==='1')printBt(cur).then(ok=>{if(ok)done()});
+}
+async function done(){const c=cur;if(!c)return;cur=null;$('rcvOv').hidden=true;try{await rpc('done_receipt',{p_pw:pw,p_id:c.id})}catch(e){}setTimeout(next,300)}
+async function blobOf(r){return (await fetch(r.img)).blob()}
+const fname=r=>`receipt-${r.no||r.id}.png`;
+$('rcvShare').onclick=async()=>{if(!cur)return;try{const f=new File([await blobOf(cur)],fname(cur),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});$('rcvMsg').textContent='출력했으면 완료를 눌러 주세요.'}else{$('rcvMsg').textContent='이 브라우저는 앱으로 보내기를 못 해요. 사진 저장을 써 주세요.'}}catch(e){if(e&&e.name!=='AbortError')$('rcvMsg').textContent='보내지 못했어요.'}};
+$('rcvSave').onclick=async()=>{if(!cur)return;const a=document.createElement('a');a.href=URL.createObjectURL(await blobOf(cur));a.download=fname(cur);document.body.appendChild(a);a.click();a.remove();$('rcvMsg').textContent='저장했어요. M50 앱에서 사진으로 출력한 뒤 완료를 눌러 주세요.'};
+$('rcvDone').onclick=done;
+$('rcvPrint').onclick=async()=>{if(cur){$('rcvMsg').textContent='출력 중…';const ok=await printBt(cur);$('rcvMsg').textContent=ok?'출력했어요.':'블루투스 출력에 실패했어요. M50 앱으로 보내기를 써 주세요.';if(ok)setTimeout(done,600)}};
+const SVC=[0x18f0,0xff00,0xffe0,0xfee7,0xae30,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb'];
+async function connectBt(){
+  const msg=$('rcvMenuMsg');
+  if(!navigator.bluetooth){msg.textContent='이 브라우저는 블루투스 연결을 지원하지 않아요. 안드로이드 크롬에서 열어 주세요.';return}
+  try{msg.textContent='프린터를 고르세요…';
+    const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
+    const srv=await dev.gatt.connect();let ch=null;
+    for(const s of await srv.getPrimaryServices()){for(const c of await s.getCharacteristics()){if(c.properties.writeWithoutResponse||c.properties.write){ch=c;break}}if(ch)break}
+    if(!ch)throw new Error('쓸 수 있는 통로를 못 찾았어요');
+    bt={dev,ch};dev.addEventListener('gattserverdisconnected',()=>{bt=null;ui()});
+    msg.textContent=`${dev.name||'프린터'}에 연결했어요. 테스트 출력으로 확인해 보세요.`;ui();
+  }catch(e){if(e&&e.name!=='NotFoundError')msg.textContent='연결하지 못했어요: '+(e.message||e)}
+}
+async function send(bytes){const ch=bt.ch,n=ch.properties.writeWithoutResponse?180:20;for(let i=0;i<bytes.length;i+=n){const part=bytes.slice(i,i+n);if(ch.properties.writeWithoutResponse)await ch.writeValueWithoutResponse(part);else await ch.writeValue(part);if(i%(n*20)===0)await new Promise(r=>setTimeout(r,8))}}
+async function raster(src){
+  const im=new Image();im.src=src;await im.decode();const w=384,hh=Math.round(im.height*w/im.width),cv=document.createElement('canvas');cv.width=w;cv.height=hh;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,hh);g.drawImage(im,0,0,w,hh);
+  const d=g.getImageData(0,0,w,hh).data,bw=w/8,out=[];
+  for(let y0=0;y0<hh;y0+=128){const rows=Math.min(128,hh-y0);out.push(0x1d,0x76,0x30,0x00,bw&255,bw>>8,rows&255,rows>>8);
+    for(let y=y0;y<y0+rows;y++)for(let b=0;b<bw;b++){let v=0;for(let k=0;k<8;k++){const i=(y*w+b*8+k)*4;if(d[i]+d[i+1]+d[i+2]<384)v|=0x80>>k}out.push(v)}}
+  return out;
+}
+async function printBt(r){if(!bt)return false;try{const body=await raster(r.img);await send(new Uint8Array([0x1b,0x40,...body,0x1b,0x64,0x04]));return true}catch(e){return false}}
+$('rcvBt').onclick=connectBt;
+$('rcvTest').onclick=async()=>{if(!bt){$('rcvMenuMsg').textContent='먼저 프린터를 연결해 주세요.';return}const cv=document.createElement('canvas');cv.width=384;cv.height=120;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,384,120);g.fillStyle='#000';g.fillRect(4,4,376,4);g.fillRect(4,112,376,4);g.font='bold 34px sans-serif';g.fillText('출력 테스트',90,72);const ok=await printBt({img:cv.toDataURL('image/png')});$('rcvMenuMsg').textContent=ok?'보냈어요. 종이가 안 나오면 이 프린터는 블루투스 직접 출력을 지원하지 않는 거예요. M50 앱으로 보내기를 써 주세요.':'보내지 못했어요.'};
+$('rcvAuto').onchange=e=>store.set('eon-rc-auto',e.target.checked?'1':null);
+$('rcvOut').onclick=()=>{pw=null;store.set('eon-rc-pw',null);clearInterval(timer);$('rcvMenu').hidden=true;ui()};
+$('rcvMenuX').onclick=()=>{$('rcvMenu').hidden=true};
+badge.onclick=()=>{$('rcvAuto').checked=store.get('eon-rc-auto')==='1';$('rcvStat').textContent=(fails>2?'서버에 연결되지 않아요. 인터넷을 확인해 주세요.':'관람객이 게임에서 영수증 출력을 누르면 몇 초 안에 이 화면에 떠요.')+(bt?` 블루투스: ${bt.dev.name||'연결됨'}`:'');$('rcvMenuMsg').textContent='';$('rcvMenu').hidden=false};
+$('rcvLoginX').onclick=()=>{$('rcvLogin').hidden=true};
+$('rcvLoginF').onsubmit=async e=>{e.preventDefault();const v=$('rcvPw').value.trim(),m=$('rcvLoginMsg');
+  if(!URL_||!KEY){m.textContent='서버 키가 아직 설정되지 않았어요 (config.js).';return}
+  m.textContent='확인 중…';try{if(await rpc('receipt_login',{p_pw:v})){pw=v;store.set('eon-rc-pw',v);$('rcvLogin').hidden=true;beep();start()}else m.textContent='비밀번호가 맞지 않아요.'}catch(err){m.textContent='서버에 연결하지 못했어요.'}};
+if(/[?&#]admin\b/.test(location.search+location.hash)&&!pw){$('rcvLogin').hidden=false;setTimeout(()=>$('rcvPw').focus(),100)}
+if(pw&&URL_&&KEY)start();
+})();
+</script>
 </body>
 </html>

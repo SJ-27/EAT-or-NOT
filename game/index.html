@@ -1944,10 +1944,12 @@ async function printReceipt(){
   const r=buildReceipt();
   if(!NET.on)try{localStorage.setItem('mkmk-receipt-no',String(r.no))}catch(e){}
   $('rcView').innerHTML=`<img src="${r.canvas.toDataURL('image/png')}" alt="플레이 기록 영수증">`;
-  rcMsg(RC.direct?'direct':RC.dir?'wait':'phone');
+  const cloud=!RC.direct&&!RC.dir&&NET.on&&!window.DEMO;
+  rcMsg(RC.direct?'direct':(RC.dir||cloud)?'wait':'phone');
   try{$('rcDlg').showModal()}catch(e){$('rcDlg').setAttribute('open','')}
   if(RC.direct){setTimeout(()=>{try{window.print()}catch(e){}},400);return}
   if(RC.dir)rcSave(r.canvas,r.no).then(ok=>rcMsg(ok?'sent':'fail'));
+  else if(cloud)rpc('send_receipt',{p_img:r.canvas.toDataURL('image/png'),p_no:r.no,p_src:SRC}).then(id=>rcMsg(id?'sent':'cloudfail')).catch(()=>rcMsg('cloudfail'));
 }
 $('rcPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 const RC={dir:null,can:typeof window.showDirectoryPicker==='function',direct:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.DEMO&&(()=>{try{return localStorage.getItem('eon-print')==='direct'}catch(e){return false}})()};
@@ -1957,6 +1959,7 @@ const RC_MSG={
   wait:'영수증을 프린터로 보내는 중이에요…',
   sent:'영수증을 프린터로 보냈어요. 잠시 뒤 안내 데스크에서 받아 가세요.',
   fail:'영수증을 프린터로 보내지 못했어요. 안내 데스크에 알려 주세요.',
+  cloudfail:'영수증을 프린터로 보내지 못했어요. 영수증 그림을 길게 눌러 저장한 뒤 안내 데스크에 보여 주세요.',
   nodir:'이 창에서는 폴더를 연결할 수 없어요. 게임을 localhost 주소로 직접 열어 주세요.'
 };
 function rcMsg(k){$('rcMsg').textContent=RC_MSG[k]||k}
