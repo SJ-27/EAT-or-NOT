@@ -276,15 +276,15 @@ const keyTo=(w,k)=>{try{w.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bub
 const clickIn=(w,sel)=>{try{const el=w.document.querySelector(sel);if(el)el.click()}catch(e){}};
 const scroller=w=>{const d=w.document;return d.scrollingElement||d.documentElement};
 const STEPS=[
-  {l:'게임',src:'game/?demo',dur:50,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)},tick(w,t){if(t%2<1)keyTo(w,'Enter');else keyTo(w,String(2+Math.floor(Math.random()*3)))}},
-  {l:'게임 트레일러',src:'pages/trailer.html?embed',dur:50},
-  {l:'웹소설',ar:9/19.5,fill:1,slides:[1,2,3,4,5,6].map(n=>`novel-0${n}.png`),per:15},
-  {l:'4컷 만화',slides:Array.from({length:16},(_,n)=>`comic-${String(n+1).padStart(2,'0')}.png`),per:5},
-  {l:'리듬게임',src:'rhythm/',dur:40,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)}},
-  {l:'음악 감상실',src:'album/',dur:30,local:1,start(w){setTimeout(()=>clickIn(w,'#playBtn'),1200)}},
-  {l:'보드게임',src:'board/',dur:14,local:1,scroll:1},
-  {l:'성격 테스트',src:'test/',dur:14,local:1},
-  {l:'생존자의 레시피',src:'pages/recipe.html',dur:14},
+  {l:'게임',q:'게임을 해 볼까?',go:'game/',src:'game/?demo',dur:50,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)},tick(w,t){if(t%2<1)keyTo(w,'Enter');else keyTo(w,String(2+Math.floor(Math.random()*3)))}},
+  {l:'게임 트레일러',q:'트레일러를 볼까?',go:'pages/trailer.html?embed',src:'pages/trailer.html?embed',dur:50},
+  {l:'웹소설',q:'이 소설을 읽어 볼까?',go:'pages/novel.html',ar:9/19.5,fill:1,slides:[1,2,3,4,5,6].map(n=>`novel-0${n}.png`),per:15},
+  {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',slides:Array.from({length:16},(_,n)=>`comic-${String(n+1).padStart(2,'0')}.png`),per:5},
+  {l:'리듬게임',q:'리듬게임을 해 볼까?',go:'rhythm/',src:'rhythm/',dur:40,local:1,start(w){setTimeout(()=>keyTo(w,'Enter'),1500)}},
+  {l:'음악 감상실',q:'음악을 들어 볼까?',go:'album/',src:'album/',dur:30,local:1,start(w){setTimeout(()=>clickIn(w,'#playBtn'),1200)}},
+  {l:'보드게임',q:'보드게임을 해 볼까?',go:'board/',src:'board/',dur:14,local:1,scroll:1},
+  {l:'성격 테스트',q:'성격 테스트를 해 볼까?',go:'test/',src:'test/',dur:14,local:1},
+  {l:'생존자의 레시피',q:'레시피를 볼까?',go:'pages/recipe.html',src:'pages/recipe.html',dur:14},
 ].filter(s=>LOCAL||!s.local);
 STEPS.forEach((s,i)=>{if(s.slides){s.src='pages/attract/slide.html?step='+i+(s.fill?'&fill=1':'')+'#'+s.slides[0];s.dur=s.slides.length*s.per}});
 let st={i:0,t:0,y:0};try{const v=JSON.parse(localStorage.getItem('eon-attract')||'null');if(v&&v.i<STEPS.length)st=v}catch(e){}
@@ -292,7 +292,7 @@ const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch
 let on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0;
 function fit(){const ar=(step&&step.ar)||16/9,hh0=innerHeight*.9,ww=Math.min(innerWidth*.72,hh0*ar);win.style.width=Math.round(ww)+'px';win.style.height=Math.round(ww/ar)+'px';ov.style.setProperty('--ww',Math.round(ww)+'px')}
 function load(){
-  step=STEPS[st.i];tt.textContent=step.l;fit();step._s=-1;w=null;
+  step=STEPS[st.i];tt.textContent=step.l;ask.querySelector('p').textContent=step.q||'계속 볼까?';fit();step._s=-1;w=null;
   fr.onload=()=>{if(!on)return;w=fr.contentWindow;stepAt=performance.now()-st.t*1000;
     try{EV.forEach(n=>w.addEventListener(n,poke,{capture:true}))}catch(e){}
     try{w.document.documentElement.style.scrollBehavior='auto';if(step.scroll&&st.y)scroller(w).scrollTop=st.y}catch(e){}
@@ -323,7 +323,7 @@ function stop(){
 }
 function showAsk(){ask.hidden=false;ov.classList.add('ask')}
 function hideAsk(){ask.hidden=true;ov.classList.remove('ask')}
-function yes(){hideAsk();last=Date.now()}
+function yes(){const sv=step;stop();last=Date.now();if(sv&&sv.go&&typeof openV==='function'){toTop();openV(sv.go,sv.l)}}
 function toTop(){
   const y0=scrollY;if(y0<=0)return;const dur=Math.min(2200,600+y0*.6),t0=performance.now();
   const go=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,Math.round(y0*(1-e)));if(k<1)requestAnimationFrame(go)};
