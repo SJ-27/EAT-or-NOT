@@ -418,8 +418,10 @@ html.mob .startrow .btn{padding:8px 18px}
 <div id="rotMsg" hidden><div><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="40" rx="5"/><path d="M40 54h10a6 6 0 0 0 6-6V38"/><path d="M52 42l4-4 4 4"/></svg><b id="rotT">가로로 돌려서 해 줘!</b><button class="btn big" type="button" id="rotBtn">가로 모드로 보기</button></div></div>
 <dialog id="addDlg" aria-labelledby="addDlgT"><h2 id="addDlgT">노래 추가하기</h2><ul><li>내가 좋아하는 음악을 불러와서 칠 수 있어!</li><li>추가한 노래는 이 브라우저에만 저장돼.</li></ul><p class="soon">이 기능은 정식 발매 시에 추가됩니다.</p><div class="row"><button class="btn" type="button" id="addOk">알겠어</button></div></dialog>
 
+<script src="../lib/fakecursor.js"></script>
 <script>
 {
+const DEMO=/[?&]demo\b/.test(location.search);
 const MOB=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820)||/[?#&]m(obile)?(=|&|$)/.test(location.search+location.hash);
 const $=id=>document.getElementById(id);
 const W=320,H=240;let K=4;if(MOB){K=Math.max(2,Math.min(3,Math.round(Math.min(innerWidth,innerHeight)*4/3*Math.min(devicePixelRatio||1,2)/320)))}
@@ -539,7 +541,7 @@ const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)
 
 let save={exp:0,best:{},diff:'normal',bars:2,spd2:1,ofs:0,sel:'mix'};
 try{Object.assign(save,JSON.parse(localStorage.getItem('mkmk-rhythm')||'{}'))}catch(e){}
-const persist=()=>{try{localStorage.setItem('mkmk-rhythm',JSON.stringify(save))}catch(e){}};
+const persist=()=>{if(DEMO)return;try{localStorage.setItem('mkmk-rhythm',JSON.stringify(save))}catch(e){}};
 const needFor=lv=>3000+lv*2000;
 function lvOf(exp){let lv=1,e=exp;while(e>=needFor(lv)){e-=needFor(lv);lv++}return{lv,e,need:needFor(lv)}}
 let LV=lvOf(save.exp);function paintLv(){LV=lvOf(save.exp)}
@@ -1063,7 +1065,7 @@ function die(why){
   setTimeout(()=>finish(true),2300);
 }
 function finish(failed){
-  if(!S||S.ended)return;stopAudio(false);S.ended=true;mode='result';
+  if(!S||S.ended)return;stopAudio(false);S.ended=true;mode='result';if(DEMO)setTimeout(()=>{try{parent.postMessage('eon-demo-end','*')}catch(e){}},5500);
   document.documentElement.classList.remove('playing');document.documentElement.classList.add('mresult');
   const sc=Math.floor(S.score),before=lvOf(save.exp);
   const key=S.song.id+'|'+save.diff,nb=sc>(save.best[key]||0);if(nb)save.best[key]=sc;save.bc=save.bc||{};if(S.maxCombo>(save.bc[key]||0))save.bc[key]=S.maxCombo;
@@ -1111,6 +1113,11 @@ function update(dt){
   if(active('poison',t)&&!active('invinc',t)){S.hp-=3*dt;if(S.hp<=0){S.hp=0;die('독이 온몸에 퍼졌다');return}}
   if(active('hungry',t)){S.growl=(S.growl||0)-dt;if(S.growl<=0){S.growl=1.6;S.pops.push({s:'꼬르륵',life:1.2})}}
   const wm=winMul(t);
+  if(DEMO){
+    for(let i=S.next;i<S.notes.length;i++){const n=S.notes[i];if(n._j==null)n._j=(Math.random()-.45)*.05;if(n.t+n._j>t)break;if(n.res||n._ap)continue;n._ap=1;const cf=active('confuse',t);for(const k0 of(n.keys||[n.l])){const k=cf&&(k0===1||k0===2)?3-k0:k0;press(k)}}
+    for(let l=0;l<4;l++){const hd=S.holding&&S.holding[l];if(hd&&hd.end&&t>=hd.end-.02){const cf=active('confuse',t);release(cf&&(l===1||l===2)?3-l:l)}}
+    for(let l=0;l<4;l++)if(S.down[l]&&!(S.holding&&S.holding[l])&&S.press[l]<=0)S.down[l]=false;
+  }
   while(S.bnext<S.bonus.length&&(S.bonus[S.bnext].res||t-S.bonus[S.bnext].t>WIN.meh*wm)){if(!S.bonus[S.bnext].res)S.bonus[S.bnext].res='miss';S.bnext++}
   while(S.next<S.notes.length&&(S.notes[S.next].res||t-S.notes[S.next].t>WIN.meh*wm)){const n=S.notes[S.next];if(!n.res){judge(n,'yuck',0);if(n.end)n.hs='dead';if(S.dead)return}S.next++}
   for(let p=0;p<S.phrases.length;p++){const P=S.phrases[p];if(!P||P.done)continue;if(P.notes.every(n=>n.res)){evalPhrase(p);if(S.dead)return}else break}
@@ -1580,6 +1587,21 @@ $('backBtn').onclick=backToSelect;
 if(document.fonts&&document.fonts.load)document.fonts.load("16px 'Jua'","먹을까 말까 체력 점수 APPLE 0123").catch(()=>{});
 loadSongs();
 for(const s of SONGS)if(s.own)fileData(s).catch(()=>{});
+if(DEMO&&window.FakeCursor)(async()=>{
+  const C=FakeCursor,W=C.wait,q=sel=>document.querySelector(sel);
+  save.diff='normal';paintDiff();renderSongs();
+  const songEl=name=>{const sg=SONGS.find(x=>x.name===name);return sg&&q(`.song[data-id="${CSS.escape(sg.id)}"]`)};
+  for(let k=0;k<40&&!songEl('게임 주제가');k++)await W(150);
+  const theme=songEl('게임 주제가'),other=[...document.querySelectorAll('.song')].find(b=>b!==theme&&b.getAttribute('aria-pressed')!=='true')||[...document.querySelectorAll('.song')].find(b=>b!==theme);
+  await W(900);C.show(innerWidth*.5,innerHeight*.62);await W(300);
+  if(other){await C.to(other,900);await W(200);await C.click(other);await W(900)}
+  if(theme){await C.to(songEl('게임 주제가'),800);await W(150);await C.click(songEl('게임 주제가'));await W(900)}
+  const db=q('#diffBtn');await C.to(db,900);await W(250);
+  for(let k=0;k<3;k++){await C.click(db);await W(520)}
+  for(let k=0;k<3&&save.diff!=='normal';k++){await C.click(db);await W(520)}
+  await W(400);await C.to(q('#startBtn'),900);await W(250);await C.click(q('#startBtn'));
+  await W(500);C.hide();
+})();
 }
 </script>
 </body>
