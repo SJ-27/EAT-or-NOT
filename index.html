@@ -77,6 +77,10 @@ main.band{padding-block:clamp(36px,5vw,64px)}
 .ih.top canvas{top:calc(50vh - var(--ih) / 2)}
 .ih.bot canvas{top:calc(var(--ih) / -2)}
 #intro.open .ih.top{transform:translateY(-100%)}
+.ititle{position:absolute;left:0;right:0;top:calc(var(--ih) / 2 + 5vh);text-align:center;color:#000;opacity:0;transform:translateY(14px);transition:opacity .6s ease-out,transform .6s ease-out}
+.ititle.in{opacity:1;transform:none}
+.ititle h2{margin:0;font-family:'DGM',monospace;font-weight:400;font-size:clamp(56px,7vw,128px);line-height:1;letter-spacing:.02em}
+.ititle p{margin:.9em 0 0;font-family:'DGM',monospace;font-size:clamp(16px,1.6vw,28px);line-height:1.4}
 #intro.open .ih.bot{transform:translateY(100%)}
 #qrcode img,#qrcode canvas{display:block;width:240px;height:240px;image-rendering:pixelated}
 .win .go{display:inline-block;font-size:16px;color:#000;background:#CCF238;text-decoration:none;padding:9px 18px;box-shadow:3px 3px 0 var(--ink)}
@@ -130,7 +134,7 @@ main.band>.inner{grid-column:2/-1;max-width:none;margin:0;padding-right:max(5vw,
 <main class="band"><div class="side" aria-hidden="true"><div class="v"><h1>먹을까 말까</h1><p>먹을까, 말까. 계속 그것만 고민하는 이야기.</p></div></div><div class="inner">
   <div id="shelves"></div>
 </div></main>
-<div id="intro" hidden aria-hidden="true"><div class="ih top"><canvas></canvas></div><div class="ih bot"><canvas></canvas></div></div>
+<div id="intro" hidden aria-hidden="true"><div class="ih top"><canvas></canvas></div><div class="ih bot"><canvas></canvas><div class="ititle"><h2>먹을까 말까</h2><p>먹을까, 말까. 계속 그것만 고민하는 이야기.</p></div></div></div>
 <div class="ov" id="qrov" hidden><div class="win" role="dialog" aria-modal="true" aria-labelledby="qrt"><h3 id="qrt"></h3><div id="qrcode"></div><p>휴대폰 카메라로 스캔하면<br>내 기기에서 바로 할 수 있어요.</p><a class="go" id="qrgo" href="#">이 PC에서 해 보기 ›</a><button class="x" id="qrx" type="button" aria-label="닫기">×</button></div></div>
 <div class="ov" id="vwov" hidden><div class="vwin" role="dialog" aria-modal="true" aria-labelledby="vwt"><iframe id="vwf" title="작품 보기" src="about:blank" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button class="vfx" id="vwfx" type="button" aria-label="닫기">×</button><div class="vbar"><span id="vwt"></span><button class="x vx" id="vwx" type="button" aria-label="닫기">×</button></div></div></div>
 <script src="config.js"></script>
@@ -216,7 +220,8 @@ const DOOR=CX+9;
 let px=DOOR,phase='door',pt=0,target=0,clock=0,dist=0;
 const signs=[...document.querySelectorAll('.sign')];
 function mark(i){signs.forEach((s,k)=>s.classList.toggle('on',k===i))}
-function size(){const r=fig.getBoundingClientRect();W=Math.max(200,Math.round(H*r.width/r.height));cv.width=W;cv.height=H;G0.imageSmoothingEnabled=false;bgc.width=W;bgc.height=H;g=bgc.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;scenery();g=G0}
+let IWF=0;
+function size(){const r=fig.getBoundingClientRect();W=Math.max(200,Math.round(H*r.width*(IWF||1)/r.height));cv.width=W;cv.height=H;G0.imageSmoothingEnabled=false;bgc.width=W;bgc.height=H;g=bgc.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;scenery();g=G0}
 function step(dt){
   pt+=dt;
   if(phase==='door'){if(pt>1.1){phase='walk';pt=0}}
@@ -247,12 +252,12 @@ let SPD=1;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden&&vov.hidden&&qov.hidden&&(a=>!a||a.hidden||a.classList.contains('peek'))(document.getElementById('atov'))){const d=dt*SPD;clock+=d;step(d);draw();INT.tick()}requestAnimationFrame(frame)}
 const ro=new ResizeObserver(()=>{size();draw()});ro.observe(fig);size();
 if(reduce){draw()}else{mark(0);requestAnimationFrame(frame)}
-const INT=(()=>{const el=document.getElementById('intro'),cs=[...el.querySelectorAll('canvas')],xs=cs.map(c=>c.getContext('2d'));let on=false,split=false,tm=0;
-function sz(){const k=Math.min(innerWidth*.9/W,innerHeight*.5/H);el.style.setProperty('--iw',Math.round(W*k)+'px');el.style.setProperty('--ih',Math.round(H*k)+'px');cs.forEach(c=>{if(c.width!==W||c.height!==H){c.width=W;c.height=H}})}
-function tick(){if(!on)return;sz();xs.forEach(x=>{x.imageSmoothingEnabled=false;x.drawImage(cv,0,0)});if(!split&&target>=N&&phase==='walk'){split=true;tm=setTimeout(open,260)}}
-function open(){if(!on||el.classList.contains('open'))return;split=true;el.classList.add('open');clearTimeout(tm);tm=setTimeout(done,1250)}
-function done(){on=false;el.hidden=true;el.classList.remove('open');SPD=1}
-function play(){if(reduce)return;clearTimeout(tm);px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);split=false;SPD=Math.max(1.6,(1.1+(signX(N-1)-16-DOOR)/30+N*1.4)/11.7);on=true;el.classList.remove('open');el.hidden=false;sz();draw();tick()}
+const INT=(()=>{const el=document.getElementById('intro'),cs=[...el.querySelectorAll('canvas')],xs=cs.map(c=>c.getContext('2d')),tl=el.querySelector('.ititle');let on=false,split=false,tm=0,tt=0,fw=0;
+function sz(){const k=Math.min(fw*.9/W,innerHeight*.42/H);el.style.setProperty('--iw',Math.round(W*k)+'px');el.style.setProperty('--ih',Math.round(H*k)+'px');cs.forEach(c=>{if(c.width!==W||c.height!==H){c.width=W;c.height=H}})}
+function tick(){if(!on||split)return;sz();xs.forEach(x=>{x.imageSmoothingEnabled=false;x.drawImage(cv,0,0)});if(target>=N&&phase==='walk'){split=true;tm=setTimeout(open,200)}}
+function open(){if(!on||el.classList.contains('open'))return;split=true;tl.classList.add('in');el.classList.add('open');clearTimeout(tm);clearTimeout(tt);IWF=0;size();px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);SPD=1;draw();tm=setTimeout(done,1250)}
+function done(){on=false;el.hidden=true;el.classList.remove('open');tl.classList.remove('in');SPD=1}
+function play(){if(reduce)return;clearTimeout(tm);clearTimeout(tt);fw=Math.min(innerWidth,fig.getBoundingClientRect().width||innerWidth)*.6;IWF=.6;size();px=DOOR;target=0;phase='door';pt=0;dist=0;mark(0);split=false;SPD=Math.max(1,(1.1+(signX(N-1)-16-DOOR)/30+N*1.4)/6.6);on=true;el.classList.remove('open');tl.classList.remove('in');el.hidden=false;sz();draw();tick();tt=setTimeout(()=>{if(on)tl.classList.add('in')},4000)}
 el.addEventListener('pointerdown',open);
 addEventListener('keydown',()=>{if(on)open()},true);
 return{play,tick,get on(){return on}}})();
