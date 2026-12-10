@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>먹을까 말까 · 웹소설</title>
+<link rel="stylesheet" href="../lib/fonts/gfonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'KoPub Batang';src:url('fonts/KoPubBatang-Light.otf') format('opentype');font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:'KoPub Dotum';src:url('fonts/KoPubDotum-Light.otf') format('opentype');font-weight:300;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#141414,#efefef);--sub:light-dark(#707070,#9a9a9a);--line:light-dark(#e8e8e8,#2b2b2b);--frame:#000;--red:#E23B2E;--lime:#CCF238;--fs:18px;--ff:'Noto Sans KR',sans-serif;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--frame);color:var(--ink);font:16px/1.6 'Noto Sans KR',sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.app{max-width:440px;margin:0 auto;min-height:100svh;background:var(--bg);position:relative}
+.px{font-family:'Press Start 2P',monospace;font-weight:400}
+.hd{font-family:'Black Han Sans',sans-serif;font-weight:400}
+@media(min-width:760px){.app{box-shadow:0 0 0 1px #262626}}
+.cover{background:#141414;color:#fff;padding:calc(44px + var(--top)) 30px 38px;text-align:center}
+.k{font-size:13px;color:#bdbdbd;margin:0 0 20px}
+.big{width:min(56vw,220px);height:auto;color:#fff;display:block;margin:0 auto 24px;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.big{animation:none}}
+.cover h1{font-size:48px;line-height:1.05;margin:0 0 14px}
+.lede{margin:0 auto 28px;max-width:20em;font-size:16px;color:#d6d6d6;text-wrap:balance;word-break:keep-all}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:4px 4px 0 var(--lime)}
+.cta:active,.nx:active{transform:translate(2px,2px)}
+.lh{padding:26px 30px 10px;font-size:14px;color:var(--sub);margin:0}
+.list{list-style:none;margin:0;padding:0 0 8px}
+.list a{display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding:16px 30px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.no{grid-row:1/3;align-self:center;font-size:13px;color:var(--sub);width:3.4em}
+.no b{font-size:15px;color:var(--ink);margin-right:3px}
+.tt{font-weight:700;font-size:17px}
+.mt{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;background:var(--red);display:inline-block}
+.foot{padding:24px 22px calc(32px + var(--bot));font-size:13px;color:var(--sub);border-top:1px solid var(--line);margin:0}
+.foot a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:var(--top)}
+.in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;height:52px;padding:0 6px}
+.back,#aa{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0 10px;color:var(--ink);text-decoration:none;font-size:15px}
+#aa{font-family:'Gowun Batang',serif;font-weight:700;font-size:18px}
+#aa[aria-expanded=true]{color:var(--red)}
+.bt{text-align:center;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt .px{font-size:11px;margin-right:3px}
+.pg{height:3px;background:var(--line)}.pg i{display:block;height:100%;width:0;background:var(--red)}
+.panel{padding:14px 18px 16px;border-top:1px solid var(--line);display:grid;gap:12px}
+.panel[hidden]{display:none}
+.row{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:10px;font-size:14px;color:var(--sub)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:light-dark(#f1f1f1,#222)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{min-height:44px;font-size:15px;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.txt{padding:30px 30px 10px;font-family:var(--ff);font-size:var(--fs);font-weight:300;line-height:var(--lh);letter-spacing:-0.02em;word-break:break-all;overflow-wrap:anywhere;line-break:strict}
+.txt p{text-align:justify;text-justify:inter-character}
+.eh{word-break:keep-all}
+.eh{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:28px;line-height:1.15;margin:0 0 32px;text-wrap:balance}
+.eh .px{font-size:20px;color:var(--red);margin-right:4px}
+.txt p{margin:0 0 1.15em}
+.txt .sfx{margin:1.7em 0}
+.brk{display:flex;justify-content:center;margin:2.4em 0;color:var(--sub)}
+.mini{width:22px;height:auto}
+.end{padding:10px 30px calc(40px + var(--bot))}
+.nl{font-size:13px;color:var(--sub);margin:24px 0 10px;border-top:1px solid var(--line);padding-top:24px}
+.nx{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 18px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:16px;box-shadow:4px 4px 0 var(--red)}
+.nx .px{font-size:12px;margin-right:3px}
+.sm{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:16px;color:var(--sub);font-size:14px}
+.fin{background:#141414;color:#fff;margin:24px -30px 30px;padding:60px 30px 50px;text-align:center}
+.fa{width:min(60vw,230px);height:auto;color:#fff;display:block;margin:0 auto 30px}
+.fin h2{font-size:42px;margin:0;line-height:1.05}
+.kk{margin:18px 0 0;color:#9d9d9d;font-size:14px}
+.lock,.lock body{overflow:hidden;height:100%}
+#reader[hidden]{display:none}
+#reader.pm{height:100svh;display:flex;flex-direction:column}
+.pm .bar{position:relative;flex:none}
+.pm .view{flex:1;overflow:hidden;padding:0 30px var(--bot);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.pm .flow{height:100%;column-fill:auto;transition:transform .3s ease}
+@media(prefers-reduced-motion:reduce){.pm .flow{transition:none}}
+.pm .txt{padding:26px 0 0}
+.pm .txt p{orphans:2;widows:2}
+.pm .end{padding:0 0 24px}
+.pm .eh,.pm .fin,.pm .nx,.pm .sm,.pm .nl{break-inside:avoid}
+.pm .fin{margin:16px 0 24px}
+.rng{display:grid;grid-template-columns:1fr 3.4em;gap:12px;align-items:center}
+.rng input{width:100%;height:44px;margin:0;accent-color:var(--red);touch-action:pan-x}
+.rv{font-size:10px;color:var(--ink);text-align:right}
+.soon .tt{color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:calc(48px + var(--bot));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 20px;font-size:15px;font-weight:700;box-shadow:3px 3px 0 var(--red);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="home">
+<div class="cover">
+<p class="k" id="k">웹소설 · 전 5화</p>
+<div id="ca"></div>
+<h1 class="hd">먹을까 말까</h1>
+<p class="lede">먹을 수 있는 게 사과밖에 남지 않은 세상. 그런데 그 사과를 먹어도 되는지 알 수가 없다.</p>
+<a class="cta" id="go" href="#ep-1">1화부터 읽기</a>
+</div>
+<p class="lh">목록</p>
+<ol class="list" id="list"></ol>
+</section>
+<section id="reader" hidden>
+<header class="bar">
+<div class="in">
+<a class="back" href="#home" aria-label="목록으로">← 목록</a>
+<div class="bt"><span class="px" id="bn">1</span>화 <span id="bt"></span></div>
+<button id="aa" aria-expanded="false" aria-controls="panel" aria-label="보기 설정">Aa</button>
+</div>
+<div class="panel" id="panel" hidden>
+<div class="duo"><div class="seg" id="md" role="group" aria-label="보기"><button data-v="0">넘김</button><button data-v="1">스크롤</button></div><div class="seg" id="ff" role="group" aria-label="글꼴"><button data-v="0" style="font-family:'KoPub Batang',serif;font-weight:300">바탕</button><button data-v="1" style="font-family:'KoPub Dotum',sans-serif;font-weight:300">돋움</button></div></div>
+<div class="row"><label for="sz">글자 크기</label><div class="rng"><input type="range" id="sz" min="4" max="7" step="1" value="5"><b class="rv px" id="szv">5</b></div></div>
+<div class="row"><label for="lh">행간</label><div class="rng"><input type="range" id="lh" min="150" max="250" step="10" value="200"><b class="rv px" id="lhv">200</b></div></div>
+</div>
+<div class="pg"><i id="pg"></i></div>
+</header>
+<div class="view" id="view"><div class="flow" id="flow">
+<article class="txt" id="txt"></article>
+<div class="end" id="end"></div>
+</div></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const E=[
+{t:"사과가 있었다",b:`
+사과는 원래 좀 수상한 과일이다.
+어디부터 예시를 들어볼까? 백설공주를 쓰러트린 건 마녀의 독사과였다. 아담과 하와는 사과 하나 때문에 낙원에서 쫓겨났다. 사실 성경에 선악과가 사과라는 말은 어디에도 없다지만. 뭐, 다들 사과로 그리니까.
+또 불화의 여신도. 그 많은 과일 중에 하필 황금빛 ‘사과’를 골랐다. ｢가장 아름다운 여신｣ 자리를 두고 세 여신이 겨루었댔나? 논쟁이 있었고, 결론이 나지 않아서, 아름다운 소년 목동에게 사과가 건네어졌고, 그 결과가—쾅! 10년간의 트로이 전쟁. 우습지도 않은 이야기다.
+그래도 나쁜 점만 있는 건 아니다. 아이작 뉴턴이 사과가 떨어지는 모습을 보지 못했다면 만유인력의 개념도 늦게 잡혔을지 모르고. 아들 머리 위에 놓인 사과를 맞추면서 저항의 상징이 된 빌헬름 텔이라거나(나는 그 이야기를 들으면서 저항의 상징인지는 모르겠고 확실히 또라이라고 생각했다)⋯ 또 단순히, 사과는 예쁘고, 먹음직스럽고, 실제로 맛있으니까.
+하여튼, 과일 하나가 감당하기에 상징성이 과하긴 하다. 난 좋아하지만.
+그렇다고 평생
+사과만 먹으며 살 생각은…
+없었는데.
+손 위에 놓인 ‘사과’는 빨갛고 동그랗다. 그런데 표면에 네모 알갱이가 져 울퉁불퉁한 데다 껍질에도 세로줄이 죽죽 그어져 있다. 수박 흉내라도 내는 것 같네. 그래도 맛있어 보인다. 아주 아주 맛있어 보인다. 먹으면 이 허기가 금방 채워지겠지. ｢먹는다｣는 결심만 서면 어려운 일도 아니니까.
+문제는 이게 먹어도 되는 사과인지 아닌지 모른다는 거지만.
+…….
+어쩌다 이렇게 됐더라…….
+---
+그날도 TV가 켜져 있었다.
+우리 집 TV는 누가 보든 말든 항상 켜져 있다. 엄마 말로는 집에 사람 소리가 나야 덜 적적하댔나. 그날 아침도 난 뉴스 앵커 씨의 목소리를 반찬 삼아 밥을 먹고 있었다. 그 시간대에 그 채널에서는 항상 같은 사람 목소리가 나온다. 하도 들어서 그런가? 슬슬 그 앵커가 가족 같다.
+메뉴는 계란말이에 김치, 그리고 어제 먹다 남은 닭볶음탕. 지극히 평범한 아침상이었다. 지금 생각하면 눈물 나게 호화로운 식단이지만.
+｢⋯⋯일부 지역에서 원인 불명의 작물 고사 현상이⋯⋯｣
+‘오늘 밥 맛있게 잘 됐는데?’
+나는 우물거리며 휴대폰을 넘겼다. 톡방이 시험 이야기로 시끄러웠다.
+｢⋯⋯대형 마트 식품 코너가 하룻밤 사이⋯⋯｣
+｢⋯⋯대규모 테러 단체의 행동으로 추정⋯⋯｣
+“너도 게임만 하지 말고 공부를 좀 하렴.”
+“아, 알아서 잘하고 있다니까요. 다녀오겠습니다.”
+“그래~. 엄마 오늘 늦게 들어오니까 저녁 잘 챙겨 먹고.”
+설거지를 마치고 버스를 탔다. 버스 라디오에서도 비슷한 소리가 흘러나왔다. 점심에는 매점 앞 TV에서 속보가 나오고 있었는데, 옆에서 친구가 ‘다 나갔나? 어제까진 산더미같이 쌓여있었는데?’ 라며 음료를 한참 찾는 통에 자세히 보진 못했다. 매일 마시는데 질리지도 않나. 저녁에는 식당을 찾아갔는데 오늘따라 닫은 집이 많았다. 젠장, 내 짜장면!
+｢⋯⋯정부는 국민 여러분께 침착한 대응을 요청⋯⋯｣
+｢⋯⋯보존식품 구매를 자제해 주시기 바라며⋯⋯｣
+｢⋯⋯현재 확인된 유일한 식량은——.｣
+⋯⋯⋯⋯.
+소리가 자꾸 겹쳤다. 겹치고 또 겹치고 겹쳐져서 나중에는 무슨 말인지도 모르게 웅웅댔다. 따위의 생각을 하며 발부리에 걸린 돌멩이나 걷어차려 했는데, 그냥 돌멩이가 아니었다.
+‘응?’
+그건⋯⋯. 사과였다. 정확히는 새까맣고, 부자연스러운 형태의 윤기가 나 있고, 표면이 울퉁불퉁한⋯⋯. 게임 화면에서 이런 생김새를 봤던 것 같은데. 그런데 은은한 사과 향이 나고. 왠지 모르겠는데 먹을 수 있을 것 같았다.
+이런 걸 먹을 수 있다고 생각하다니. 모형인 게 당연하잖아? 진짜 사과랑은 거리가 너무 멀지 않나? 하지만 그건 분명히 ｢사과｣였다.
+난 사과를 입에 가져갔다. 길에 떨어진 음식은 먹지 말랬는데. 저녁을 굶어서 제정신이 아니었는지도 모르겠다.
+사과는 생김새에 비해 속살이 부드러웠고 게다가 꽤 맛있었다. 나는 그 사과를 그 자리에서 두 입 정도 더 먹고는, 헤매던 걸음을 갈무리하고 집으로 돌아갔다. 저녁 사과는 독사과라지만 가끔 먹는 정도야 문제없겠지.
+---
+그리고 정신을 차려 보니 세상이 망해 있었다.
+아니 진짜로. 그렇게 됐다니까?
+현재 지구는 식량 소멸에 의한 전 세계 단위의 이례적 식량난을 앓고 있다. 아, 엄밀히 말하자면 ｢사과 이외의｣ 식량 소멸이다.
+저녁 사과를 먹고 귀가한 다음 날의 일이다. 자고 일어났더니 냉장고가 텅 비어 있었다. 꿈인가 싶었는데 다른 집도 다 그렇댄다.
+농사를 지어도 자라지 않는다. 마트에 가도 먹을거리를 살 수 없다. 보존식품은 어느새 포장지만 남았다. 소량의 분유와 이유식 정도는 남았다고 하는데, 그렇다고 다 큰 어른이 분유를 뺏어 먹을 수는 없잖은가⋯⋯.
+이 행성에 정상적으로 구할 수 있는 음식은 전부 사라지고 말았다.
+사과만 빼고.
+그 뒤로 무슨 일이 일어났냐면⋯⋯ 음. 굳이 길게 말하고 싶지는 않다.
+폭동이 있었고 음모론이 돌았다. 사과 농장 주인들은 하루아침에 재벌이 되었다가 또 하루아침에 아무것도 아니게 되었다. 뉴스는 어느 날부터 나오지 않는다. TV도 더는 켜지지 않는다. 이제 우리 집은 적막 속에 아침을 맞는다.
+지난 반 년간 있었던 일들은 생략하자. 더 이야기를 꺼내고 싶지도 않고. 세상 망하는 이야기는 원래 다 비슷비슷하니까.
+무너진 육교. 불이 켜지지 않는 편의점. 유리창이 전부 깨진 아파트. 하나둘 연락을 받지 않게 된 친구들. 쓸데없이 맑은 하늘….
+그리고 동그란 점이 하나.
+사과가 있었다.`},
+{t:"먹어도 되는 사과",b:`
+지금 내게 남은 먹을거리는 물과 사과뿐.
+‘그래도 사과라도 남아서 다행이네’라고 생각할 수도 있다. 나도 처음엔 그랬다. 그렇지, 사과 좋잖아? 비타민도 있고 식이섬유도 있고. 베어 물면 맛있고. 제대로 된 식사를 좋아한다면 아쉬울지도 모르겠지만 먹을거리가 꼭 한 가지만 남게 된다면 부담이 적은 과일이 낫다. 무난하게 질리지 않고 먹을 수 있으니까.
+그런데 그냥 사과가 아니라면?
+어떤 사과는 한 입만 먹어도 배가 든든해진다. 어떤 사과는 먹으면 눈앞이 빙빙 돈다. 먹고 나면 사흘을 내리 누워있어야 하는 사과도 있고, 반대로 기운이 샘솟더니 뛰쳐나가고 싶어서 정신을 놓게 되는 사과도 있다. (차로 세 시간은 걸리는 곳에서 정신을 차렸을 때에는 정말 큰일이었다⋯.)
+그리고 어떤 사과는⋯⋯. 먹으면 그대로 끝이다. 그 자리에서 쓰러져서 다시는 일어나지 못한다.
+효과만 제각각이면 모르겠는데, 악질인 점은 생김새가 같아도 그 효과가 천차만별이라는 점이다. 그날 밤 길에서 주워 먹은 새까만 사과는 그냥 맛있기만 했다. 그래서 다시 그렇게 생긴 사과를 찾아 먹었더니 그때는 한 입먹자마자 후회할 끔찍한 맛이 났다. 몇 번이고 입을 헹궈도 쓴맛에 혀가 아리는 경험을 한 뒤로 나는 무엇도 믿지 않게 됐다. 애초에 나는 살면서 운이 좋았던 적이라고는 그다지 없었으니까⋯.
+---
+다행히 사과는 썩어날 만큼 많았다.
+진짜로 어떤 사과들은 길거리에서 썩어가고 있었다. 선택받지 못한 것이다. 그래도 걷다 보면 새 싱싱한 사과가 생겨난다. 골목에도 있고 버려진 차 보닛 위에도 있다. 텅 빈 놀이터에 가서 미끄럼틀을 타다 보면 그 끝에 보상처럼 사과가 놓여있기도 하다. 분명 어제 다 주워갔는데 오늘 또 있다. 내일도 있을 것이다. 사과나무도 없는 동네에서 어떻게 사과가 계속 나온담?
+가끔은 누가 일부러 깔아두는 게 아닐까 싶다. 내가 사과를 찾아서 집을 나설 때마다. 걸음 수를 세듯이 일정한 간격으로, 마치 화면 끝에서 하나씩 굴려주는 것처럼⋯.
+‘⋯⋯.’
+에이⋯, 화면은 무슨 화면이래? 배가 고프니 별생각이 다 든다.
+---
+그래도 인류가 이 난데없는 사과 아포칼립스 세계에 굴러떨어진 이래 — 웃기지? 근데 정부가 정식 명칭이라고 내놓은 ‘애플데믹’보다는 이쪽이 나을걸. — 손 놓고 당하고만 있었던 건 아니다. 살아남은 우리들에게는 도감이 있다.
+이 얇은 책 하나를 만들겠답시고 무슨 전세계에서 모인 걸출한 연구원들이 달라붙었댄다. 사과를 생김새별로 나누고, 부숴보고 갈아보고 잘라보고, 먹어도 보고, 향도 맡아보고, 분자 단위로 돌려보고 성분도 분석해보고⋯ 에잇, 모르겠다. 적어도 내가 상상하는 것보다는 다양한 방식으로 그것들을 괴롭혔을 것이다. 분명히 그 과정 속에서 사과를 먹어본 이들이 있었을 텐데 그들이 어떻게 됐는지는 짐작이 안 간다. (짐작하고 싶지 않은지도 모르고.)
+하여튼 그 렇게 만들어진 게 이 『사과 판별 도감』이다. ‘세계 사과 정부‘는 분석을 끝내자마자 집집마다 사람 수에 맞춰 한 권씩 도감을 나눠졌다. 그리고 사과 도감 배포 소식이 들린 후 뉴스는 끊겨버렸다. 꽤 쓸모있는 일을 해 주었다. 마지막 일이라 그런 건가?
+—각설.
+도감에 따르면 사과의 생김새는 총 일곱 가지다. 새까만 사과, 점박이 사과, 줄무늬 사과. 벌레 먹은 사과나 반짝이는 사과. 잎이 둘인 사과⋯ 쭈글쭈글한 사과까지. 하나같이 우리가 알던 사과와는 조금 다르게 생겼다. 묘하게 그래픽이 다르다고 해야 하나⋯. 그래도 사람들은 전부 사과라고 생각한다. 내 생각도 그렇다. 이게 사과가 아니라면 뭐람.
+생김새를 알아보는 것까지는 쉬운데 문제는 그다음이다. 같은 모양이라도 먹어보면 효과가 제각각이다. 연구원들이 알아낸 건 생김새마다 나오는 효과가 여덟 가지라는 것. 어떤 효과는 다른 모양의 사과를 먹어도 얻을 수 있지만 어떤 효과는 오직 한 사과에서만 얻을 수 있다는 것.
+도감은 이렇게 생겼다. 사과별 생김새가 하나. 그 사과에서 나올 수 있는 효과가 여덟 칸. 좋고 나쁜 효과는 색으로 나뉘어 있는데,  예를 들어 줄무늬 사과 쪽을 펼치면 흰 칸이 여섯 개, 까만 칸이 두 개 있다. 까만 칸 안에는 ‘소매치기’ 나 ‘저주’ 같은 것이 적혀 있고. ‘소매치기’ 효과에 걸리면 어쩐지 가지고 있던 소지품이 좀 사라지고, ‘저주’가 걸리면 발이 엄청 무거워진다. 그래도 나쁜 일에 걸릴 확률이 사분지 일이다. 이 정도면 우등생이지.
+다른 사과들은 좀 사정이 다르다. 점박이 사과는 거의 다 까만 칸이다. 새까만 사과와 벌레 먹은 사과는 흰 칸과 까만 칸이 뒤섞여 있고, 쭈글쭈글한 사과? 웬만하면 피하는 게 좋다. 잎이 둘인 사과는 모 아니면 도라는 느낌인데 갑자기 시야가 트이거나 아무것도 보이지 않거나⋯ 실험이라도 당하는 기분이라 웬만하면 피하고 있다.
+그나마 나은 건 반짝이는 사과인데, 효과 여덟 개 중에 흰 칸이 일곱 개다. 괜찮아 보이지? 그런데 딱 하나 있는 까만 칸에 이렇게 쓰여 있다:
+즉사. 그 자리에서 쓰러진다.
+어이! 설명이 짧아서 더 무섭다고!
+뭐어, 엄중한 정밀 분석을 거치면 내가 주운 사과에서 어떤 효과가 나올지 미리 알 수 있다고 한다. 근데 그런 나사급 장비가 집집마다 있는 것도 아니고⋯. 나 같은 일반인은 도감에 적힌 흰색과 까만색을 살펴보면서 알아서 잘 챙겨먹어야 한다. 세상이 망해도 범부라니⋯ 이건 좀 서러운걸.
+---
+도감에 군데군데 모서리를 접어두었다. 내가 자주 먹는 사과나 여태 먹었던 사과들 중 특기할 사안들을 표시해뒀달까. 참! 먹은 사과마다 걸렸던 효과도 같이 기록했다. 정부는 친절하게도 사과 도감에 빈 공책 페이지도 만들어주면서 ‘새로운 규칙을 발견하면 즉시 담당자에게 보고하라’는 지침을 내렸다. 그 ｢담당자｣라는 녀석을 아직까지 못 발견하긴 했는데 아무튼. 접어둔 페이지에는 대략 이런 내용이 적혀 있다.
+‘사과 상자 주움. 근데 상자 안도 사과임. 엥?’
+‘사과를 베어 문 이후로 기억이 없음. 여기가 어디지⋯?’
+‘다신 안 먹음.’ 아, 그래. 이날 밤은 정말이지 생각하고 싶지 않다⋯.
+가장 먼저 먹었던 사과는 추정컨대 새까만 사과 중에서 꿀맛 효과가 있는 녀석이다. 세상이 망하기 시작한 첫날 밤에 주워 먹은 그 사과. 어쩐지 맛있더라니 연구원들 입에도 맞았나 보다.
+나는 손에 든 사과를 다시 봤다. 기묘할 정도로 곧게 그려진 직선들⋯ 줄무늬 사과다. 나는 살면서 운이 좋았던 적이 별로 없는데, 뽑기를 하면 늘 꽝이었고 경품 추첨은 꼭 내 앞 사람 차례에서 끝나곤 했다. 그런 내게 까만 사과는 사치. 다시 한번 그 꿀맛을 느끼고 싶어도 ‘썩음’이나 ‘반토막’ 같은 리스크를 지고 싶지 않다. 반면에 줄무늬 사과라면 안심이다.
+좋은 사과를 먹을 확률이 훨씬 높으니까⋯⋯. 그러니까⋯⋯.
+두 칸 정도는 신경 쓰지 말자⋯⋯⋯.
+신경 쓰면 지는 거야⋯⋯⋯⋯.
+“⋯⋯.”
+@아삭.`},
+{t:"안전한 사과가 사라졌다",b:``},
+{t:"골라야 해",b:``},
+{t:"후식",b:``}
+]
+const AP=['......s......','......s.LLL..','..####.####..','.###########.','##w##########','#w###########','#############','#############','.###########.','.###########.','..#########..','...###.###...'];
+const apple=c=>{let r='';AP.forEach((row,y)=>[...row].forEach((ch,x)=>{const f=ch==='#'?'var(--red)':ch==='w'?'#fff':ch==='s'||ch==='L'?'currentColor':'';if(f)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${f}"/>`}));return `<svg class="${c}" viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=b=>b.split('\n').map(s=>s.trim()).filter(Boolean);
+const count=b=>lines(b).filter(l=>l!=='---').map(l=>l.replace(/^@/,'')).join(' ').length;
+const round=n=>(Math.round(n/100)*100).toLocaleString('ko-KR');
+const SZ={4:15,5:17,6:19,7:21};
+const FF=["'KoPub Batang',serif","'KoPub Dotum',sans-serif"];
+const ok=i=>!!(E[i]&&E[i].b.trim());
+let tt=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+const K='mm-novel-v1';
+let S={last:-1,read:[],md:0,sz:5,fam:0,lh:200};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+if(!(S.sz>=4&&S.sz<=7))S.sz=5;if(!FF[S.fam])S.fam=0;if(!(S.lh>=150&&S.lh<=250))S.lh=200;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let cur=-1,pg=0,pages=1,W=0;
+const G=60;
+const total=E.reduce((a,e)=>a+count(e.b),0);
+$('#ca').innerHTML=apple('big');
+$('#k').textContent=`웹소설 · 전 ${E.length}화`;
+const mark=(id,v)=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));
+const paged=()=>S.md===0&&cur>=0;
+function apply(){
+document.documentElement.style.setProperty('--fs',SZ[S.sz]+'px');
+document.documentElement.style.setProperty('--ff',FF[S.fam]);
+document.documentElement.style.setProperty('--lh',S.lh/100);
+mark('#ff',S.fam);mark('#md',S.md);
+$('#lh').value=S.lh;$('#lhv').textContent=S.lh+'%';
+$('#sz').value=S.sz;$('#szv').textContent=S.sz;
+$('#reader').classList.toggle('pm',S.md===0);
+document.documentElement.classList.toggle('lock',paged());
+}
+function layout(keep){
+const f=$('#flow');
+if(!paged()){f.removeAttribute('style');return}
+const r=keep&&pages>1?pg/(pages-1):0;
+W=$('#view').clientWidth-60;
+f.style.width=W+'px';f.style.columnWidth=W+'px';f.style.columnGap=G+'px';
+f.style.transition='none';f.style.transform='translateX(0)';
+const x=$('#sen').getBoundingClientRect().left-f.getBoundingClientRect().left;
+pages=Math.max(1,Math.floor((x+1)/(W+G))+1);
+turn(Math.round(r*(pages-1)),true);
+}
+function turn(n,now){
+const f=$('#flow');
+pg=Math.max(0,Math.min(pages-1,n));
+f.style.transition=now?'none':'';
+f.style.transform=`translateX(${-pg*(W+G)}px)`;
+if(now){void f.offsetWidth;f.style.transition=''}
+prog();
+}
+function next(){if(pg<pages-1)turn(pg+1);else if(cur<E.length-1){if(ok(cur+1))location.hash=`#ep-${cur+2}`;else toast('준비 중입니다')}}
+function prev(){if(pg>0)turn(pg-1)}
+function home(){
+cur=-1;
+$('#home').hidden=false;$('#reader').hidden=true;
+apply();layout();
+const go=$('#go');
+const rc=E.filter((e,i)=>ok(i)).length;
+if(S.last>=rc)S.last=rc-1;
+if(E.every((e,i)=>!ok(i)||S.read.includes(i))){go.textContent='처음부터 다시 읽기';go.href='#ep-1'}
+else if(S.last>=0){const n=S.read.includes(S.last)&&ok(S.last+1)?S.last+1:S.last;go.textContent=`${n+1}화부터 이어 읽기`;go.href=`#ep-${n+1}`}
+else{go.textContent='1화부터 읽기';go.href='#ep-1'}
+$('#list').innerHTML=E.map((e,i)=>`<li><a href="#ep-${i+1}"${ok(i)?'':' class="soon"'}><span class="no"><b class="px">${i+1}</b>화</span><span class="tt">${esc(e.t)}</span><span class="mt">${!ok(i)?'준비 중':S.read.includes(i)?'<i class="dot"></i>읽음':'약 '+round(count(e.b))+'자'}</span></a></li>`).join('');
+document.title='먹을까 말까 · 웹소설';
+window.scrollTo(0,0);
+}
+function reader(i){
+cur=i;S.last=i;save();pg=0;pages=1;
+const e=E[i];
+$('#home').hidden=true;$('#reader').hidden=false;
+apply();
+$('#bn').textContent=i+1;$('#bt').textContent=e.t;
+$('#txt').innerHTML=`<h2 class="eh"><span class="px">${i+1}</span>화 · ${esc(e.t)}</h2>`+lines(e.b).map(l=>l==='---'?`<div class="brk">${apple('mini')}</div>`:l[0]==='@'?`<p class="sfx">${esc(l.slice(1))}</p>`:`<p>${esc(l)}</p>`).join('');
+$('#end').innerHTML=(i<E.length-1
+?`<p class="nl">다음 화</p><a class="nx" href="#ep-${i+2}"><span><b class="px">${i+2}</b>화 · ${esc(E[i+1].t)}</span><span aria-hidden="true">→</span></a><a class="sm" href="#home">목록으로</a>`
+:`<div class="fin">${apple('fa')}<h2 class="hd">《먹을까 말까》</h2><p class="kk">끝</p></div><a class="nx" href="#ep-1"><span>처음부터 다시 읽기</span><span aria-hidden="true">↺</span></a><a class="sm" href="#home">목록으로</a>`)+'<span id="sen"></span>';
+document.title=`${i+1}화 · 먹을까 말까`;
+window.scrollTo(0,0);
+layout(false);
+prog();
+}
+function prog(){
+if(cur<0)return;
+let p;
+if(S.md===0)p=pages>1?pg/(pages-1):1;
+else{const h=document.documentElement.scrollHeight-innerHeight;p=h>0?Math.min(1,Math.max(0,scrollY/h)):1}
+$('#pg').style.width=(p*100)+'%';
+if(p>.96&&!S.read.includes(cur)){S.read.push(cur);save()}
+}
+function route(){
+const m=location.hash.match(/^#ep-(\d+)$/);
+const i=m?+m[1]-1:-1;
+if(i>=0&&i<E.length&&ok(i))reader(i);else{if(i>=0&&i<E.length)toast('준비 중입니다');if(cur<0||!(i>=0&&i<E.length))home();else history.replaceState(null,'',`#ep-${cur+1}`)}
+}
+const pick=(id,key)=>$(id).addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;S[key]=+b.dataset.v;save();apply();if(key==='md'){window.scrollTo(0,0);pg=0;layout(false)}else layout(true);prog()});
+pick('#md','md');pick('#ff','fam');
+$('#lh').addEventListener('input',()=>{S.lh=+$('#lh').value;save();apply();layout(true);prog()});
+$('#sz').addEventListener('input',()=>{S.sz=+$('#sz').value;save();apply();layout(true);prog()});
+document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#ep-"]');if(!a)return;const i=+a.getAttribute('href').slice(4)-1;if(!ok(i)){ev.preventDefault();toast('준비 중입니다')}});
+$('#aa').addEventListener('click',()=>{const p=$('#panel');p.hidden=!p.hidden;$('#aa').setAttribute('aria-expanded',!p.hidden);layout(true)});
+const v=$('#view');
+let sx=0,sy=0,sw=false;
+v.addEventListener('touchstart',ev=>{const t=ev.touches[0];sx=t.clientX;sy=t.clientY;sw=false},{passive:true});
+v.addEventListener('touchend',ev=>{if(!paged())return;const t=ev.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){sw=true;if(dx<0)next();else prev()}},{passive:true});
+v.addEventListener('click',ev=>{if(!paged())return;if(sw){sw=false;return}if(ev.target.closest('a,button'))return;const r=v.getBoundingClientRect();if(ev.clientX-r.left<r.width/3)prev();else next()});
+addEventListener('keydown',ev=>{if(!paged())return;if(ev.key==='ArrowRight')next();else if(ev.key==='ArrowLeft')prev()});
+addEventListener('scroll',()=>{if(!paged())prog()},{passive:true});
+addEventListener('resize',()=>{layout(true);prog()});
+addEventListener('hashchange',route);
+if(document.fonts){document.fonts.ready.then(()=>layout(true));document.fonts.addEventListener('loadingdone',()=>layout(true))}
+apply();
+route();
+setTimeout(()=>location.reload(),8*60*1000);
+let wl=null;
+async function wake(){if(wl||document.visibilityState!=='visible'||!('wakeLock' in navigator))return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){wl=null}}
+document.addEventListener('visibilitychange',wake);
+['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,wake,{passive:true}));
+wake();
+}
+</script>
+</body>
+</html>

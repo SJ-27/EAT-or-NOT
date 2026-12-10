@@ -13,6 +13,7 @@
 | `board/` | 보드게임 웹판 (공사중) |
 | `test/` | 성격(칭호) 테스트 |
 | `pages/` | 웹소설, 4컷 만화, 게임 트레일러, 생존자의 레시피 |
+| `Novel-mobile/` | 웹소설 모바일 전용 읽기 페이지 (1~2화 공개, 화면 꺼짐 방지) |
 
 예전 모음 사이트에서 쓰던 페이지(`info/`, `behind/`, `character/`, `goods/`, `keyvisual/`, `pv/`, `comic/`, `comic-short/`, `music/`, `novel/`, `trailer/`, `recipe/`)는 지우지 않고 그대로 두었어요.
 
