@@ -1941,14 +1941,16 @@ async function printReceipt(){
   const r=buildReceipt();
   if(!NET.on)try{localStorage.setItem('mkmk-receipt-no',String(r.no))}catch(e){}
   $('rcView').innerHTML=`<img src="${r.canvas.toDataURL('image/png')}" alt="플레이 기록 영수증">`;
-  rcMsg(RC.dir?'wait':'phone');
+  rcMsg(RC.direct?'direct':RC.dir?'wait':'phone');
   try{$('rcDlg').showModal()}catch(e){$('rcDlg').setAttribute('open','')}
+  if(RC.direct){setTimeout(()=>{try{window.print()}catch(e){}},400);return}
   if(RC.dir)rcSave(r.canvas,r.no).then(ok=>rcMsg(ok?'sent':'fail'));
 }
 $('rcPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
-const RC={dir:null,can:typeof window.showDirectoryPicker==='function'};
+const RC={dir:null,can:typeof window.showDirectoryPicker==='function',direct:/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!window.DEMO};
 const RC_MSG={
   phone:'휴대폰: 영수증 그림을 길게 눌러 사진에 저장한 뒤, 프린터 앱에서 사진으로 인쇄하세요. 가로 384점(48mm) 크기라 앱에서 폭에 맞추기만 하면 돼요.',
+  direct:'영수증을 출력하고 있어요. 프린터에서 받아 가세요.',
   wait:'영수증을 프린터로 보내는 중이에요…',
   sent:'영수증을 프린터로 보냈어요. 잠시 뒤 안내 데스크에서 받아 가세요.',
   fail:'영수증을 프린터로 보내지 못했어요. 안내 데스크에 알려 주세요.',
@@ -1957,9 +1959,9 @@ const RC_MSG={
 function rcMsg(k){$('rcMsg').textContent=RC_MSG[k]||k}
 function rcUI(){
   const b=$('rcDir');
-  b.hidden=!RC.can;
+  b.hidden=!RC.can||RC.direct;
   b.textContent=RC.dir?'저장 폴더: '+RC.dir.name:'폴더 연결';
-  $('rcPrint').hidden=!!RC.dir;
+  $('rcPrint').hidden=!!RC.dir||RC.direct;
 }
 function rcDB(){return new Promise((ok,no)=>{const q=indexedDB.open('mkmk-rc',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
 async function rcGet(){try{const d=await rcDB();return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get('dir');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
