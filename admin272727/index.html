@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>링크 클릭 수</title>
+<style>
+@font-face{font-family:'DGM';src:url('../fonts/DungGeunMo.woff') format('woff');font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:'DGM',ui-monospace,monospace;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #000;padding-bottom:10px}
+h1{font-weight:400;font-size:28px;margin:0}
+.meta{font-size:13px;display:flex;gap:10px;align-items:center}
+button{font:inherit;font-size:14px;border:2px solid #000;background:#fff;box-shadow:3px 3px 0 #000;padding:5px 12px;cursor:pointer}
+button:active{transform:translate(3px,3px);box-shadow:none}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:20px 0}
+.sum div{border:2px solid #000;padding:10px 12px}
+.sum b{display:block;font-weight:400;font-size:26px;margin-top:4px}
+.sum small{font-size:12px}
+h2{font-weight:400;font-size:18px;margin:26px 0 8px}
+table{width:100%;border-collapse:collapse;border:3px solid #000}
+th,td{border-bottom:1px solid #000;padding:8px 10px;text-align:left;vertical-align:middle}
+th{background:#000;color:#fff;font-weight:400;font-size:14px}
+td.n,th.n{text-align:right;width:76px;font-variant-numeric:tabular-nums}
+td.bar{width:34%}
+td.bar i{display:block;height:12px;background:#000}
+tr.g td{background:#eee;font-size:14px}
+.msg{border:2px dashed #000;padding:14px 16px;margin:20px 0;line-height:1.6}
+.msg[hidden]{display:none}
+</style></head><body><div class="wrap">
+<header><h1>링크 클릭 수</h1><div class="meta"><span id="at">불러오는 중…</span><button type="button" id="re">새로고침</button></div></header>
+<div class="msg" id="msg" hidden></div>
+<div class="sum" id="sum"></div>
+<h2>작품별</h2>
+<table><thead><tr><th>작품</th><th class="n">웹</th><th class="n">아이맥</th><th class="n">합계</th><th></th></tr></thead><tbody id="tw"></tbody></table>
+<h2>링크별</h2>
+<table><thead><tr><th>작품 · 링크</th><th class="n">웹</th><th class="n">아이맥</th><th class="n">합계</th><th></th></tr></thead><tbody id="tl"></tbody></table>
+</div>
+<script src="../config.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=(window.EON&&window.EON.supabase)||{},URL_=String(C.url||'').replace(/\/+$/,''),KEY=C.anonKey||'';
+function pending(){try{return(JSON.parse(localStorage.getItem('eon-clicks')||'[]')||[]).length}catch(e){return 0}}
+function say(t){const m=$('msg');m.hidden=!t;m.innerHTML=t||''}
+function rows(list,body){const max=Math.max(1,...list.map(r=>r.t));body.innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.l)}</td><td class="n">${r.web}</td><td class="n">${r.imac}</td><td class="n">${r.t}</td><td class="bar"><i style="width:${(r.t/max*100).toFixed(1)}%"></i></td></tr>`).join(''):'<tr><td colspan="5">아직 기록이 없어요.</td></tr>'}
+function render(data){
+  const L={},W={};let web=0,imac=0,last=0;
+  for(const r of data){const n=Number(r.n)||0,s=r.src==='imac'?'imac':'web',[w]=String(r.label||r.k).split(' · ');
+    (L[r.k]=L[r.k]||{l:r.label||r.k,web:0,imac:0,t:0})[s]+=n;L[r.k].t+=n;
+    (W[w]=W[w]||{l:w,web:0,imac:0,t:0})[s]+=n;W[w].t+=n;
+    if(s==='web')web+=n;else imac+=n;last=Math.max(last,Date.parse(r.last_at)||0)}
+  const by=o=>Object.values(o).sort((a,b)=>b.t-a.t||a.l.localeCompare(b.l,'ko'));
+  $('sum').innerHTML=[['전체 클릭',web+imac],['웹(GitHub)',web],['아이맥',imac],['마지막 클릭',last?(d=>`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(last)):'—']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+  rows(by(W),$('tw'));rows(by(L),$('tl'));
+}
+async function load(){
+  const p=pending();
+  if(!URL_||!KEY){say('집계가 아직 꺼져 있어요. <b>config.js</b>의 anonKey에 Supabase publishable 키를 넣고, Supabase SQL Editor에서 <b>tools/supabase-clicks.sql</b>을 한 번 실행하면 그때부터 모든 방문자의 클릭이 모여요.'+(p?`<br>이 기기에서 보내지 못하고 쌓아 둔 클릭: ${p}회 (키를 넣으면 자동으로 올라가요)`:''));render([]);$('at').textContent='';return}
+  $('at').textContent='불러오는 중…';
+  try{const h={'Content-Type':'application/json',apikey:KEY};if(/^eyJ/.test(KEY))h.Authorization='Bearer '+KEY;
+    const r=await fetch(URL_+'/rest/v1/rpc/get_link_clicks',{method:'POST',headers:h,body:'{}'});
+    if(!r.ok)throw new Error(r.status===404?'표가 아직 없어요. tools/supabase-clicks.sql을 실행해 주세요.':'서버 응답 '+r.status);
+    render(await r.json());say(p?`이 기기에서 아직 올라가지 않은 클릭: ${p}회`:'');
+    $('at').textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준';
+  }catch(e){say('불러오지 못했어요: '+esc(e.message||e));$('at').textContent=''}
+}
+$('re').onclick=load;load();setInterval(load,30000);
+</script></body></html>

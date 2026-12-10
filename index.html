@@ -238,6 +238,15 @@ if(reduce){draw()}else{mark(0);requestAnimationFrame(frame)}
 const qov=document.getElementById('qrov'),qbox=document.getElementById('qrcode');
 function openQR(u,l){document.getElementById('qrt').textContent=l;const go=document.getElementById('qrgo');go.setAttribute('href',u);go.dataset.l=l;qbox.textContent='';try{if(!SITE)throw 0;EONQR(qbox,new URL(u,SITE).href,240)}catch(e){qbox.textContent='QR 주소가 아직 설정되지 않았어요.'}qov.hidden=false;go.focus({preventScroll:true})}
 function closeQR(){qov.hidden=true}
+const CLK=(()=>{const c=(window.EON&&window.EON.supabase)||{},url=String(c.url||'').replace(/\/+$/,''),key=c.anonKey||'',src=/github\.io$/.test(location.hostname)?'web':'imac';
+const ld=()=>{try{const q=JSON.parse(localStorage.getItem('eon-clicks')||'[]');return Array.isArray(q)?q:[]}catch(e){return []}},sv=q=>{try{localStorage.setItem('eon-clicks',JSON.stringify(q.slice(-500)))}catch(e){}};
+let busy=false;
+function flush(){if(!url||!key||busy)return;const q=ld();if(!q.length)return;busy=true;const h={'Content-Type':'application/json',apikey:key};if(/^eyJ/.test(key))h.Authorization='Bearer '+key;
+fetch(url+'/rest/v1/rpc/hit_links',{method:'POST',headers:h,body:JSON.stringify({p_items:q}),keepalive:true}).then(r=>{if(r.ok)sv(ld().slice(q.length))}).catch(()=>{}).finally(()=>{busy=false})}
+function hit(k,l){const q=ld();q.push({k,l,s:src});sv(q);flush()}
+addEventListener('online',flush);setInterval(flush,60000);flush();
+return {hit}})();
+document.addEventListener('click',e=>{const a=e.target.closest('#shelves a');if(!a)return;const sh=a.closest('.shelf'),S=SHELVES.find(x=>x.id===(sh&&sh.id)),l=a.dataset.l||a.textContent.replace(/\s*›\s*$/,'').trim();CLK.hit(((S&&S.id)||'etc')+'/'+l,((S&&S.name)||'')+' · '+l)},true);
 document.addEventListener('click',e=>{const a=e.target.closest('a.qrl');if(!a)return;e.preventDefault();openQR(a.getAttribute('href'),a.dataset.l)});
 const vov=document.getElementById('vwov'),vfr=document.getElementById('vwf');
 const VSIZE={'pages/novel.html':[430,9/19.5],'test/':[430,9/19.5],'pages/comic4.html':[980],'pages/comic-short.html':[1400,1.6],'pages/recipe.html':[1280,3/2],'pages/trailer.html?embed':[1600,16/9],'movie/':[1600,2.39],'rhythm/':[1280,4/3],'game/':[1180],'album/':[1280],'board/':[1280],'pages/soon-board.html':[1280],'pages/gallery.html':[1400]};
