@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>[공개] 음악 감상실</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,10 +102,13 @@ input[type=range]:focus-visible{outline:2px dashed var(--ink);outline-offset:3px
   .foot{grid-column:2;grid-row:3;max-width:760px;align-self:end}
   .transport{justify-content:flex-start;gap:14px}
 }
+html.full .brand,html.full .main,html.full .foot{max-width:none}
+html.full .app{padding-right:clamp(32px,4vw,72px)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.disc canvas{animation:none!important}.playing .trk .eq i{animation:none!important;height:8px}}
 </style>
 
+<script>if(/[?&]full\b/.test(location.search)){document.documentElement.classList.add('full');const z=()=>{document.documentElement.style.zoom=String(Math.max(1,Math.min(1.6,innerWidth/1280)))};z();addEventListener('resize',z)}</script>
 <div class="app" id="app">
   <header class="brand"><b>음악 감상실</b><span>MUKEULKKA MALKKA · OST</span></header>
 

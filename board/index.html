@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>먹을까 말까 · 겨울 대비</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../lib/fonts/gfonts.css">
@@ -374,7 +374,8 @@ const PERS = [
 const persOf = f => PERS[Math.max(0, FACEKEYS.indexOf(f))];
 const pick = a => a[rnd(a.length)];
 const flav = (p, k) => p.kind === 'bot' && Math.random() < 0.6 ? pick(persOf(p.face)[k]) + ' ' : '';
-const LIMIT = 4, BOT_DELAY = 3600, JAM = 2, SMOKE = 1, WOOD0 = 3;
+const DEMO = /[?&]demo\b/.test(location.search);
+const LIMIT = 4, BOT_DELAY = DEMO ? 1600 : 3600, JAM = 2, SMOKE = 1, WOOD0 = 3;
 const GOALS = {2:21, 3:23, 4:25, 5:27};
 const deckLooks = n => n <= 3 ? LOOKK.filter(l => l !== 'worm') : LOOKK;
 const deckSize = n => deckLooks(n).length * 9;
@@ -964,6 +965,7 @@ function renderLobby(app, V, mySeat){
   $('#hstart') && ($('#hstart').onclick = hostStart);
 }
 render();
+if (DEMO) { setup.n = 4; setup.seats = setup.seats.map(() => ({kind:'bot'})); showRules = false; startLocal(); }
 </script>
 
 </body></html>

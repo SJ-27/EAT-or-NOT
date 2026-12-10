@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><style>*{scrollbar-width:none}*::-webkit-scrollbar{display:none}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>먹을까 말까</title>
 <script src="../config.js"></script>
 <script>window.DEMO=/[?&]demo\b/.test(location.search);if(DEMO){Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){}}</script>
@@ -1101,7 +1101,8 @@ function eatApple(a,m,act){
   const wasHal=!!S.halluc; S.halluc=null;
   if(!S.tut){
     const p=S.hp/S.maxHp, ch=p>=.6?0:p>=.5?.05:p>=.4?.1:p>=.3?.15:.3;
-    if(Math.random()<ch){S.halluc={t:0};unlock('halluc');addLog({eff:'환각',how:'배가 너무 고프다',desc:'배가 고파서 헛것이 다 보인다... 다음 사과를 먹으면 정신이 든다.',bad:true});setTimeout(()=>{if(S&&S.halluc)pop('헛것이 보인다...',PX+12,GROUND-44)},500)}
+    const hg=a.eff==='hungry'&&!!S.T.hungry;
+    if(hg||Math.random()<ch){S.halluc={t:0};unlock('halluc');addLog({eff:'환각',how:hg?'허기가 몰려온다':'배가 너무 고프다',desc:'배가 고파서 헛것이 다 보인다... 다음 사과를 먹으면 정신이 든다.',bad:true});setTimeout(()=>{if(S&&S.halluc)pop('헛것이 보인다...',PX+12,GROUND-44)},500)}
     else if(wasHal)setTimeout(()=>{if(S&&mode!=='over')pop('정신이 들었다',PX+12,GROUND-44)},450);
   }
   if(e.bad&&!blocked)Music.sting('bad'); else if(a.eff!=='plain')Music.sting('good');
@@ -1564,14 +1565,16 @@ function render(){
 }
 let MIR=false;
 const waveC=document.createElement('canvas'); waveC.width=W*K; waveC.height=H*K; const waveX=waveC.getContext('2d');
-function drawSwirl(){                                    // confusion: spirals turning over the whole screen
-  const cx=W/2,cy=H/2-6,t=reduceMotion?0:clock*2.6;
-  g.globalCompositeOperation='difference'; g.fillStyle='#fff';
-  for(let yy=1;yy<H;yy+=3)for(let xx=1;xx<W;xx+=3){
-    const dx=xx-cx,dy=(yy-cy)*1.6,r=Math.hypot(dx,dy);
-    if(Math.sin(Math.atan2(dy,dx)*3+r*.11-t)>.9)g.fillRect(xx,yy,2,1);
-  }
-  g.globalCompositeOperation='source-over';
+let SWC=null;
+function drawSwirl(){
+  const t=reduceMotion?0:clock*2.6;
+  if(!SWC||SWC.W!==W||SWC.H!==H){const cx=W/2,cy=H/2-6,X=[],Y=[],P=[];
+    for(let yy=1;yy<H;yy+=3)for(let xx=1;xx<W;xx+=3){const dx=xx-cx,dy=(yy-cy)*1.6;X.push(xx);Y.push(yy);P.push(Math.atan2(dy,dx)*3+Math.hypot(dx,dy)*.11)}
+    SWC={W,H,X:Int16Array.from(X),Y:Int16Array.from(Y),P:Float32Array.from(P)}}
+  const {X,Y,P}=SWC,n=P.length;
+  g.globalCompositeOperation='difference'; g.fillStyle='#fff'; g.beginPath();
+  for(let i=0;i<n;i++)if(Math.sin(P[i]-t)>.9)g.rect(X[i],Y[i],2,1);
+  g.fill(); g.globalCompositeOperation='source-over';
 }
 function box(x,y,w,h){g.fillStyle='#000';g.fillRect(x+3,y+3,w,h);g.fillRect(x-2,y-2,w+4,h+4);g.fillStyle='#fff';g.fillRect(x,y,w,h)}
 
