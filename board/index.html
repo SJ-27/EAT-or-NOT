@@ -374,11 +374,22 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
   .gs{width:28px;height:34px}.gw img{width:16px;height:21px}
   .mini .n{font-size:15px}.mini .r{font-size:12px}
 }
+#rslides{position:fixed;inset:0;z-index:40;background:#E9E9E7;display:flex;flex-direction:column;align-items:center;padding:14px 14px 10px;gap:10px}
+#rslides[hidden]{display:none}
+#rslides .rsimg{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#rslides img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);-webkit-user-drag:none;user-select:none}
+#rslides .rsbar{flex:none;display:flex;align-items:center;gap:10px}
+#rslides .rsbar span{min-width:44px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+#rslides #rsprev,#rslides #rsnext{width:44px;height:40px;padding:0;font-size:18px}
+#rslides #rsprev:disabled,#rslides #rsnext:disabled{opacity:.3}
+#rslides #rsgo{font-size:17px;padding:9px 20px}
+#rslides.auto .rsbar button{display:none}
 </style>
 
 <script src="../config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <div class="wrap" id="app"></div>
+<div id="rslides" hidden><div class="rsimg"><img id="rsimg" alt=""></div><div class="rsbar"><button class="btn" type="button" id="rsprev" aria-label="이전 쪽">&lt;</button><span id="rsnum"></span><button class="btn" type="button" id="rsnext" aria-label="다음 쪽">&gt;</button><button class="btn primary" type="button" id="rsgo">바로 해보기</button></div></div>
 <div class="overlay" id="ov" hidden><div class="modal" id="md" role="dialog" aria-modal="true" aria-labelledby="mdt"></div></div>
 <div class="overlay" id="rov" hidden style="z-index:60"><div class="modal" id="rmd" role="dialog" aria-modal="true" aria-label="규칙"></div></div>
 
@@ -880,10 +891,25 @@ function rulesHTML(compact){
 
   </div>`;
 }
-function renderRules(app){
-  app.innerHTML = rulesHTML(false) + `<div class="sub rgo"><button class="btn primary" id="torules-go" style="font-size:18px;padding:12px 26px">게임 준비하기 →</button></div>`;
-  $('#torules-go').onclick = () => { showRules = false; render(); window.scrollTo(0, 0); };
+const RPAGES = ['rules/p1.jpg', 'rules/p2.jpg', 'rules/p3.jpg', 'rules/p4.jpg'];
+RPAGES.forEach(u => { const m = new Image(); m.src = u; });
+const RS = {i:0, timer:null};
+function rsShow(){
+  $('#rsimg').src = RPAGES[RS.i]; $('#rsimg').alt = `규칙 ${RS.i + 1}쪽`; $('#rsnum').textContent = `${RS.i + 1} / ${RPAGES.length}`;
+  $('#rsprev').disabled = RS.i === 0; $('#rsnext').disabled = RS.i === RPAGES.length - 1;
 }
+function rsGo(k){ const j = Math.max(0, Math.min(RPAGES.length - 1, RS.i + k)); if (j !== RS.i) { RS.i = j; rsShow(); } }
+function rsClose(){ clearInterval(RS.timer); RS.timer = null; $('#rslides').hidden = true; }
+function renderRules(app, auto){
+  if (!auto && !$('#rslides').hidden) return;
+  app.innerHTML = ''; RS.i = 0; rsShow(); const box = $('#rslides'); box.hidden = false; box.classList.toggle('auto', !!auto);
+  if (auto) { clearInterval(RS.timer); RS.timer = setInterval(() => { if (RS.i < RPAGES.length - 1) rsGo(1); else { rsClose(); auto(); } }, 5000); }
+}
+$('#rsprev').onclick = () => rsGo(-1); $('#rsnext').onclick = () => rsGo(1);
+$('#rsgo').onclick = () => { rsClose(); showRules = false; render(); window.scrollTo(0, 0); };
+addEventListener('keydown', e => { if ($('#rslides').hidden || RS.timer) return; if (e.key === 'ArrowRight') rsGo(1); else if (e.key === 'ArrowLeft') rsGo(-1); });
+{ let sx = null; const el = $('#rslides'); el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+  el.addEventListener('touchend', e => { if (sx == null || RS.timer) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) rsGo(dx < 0 ? 1 : -1); }); }
 
 
 async function startLocal(){
@@ -994,7 +1020,7 @@ function render(){
   $('#smoke') && ($('#smoke').onclick = () => act({a:'smoke'}));
   $('#pass') && ($('#pass').onclick = () => act({a:'pass'}));
   app.querySelectorAll('.mini').forEach(b => b.onclick = () => ask('방금 먹은 사과', '', [{label:'닫기', value:1, cls:'primary'}], frontHTML(rv.l, rv.e, rv.s, rv.m)));
-  $('#rulesbtn') && ($('#rulesbtn').onclick = () => { const md = $('#rmd'), ov = $('#rov'); md.innerHTML = `<h2>규칙</h2>${rulesHTML(true)}<div class="opts"><button class="btn primary" type="button" id="rulesx">닫기</button></div>`; ov.hidden = false; const x = $('#rulesx'); x.onclick = () => { ov.hidden = true; }; x.focus(); ov.onclick = e => { if (e.target === ov) ov.hidden = true; }; });
+  $('#rulesbtn') && ($('#rulesbtn').onclick = () => { const md = $('#rmd'), ov = $('#rov'); md.innerHTML = `<h2>규칙</h2><div style="display:grid;gap:12px">${RPAGES.map((u, i) => `<img src="${u}" alt="규칙 ${i + 1}쪽" style="width:100%;display:block;border:2px solid var(--ink)">`).join('')}</div><div class="opts"><button class="btn primary" type="button" id="rulesx">닫기</button></div>`; ov.hidden = false; const x = $('#rulesx'); x.onclick = () => { ov.hidden = true; }; x.focus(); ov.onclick = e => { if (e.target === ov) ov.hidden = true; }; });
   $('#again') && ($('#again').onclick = async () => { if (roomApi && NET.mode === 'host') { NET.lastAd = ''; NET.lastSt = ''; roomApi.presence({ad:null}).catch(() => {}); } if (NET.room) { try { await NET.room.leave(); } catch (e) {} } NET.mode = 'local'; NET.room = null; S = null; render(); });
 }
 
@@ -1064,7 +1090,7 @@ function bfit() {
 }
 addEventListener('resize', bfit);
 new MutationObserver(() => { if (!bfit.q) { bfit.q = requestAnimationFrame(() => { bfit.q = 0; bfit(); }); } }).observe(document.getElementById('app'), { childList: true });
-if (DEMO) { setup.n = 4; setup.seats = setup.seats.map(() => ({kind:'bot'})); showRules = false; startLocal(); }
+if (DEMO) { setup.n = 4; setup.seats = setup.seats.map(() => ({kind:'bot'})); showRules = false; document.documentElement.style.opacity = ''; renderRules($('#app'), () => { document.documentElement.style.opacity = '0'; startLocal(); }); }
 </script>
 
 <script src="../lib/click.js"></script>
