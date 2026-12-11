@@ -127,7 +127,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 <div class="panel" id="panel" hidden>
 <div class="duo"><div class="seg" id="md" role="group" aria-label="보기"><button data-v="0">넘김</button><button data-v="1">스크롤</button></div><div class="seg" id="ff" role="group" aria-label="글꼴"><button data-v="0" style="font-family:'KoPub Batang',serif;font-weight:300">바탕</button><button data-v="1" style="font-family:'KoPub Dotum',sans-serif;font-weight:300">돋움</button></div></div>
 <div class="row"><label for="sz">글자 크기</label><div class="rng"><input type="range" id="sz" min="4" max="7" step="1" value="5"><b class="rv px" id="szv">5</b></div></div>
-<div class="row"><label for="lh">행간</label><div class="rng"><input type="range" id="lh" min="150" max="250" step="10" value="200"><b class="rv px" id="lhv">200</b></div></div>
+<div class="row"><label for="lh">행간</label><div class="rng"><input type="range" id="lh" min="150" max="250" step="5" value="215"><b class="rv px" id="lhv">215%</b></div></div>
 </div>
 <div class="pg"><i id="pg"></i></div>
 </header>
@@ -240,15 +240,15 @@ const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 const lines=b=>b.split('\n').map(s=>s.trim()).filter(Boolean);
 const count=b=>lines(b).filter(l=>l!=='---').map(l=>l.replace(/^@/,'')).join(' ').length;
 const round=n=>(Math.round(n/100)*100).toLocaleString('ko-KR');
-const SZ={4:15,5:17,6:19,7:21};
+const SZ={4:16,5:18,6:20,7:22};
 const FF=["'KoPub Batang',serif","'KoPub Dotum',sans-serif"];
 const ok=i=>!!(E[i]&&E[i].b.trim());
 let tt=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
-const K='mm-novel-v1';
+const K='mm-novel-v2';
 let S={last:-1,read:[],md:0,sz:5,fam:0,lh:215};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-if(!(S.sz>=4&&S.sz<=7))S.sz=5;if(!FF[S.fam])S.fam=0;if(!(S.lh>=150&&S.lh<=250))S.lh=200;
+if(!(S.sz>=4&&S.sz<=7))S.sz=5;if(!FF[S.fam])S.fam=0;if(!(S.lh>=150&&S.lh<=250))S.lh=215;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let cur=-1,pg=0,pages=1,W=0;
 const G=60;
