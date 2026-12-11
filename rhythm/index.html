@@ -70,10 +70,12 @@ html.fs #pResult{position:absolute;left:50%;top:8%;transform:translateX(-50%);wi
 <p class="widemsg" id="volMsg" role="status" hidden></p>
 <div class="center">
 <button class="btn big mob-only" type="button" id="mStart">시작</button>
+<div class="mresbtns mob-only" id="mResBtns"><button class="btn big" type="button" id="mAgain">다시 하기</button><button class="btn big" type="button" id="mBack">선곡하기</button></div>
 <div class="mtop mob-only"><button type="button" id="mGear" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg></button><button type="button" id="mExit" aria-label="그만두기"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></button></div>
 <section class="screen" aria-label="게임 화면">
   <canvas id="cv" width="1280" height="960"></canvas>
   <div class="ov spdov" id="spdOv" hidden><button type="button" id="ovDn" aria-label="느리게">−</button><b id="ovSpd">×1.0</b><button type="button" id="ovUp" aria-label="빠르게">+</button><button type="button" class="ok" id="ovOk">완료</button></div>
+  <button class="btn big mob-only" type="button" id="mPick">노래 고르기</button>
   <div class="ov mid" id="midMsg" hidden><div><b id="midT">일시정지</b><span id="midS">Space 또는 Enter로 계속</span></div></div>
 </section>
 
@@ -373,7 +375,15 @@ html.mob.mplay #diffBtn,html.mob.mplay .opt.diff>span:first-child{display:none}
 .mvol button{width:36px;height:34px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:18px;cursor:pointer}
 .mvol output{min-width:1.6em;text-align:center}
 html.mob #mStart{position:absolute;right:16px;bottom:14px;z-index:35;font-size:20px;padding:12px 26px}
-html.mob.playing #mStart,html.mob.mresult #mStart{display:none!important}
+html.mob.playing #mStart,html.mob.mresult #mStart,html.mob:not(.msheet) #mStart,html.mob.mplay #mStart{display:none!important}
+html.mob #mPick{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:20;font-size:20px;padding:12px 30px;white-space:nowrap}
+html.mob.msheet #mPick,html.mob.playing #mPick,html.mob.mresult #mPick,html.mob.mout #mPick{display:none!important}
+html.mob:not(.mplay) .mclose{display:none!important}
+html.mob.msheet:not(.mplay) #pSelect{animation:mfade .3s ease both}
+@keyframes mfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html.mob .mresbtns{position:absolute;right:16px;bottom:14px;z-index:35;display:none!important;flex-direction:column;gap:10px;align-items:stretch}
+html.mob.mresult .mresbtns{display:flex!important}
+html.mob .mresbtns .btn{font-size:17px;padding:10px 18px;white-space:nowrap}
 html.mob .mtop{position:absolute;right:10px;top:10px;z-index:25;display:flex;gap:8px}
 html.mob .mtop button{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 html.mob .mtop svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -395,12 +405,14 @@ html.mob .pads button[data-l="1"],html.mob .pads button[data-l="2"]{align-items:
 .pads svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 html.mob.mplay .sndl{margin-left:0}
 html.mob.mplay .opt.diff{justify-content:flex-start}
-html.mob #pResult{position:absolute;inset:0;z-index:30;border-radius:0;background:var(--bg);box-shadow:none;display:block;padding:0;overflow:auto}
+html.mob #pResult{position:absolute;z-index:30;border-radius:0;background:var(--bg);box-shadow:none;display:block;padding:0;overflow:auto}
 html.mob #pResult[hidden]{display:none}
 html.mob #pResult>*{display:none}
-html.mob #pResult>.mres{display:grid;gap:10px;padding:16px 22px 20px;max-width:720px;margin:0 auto;box-sizing:border-box}
-html.mob #pResult .big{font-size:26px}
-html.mob #pResult .mres{gap:8px;padding-top:12px}
+html.mob #pResult>.mres{display:grid;gap:6px;padding:10px 16px 12px;margin:0 auto;box-sizing:border-box;align-content:center;min-height:100%}
+html.mob #pResult .startrow{display:none!important}
+html.mob.mresult #pResult{animation:mfade .3s ease both}
+html.mob #pResult .big{font-size:24px}
+html.mob #pResult .mres{gap:6px}
 html.mob #pResult h2{font-size:18px}
 html.mob .jgrid div{padding:4px}
 html.mob .jgrid b{font-size:19px}
@@ -1206,7 +1218,7 @@ function pathAt(f){const k=Math.floor(f),fr=f-k;return{x:pathX(k)+(pathX(k+1)-pa
 function secAt(b){if(S&&S.B){const st=S.B.secStarts;let i=0;for(let q=0;q<st.length;q++)if(st[q]/2<=b)i=q;return i}return Math.max(0,Math.floor(b/64))}
 const themeAt=b=>THEMES[secAt(b)%THEMES.length];
 function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-let camY=0,camX=0,CHARXY=[160,168];
+let camY=0,camX=0,CHARXY=[160,168],JUDGEY=200;
 function charBeat(t){if(!S)return clock/BEATDEF*0;if(S.dead&&S.deathBt!=null)return S.deathBt;return Math.max(0,S.P.beatAt(t))}
 function drawProp(kind,x,y,th){
   g.save();g.lineJoin='round';g.lineWidth=1.1;g.strokeStyle=INK;
@@ -1376,7 +1388,7 @@ function charState(t){
 function th2(n){return themeAt(noteBt(n)).night?'#D9D0F7':'#EEE9F8'}
 function noteBt(n){if(n.bt==null)n.bt=S.P.beatAt(n.t);return n.bt}
 function drawStage(t){
-  const gy=H-12,HX=68,PY=146,KY=170,BS=20,sp=126*save.spd2*(S?S.spdMul||1:1),X=tt=>HX+(tt-t)*sp+(save.vpx||0);
+  const gy=H-12,HX=68,PY=MOB?132:146,KY=MOB?156:170,BS=20,sp=126*save.spd2*(S?S.spdMul||1:1),X=tt=>HX+(tt-t)*sp+(save.vpx||0);
   const bt=S?Math.max(0,S.P.beatAt(t)):clock/BEATDEF;
   g.save();g.beginPath();g.rect(0,0,W,gy);g.clip();
   {const s2=secAt(bt),th=THEMES[s2%THEMES.length];let nx=th,k=0;if(S&&S.B){const st=S.B.secStarts[s2+1];if(st!=null){const d=st/2-bt;if(d<2){nx=THEMES[(s2+1)%THEMES.length];k=1-d/2}}}
@@ -1430,7 +1442,7 @@ function drawStage(t){
   if(S)for(const p of S.hitfx){const a=1-p.life/.45;g.save();g.globalAlpha=1-a;g.strokeStyle=p.c;g.lineWidth=2.2*(1-a)+.5;rr(HX-BS/2-a*8,KY-a*8,BS+a*16,BS+a*16,7+a*4);g.stroke();g.restore()}
   let hop=0;if(S&&S.hopAt!=null){const f=(t-S.hopAt)/.22;if(f>=0&&f<1)hop=Math.sin(f*Math.PI)*(S.hopBig?20:11)}
   const missRecent=S&&S.lastJ!=null&&S.notes[S.lastJ]&&S.notes[S.lastJ].res==='yuck'&&t-(S.notes[S.lastJ].jt||0)<.7;
-  const cx=HX,cy=PY-hop;CHARXY=[cx,PY];
+  const cx=HX,cy=PY-hop;CHARXY=[cx,PY];JUDGEY=KY+BS+11;
   if(missRecent){g.save();g.globalAlpha=.9;puff(cx,PY+3,8,false);g.restore()}
   if(S){const hn=S.holding.find(x=>x);S.slide=!!hn;S.jump=false;S.chordHop=false;S.duck=false;S.stumble=missRecent}
   drawChar2(t,cx,cy);
@@ -1486,7 +1498,7 @@ function render(){
   g.fillStyle='#fff';g.fillRect(-4,-4,W+8,H+8);
   const t=S&&S.cur!=null?S.cur:0;
   drawStage(S?t+save.ofs/1000:t);
-  if(S&&S.judge&&clock-S.judge.t<.6){const a=clock-S.judge.t,sz=a<.08?15:13;const jx=CHARXY[0],jy=CHARXY[1]-60-Math.min(a,.15)*20;txt(S.judge.r.toUpperCase(),jx,jy,sz,{color:JCOL[S.judge.r]||INK,sw:3.5});if(S.judge.early)txt(S.judge.early,jx,jy+12,7.5,{color:'#B3A8CC'})}
+  if(S&&S.judge&&clock-S.judge.t<.6){const a=clock-S.judge.t,sz=a<.08?15:13;const jx=CHARXY[0],jy=MOB?JUDGEY+4-Math.min(a,.15)*20:CHARXY[1]-60-Math.min(a,.15)*20;txt(S.judge.r.toUpperCase(),jx,jy,sz,{color:JCOL[S.judge.r]||INK,sw:3.5});if(S.judge.early)txt(S.judge.early,jx,jy+12,7.5,{color:'#B3A8CC'})}
   if(S&&mode==='play'&&!S.dead&&t<-.3){const first=S.notes.length?S.notes[0].t:0;if(t>-3.2&&first-t<5)txt(t<-2.2?'준비':String(Math.ceil(-t)),160,110,26,{color:'#FF6B6B',sw:5})}
   if(mode==='cal'&&CAL){const k=(ac.currentTime-CAL.t0)/CAL.beat;g.save();rr(16,60,288,84,14);g.fillStyle='rgba(255,255,255,.95)';g.fill();
     txt(k<0?'잘 들어 봐!':Math.floor(Math.max(0,k)/4)===0?'연습이야! 네 번째 박에 아무 키나 눌러 봐':'네 번째 박에 꾹!',160,76,10,{stroke:false});
@@ -1582,10 +1594,12 @@ if(MOB){ROOT.classList.add('mob');addEventListener('resize',layoutMob);document.
   const openSheet=play=>{ROOT.classList.toggle('mplay',!!play);ROOT.classList.add('msheet');fitSongs()};
   cv.addEventListener('pointerdown',e=>{if(mode==='select'){openSheet(false)}else if(mode==='play'&&S&&!S.paused){pressBonus(e)}});
   $('mClose').onclick=()=>ROOT.classList.remove('msheet','mplay');
+  $('mPick').onclick=()=>{if(mode==='select')openSheet(false)};
+  $('mAgain').onclick=()=>$('againBtn').click();$('mBack').onclick=()=>{backToSelect();openSheet(false)};
   $('pSelect').addEventListener('pointerdown',e=>{if(e.target===$('pSelect'))ROOT.classList.remove('msheet','mplay')});
   $('mStart').onclick=()=>{ROOT.classList.remove('msheet','mplay');start()};
   $('mGear').onclick=()=>{if(mode==='play'){pause(true);openSheet(true)}else if(mode==='select')openSheet(false)};
-  $('mExit').onclick=()=>{ROOT.classList.remove('msheet','mplay');if(mode==='play'){backToSelect();return}if(mode!=='select')return;stopPreview();ROOT.classList.remove('rot');ROOT.classList.add('mout');try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});layoutMob()};
+  $('mExit').onclick=()=>{if(mode==='select'&&ROOT.classList.contains('msheet')&&!ROOT.classList.contains('mplay')){ROOT.classList.remove('msheet');stopPreview();return}ROOT.classList.remove('msheet','mplay');if(mode==='play'){backToSelect();return}if(mode!=='select')return;stopPreview();ROOT.classList.remove('rot');ROOT.classList.add('mout');try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});layoutMob()};
   $('mVdn').onclick=()=>setVol(save.vol-1);$('mVup').onclick=()=>setVol(save.vol+1);paintVol();
   new MutationObserver(()=>{ROOT.classList.toggle('mresult',!$('pResult').hidden);if(!$('pResult').hidden&&!$('pResult').querySelector('.mres')){const w=document.createElement('div');w.className='mres';while($('pResult').firstChild)w.appendChild($('pResult').firstChild);$('pResult').appendChild(w)}}).observe($('pResult'),{attributes:true,attributeFilter:['hidden']});
 }
