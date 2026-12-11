@@ -282,12 +282,12 @@ let vcur=null;
 const FULL={'game/':'game/?fs','rhythm/':'rhythm/?fs','board/':'board/','album/':'album/?full'};
 function fitV(){if(!vcur)return;if(FULL[vcur]){const win=vov.querySelector('.vwin');win.style.width='';win.style.height='';return}const win=vov.querySelector('.vwin'),bar=win.querySelector('.vbar').offsetHeight+6,[mw,ar]=VSIZE[vcur]||[1280],aw=innerWidth*.94,ah=innerHeight*.9;let w,h;if(ar){w=Math.min(mw,aw,(ah-bar)*ar);h=w/ar+bar}else{w=Math.min(mw,aw);h=Math.min(900,ah)}win.style.width=Math.round(w)+'px';win.style.height=Math.round(h)+'px'}
 function openV(src,l){document.getElementById('vwt').textContent=l;vcur=src;vov.classList.toggle('full',!!FULL[src]);vov.classList.toggle('fullg',src==='game/');vfr.src=FULL[src]||src;vov.hidden=false;fitV();document.getElementById('vwx').focus({preventScroll:true})}
-function closeV(){vov.hidden=true;vov.classList.remove('full','fullg');vfr.src='about:blank';vcur=null}
+function closeV(force){try{if(force!==true&&vfr.contentWindow&&vfr.contentWindow.EON_HOLD&&!confirm('지금 창을 닫으면 온라인 방에서 나가게 돼요. 닫을까요?'))return}catch(e){}vov.hidden=true;vov.classList.remove('full','fullg');vfr.src='about:blank';vcur=null}
 addEventListener('resize',fitV);
 addEventListener('message',e=>{if(e.data==='eon-close'&&!vov.hidden)closeV()});
-document.getElementById('vwfx').addEventListener('click',closeV);
+document.getElementById('vwfx').addEventListener('click',()=>closeV());
 document.addEventListener('click',e=>{const a=e.target.closest('a.vw');if(!a)return;e.preventDefault();openV(a.getAttribute('href'),a.dataset.l)});
-document.getElementById('vwx').addEventListener('click',closeV);
+document.getElementById('vwx').addEventListener('click',()=>closeV());
 vov.addEventListener('click',e=>{if(e.target===vov)closeV()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!vov.hidden)closeV()});
 document.getElementById('qrx').addEventListener('click',closeQR);
@@ -405,7 +405,7 @@ const RESET=['mkmk-nick','mkmk-best','mkmk-codex','mkmk-ach','mkmk-acc','mkmk-ac
 function resetRecords(){if(!/github\.io$/.test(location.hostname))return;try{RESET.forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
 function start(){
   if(on)return;on=true;resetRecords();
-  try{if(typeof closeV==='function')closeV();else{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank'}document.getElementById('qrov').hidden=true}catch(e){}
+  try{if(typeof closeV==='function')closeV(true);else{document.getElementById('vwov').hidden=true;document.getElementById('vwf').src='about:blank'}document.getElementById('qrov').hidden=true}catch(e){}
   ov.hidden=false;hideAsk();fit();load();timer=requestAnimationFrame(run);
 }
 function stop(){
@@ -437,7 +437,7 @@ const EV=['pointermove','pointerdown','keydown','wheel','touchstart'];
 EV.forEach(n=>addEventListener(n,poke,{capture:true}));
 const vf=document.getElementById('vwf');
 vf.addEventListener('load',()=>{try{const cw=vf.contentWindow;EV.forEach(n=>cw.addEventListener(n,()=>{last=Date.now()},{capture:true,passive:true}));cw.addEventListener('scroll',()=>{last=Date.now()},{passive:true})}catch(e){}});
-setInterval(()=>{if(window.EONIntro&&EONIntro.on){last=Date.now();return}if(!on&&!document.hidden&&Date.now()-last>=IDLE)start();},1000);
+setInterval(()=>{if(window.EONIntro&&EONIntro.on){last=Date.now();return}try{if(!vf.closest('[hidden]')&&vf.contentWindow&&vf.contentWindow.EON_HOLD){last=Date.now();return}}catch(e){}if(!on&&!document.hidden&&Date.now()-last>=IDLE)start();},1000);
 addEventListener('resize',()=>{if(on)fit()});
 })();
 </script>

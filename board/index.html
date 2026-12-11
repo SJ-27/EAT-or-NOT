@@ -526,6 +526,11 @@ function ask(title, body, options, html){
 
 const NET = { mode:'local', room:null, lobbyRoom:null, code:'', myPeer:'', pub:null, answered:{}, sentTid:-1, nick:'', pw:'' };
 const LOBBY = { q:'', pick:'' };
+const LS = { get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set:(k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+NET.tok = LS.get('eon_board_tok') || (Math.random().toString(36).slice(2, 12)); LS.set('eon_board_tok', NET.tok);
+const lastRoom = () => { const r = LS.get('eon_board_last'); return r && Date.now() - r.t < 3 * 3600e3 ? r : null; };
+Object.defineProperty(window, 'EON_HOLD', {get:() => NET.mode !== 'local' && !!NET.room});
+addEventListener('beforeunload', e => { if (window.EON_HOLD) { e.preventDefault(); e.returnValue = ''; } });
 let roomApi = null, SBROOM = false;
 async function sbRoomApi(){
   const c = window.EON && window.EON.supabase; if (!c || !c.url || !c.anonKey || !window.supabase) return null;
@@ -568,7 +573,9 @@ function roomListHTML(){
   const q = LOBBY.q.trim().toLowerCase();
   const rs = lobbyRooms().filter(r => !q || r.h.toLowerCase().includes(q));
   if (!rs.length) return `<p class="note">${q ? '찾는 방이 없어요' : '열린 방이 없어요'}</p>`;
-  return rs.map(r => { const full = r.n >= r.m, off = r.pl || full;
+  const lr = lastRoom();
+  return rs.map(r => { const full = r.n >= r.m, back = r.pl && lr && lr.c === r.c, off = !back && (r.pl || full);
+    if (back) return `<div class="ritem"><div class="rinfo"><b>${esc(r.h)}의 방</b><span class="note">${r.n}/${r.m}명 · 게임 중 · 내가 있던 방</span></div><button class="btn primary" data-back="${r.c}">다시 들어가기</button></div>`;
     return `<div class="ritem"><div class="rinfo"><b>${esc(r.h)}의 방</b><span class="note">${r.n}/${r.m}명 · ${r.pl ? '게임 중' : full ? '가득 참' : '대기 중'}</span></div>
       ${LOBBY.pick === r.c && !off ? `<div class="rform"><input class="codein" id="rnick" maxlength="10" placeholder="내 이름" value="${esc(NET.nick)}" aria-label="내 이름"><input class="codein pw" id="rpw" maxlength="4" inputmode="numeric" placeholder="비번 4자리" aria-label="비밀번호"><button class="btn primary" data-go="${r.c}">입장</button></div>`
         : `<button class="btn" data-pick="${r.c}" ${off ? 'disabled' : ''}>들어가기</button>`}</div>`; }).join('');
@@ -576,6 +583,7 @@ function roomListHTML(){
 function bindRoomList(){
   const box = document.getElementById('roomlist'); if (!box) return;
   box.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { LOBBY.pick = b.dataset.pick; NET.err = ''; updateRoomList(); const i = document.getElementById('rpw'); i && document.getElementById('rnick').focus(); });
+  box.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { const lr = lastRoom(); if (!lr) return; NET.nick = lr.nick || NET.nick; joinRoom(lr.c, lr.pw); });
   box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
     const pw = (document.getElementById('rpw').value || '').trim(); NET.nick = (document.getElementById('rnick').value || '').trim();
     if (!/^\d{4}$/.test(pw)) { NET.err = '비밀번호는 숫자 4자리예요.'; render(); return; }
@@ -610,7 +618,11 @@ async function pushPub(){
 function onPeersChange(ch){
   if (NET.mode === 'host') {
     ch.left.forEach(pr => { if (!S) return; const i = S.players.findIndex(p => p.peer === pr.peer);
-      if (i >= 0) { if (S.phase === 'lobby') { S.players[i].peer = null; S.players[i].name = '빈 자리'; } else { S.players[i].kind = 'bot'; S.players[i].peer = null; log(`${S.players[i].name} 연결 끊김 — 컴퓨터가 대신합니다`, true); kickWaiting(); } } });
+      if (i >= 0) { if (S.phase === 'lobby') { S.players[i].peer = null; S.players[i].name = '빈 자리'; } else { S.players[i].kind = 'bot'; S.players[i].peer = null; S.players[i].lostTok = S.players[i].tok || null; log(`${S.players[i].name} 연결 끊김 — 컴퓨터가 대신합니다`, true); kickWaiting(); } } });
+    if (S && S.phase !== 'lobby') NET.room.peers().forEach(g => { const pr = g.presence || {};
+      if (g.sameTab || pr.role !== 'guest' || String(pr.pw || '') !== NET.pw || !pr.tok || S.players.some(p => p.peer === g.peer)) return;
+      const seat = S.players.find(p => p.kind === 'bot' && p.lostTok && p.lostTok === pr.tok);
+      if (seat) { seat.kind = 'remote'; seat.peer = g.peer; seat.lostTok = null; log(`${seat.name} 다시 들어왔어요`, true); } });
     ch.peers.forEach(pr => hostHear(pr));
     if (S) S.rj = NET.room.peers().filter(p => !p.sameTab && p.presence?.role === 'guest' && String(p.presence.pw || '') !== NET.pw).map(p => p.peer).slice(0, 8);
     if (S && S.phase === 'lobby') assignSeats();
@@ -839,7 +851,7 @@ function localAct(a){
 let setup = { n:4, seats:[{kind:'human', name:'리본'}, {kind:'bot'}, {kind:'bot'}, {kind:'bot'}, {kind:'bot'}], online:false };
 const joinCode = (location.hash.match(/^#r-([a-z0-9]{6})$/) || [])[1] || '';
 
-let showRules = !joinCode;
+let showRules = !joinCode && !lastRoom();
 const goalText = () => Object.entries(GOALS).map(([n, g]) => `${n}인 ❄${g}`).join(' · ');
 function meter(v, max, cls){ const n = Math.max(0, Math.min(5, Math.round(v / max * 5))); let h = ''; for (let i = 0; i < 5; i++) h += `<i class="${i < n ? 'on ' + cls : ''}"></i>`; return `<span class="meter">${h}</span>`; }
 function rulesHTML(compact){
@@ -933,7 +945,7 @@ function assignSeats(){
   if (!S || S.phase !== 'lobby' || !NET.room) return;
   const guests = NET.room.peers().filter(p => !p.sameTab && p.presence?.role === 'guest' && String(p.presence.pw || '') === NET.pw);
   S.players.forEach(p => { if (p.kind === 'remote' && p.peer && !guests.find(g => g.peer === p.peer)) { p.peer = null; p.name = '빈 자리'; } });
-  guests.forEach(g => { if (S.players.find(p => p.peer === g.peer)) return; const seat = S.players.find(p => p.kind === 'remote' && !p.peer); if (seat) { seat.peer = g.peer; seat.name = String(g.presence.nick || '친구').slice(0, 10); } });
+  guests.forEach(g => { if (S.players.find(p => p.peer === g.peer)) return; const seat = S.players.find(p => p.kind === 'remote' && !p.peer); if (seat) { seat.peer = g.peer; seat.tok = g.presence.tok || null; seat.name = String(g.presence.nick || '친구').slice(0, 10); } });
 }
 function hostStart(){
   S.players.forEach((p, i) => { if (p.kind === 'remote' && !p.peer) { p.kind = 'bot'; p.name = BOTNAME[i]; } });
@@ -945,7 +957,8 @@ async function joinRoom(code, pw){
   NET.pw = pw;
   try { await openRoom(code); } catch (e) { NET.err = '방에 들어갈 수 없어요. 코드를 확인해 주세요.'; render(); return; }
   NET.mode = 'client'; NET.myPeer = myPeerLabel();
-  await NET.room.presence({role:'guest', nick:NET.nick || '친구', pw});
+  await NET.room.presence({role:'guest', nick:NET.nick || '친구', pw, tok:NET.tok});
+  LS.set('eon_board_last', {c:code, pw, nick:NET.nick || '친구', t:Date.now()});
   render();
 }
 
@@ -1021,7 +1034,7 @@ function render(){
   $('#pass') && ($('#pass').onclick = () => act({a:'pass'}));
   app.querySelectorAll('.mini').forEach(b => b.onclick = () => ask('방금 먹은 사과', '', [{label:'닫기', value:1, cls:'primary'}], frontHTML(rv.l, rv.e, rv.s, rv.m)));
   $('#rulesbtn') && ($('#rulesbtn').onclick = () => { const md = $('#rmd'), ov = $('#rov'); md.innerHTML = `<h2>규칙</h2><div style="display:grid;gap:12px">${RPAGES.map((u, i) => `<img src="${u}" alt="규칙 ${i + 1}쪽" style="width:100%;display:block;border:2px solid var(--ink)">`).join('')}</div><div class="opts"><button class="btn primary" type="button" id="rulesx">닫기</button></div>`; ov.hidden = false; const x = $('#rulesx'); x.onclick = () => { ov.hidden = true; }; x.focus(); ov.onclick = e => { if (e.target === ov) ov.hidden = true; }; });
-  $('#again') && ($('#again').onclick = async () => { if (roomApi && NET.mode === 'host') { NET.lastAd = ''; NET.lastSt = ''; roomApi.presence({ad:null}).catch(() => {}); } if (NET.room) { try { await NET.room.leave(); } catch (e) {} } NET.mode = 'local'; NET.room = null; S = null; render(); });
+  $('#again') && ($('#again').onclick = async () => { LS.set('eon_board_last', null); if (roomApi && NET.mode === 'host') { NET.lastAd = ''; NET.lastSt = ''; roomApi.presence({ad:null}).catch(() => {}); } if (NET.room) { try { await NET.room.leave(); } catch (e) {} } NET.mode = 'local'; NET.room = null; S = null; render(); });
 }
 
 function seatRow(i){
