@@ -210,6 +210,13 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .pl.cur .bub:not(.empty){border-color:var(--red)}
 .news{align-self:center;background:var(--ink);color:var(--card);border-radius:999px;padding:6px 18px;font-size:14px;text-align:center;max-width:100%}
 .pop{animation:pop .35s ease-out}
+.clrows{display:grid;gap:10px;margin-top:12px}
+.clrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;border-top:2px dashed var(--line,#ccc);padding-top:8px}
+.clwho{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.clwho img{width:28px;height:28px;image-rendering:pixelated}.clsum{font-weight:700;margin-left:auto}
+.clcards{display:flex;flex-wrap:wrap;gap:6px}
+.clc{width:56px;border:2px solid var(--ink);border-radius:8px;background:var(--card);display:grid;justify-items:center;padding:4px 2px;gap:1px;animation:rvflip .4s ease both}
+.clc img{width:32px;height:32px;image-rendering:pixelated}.clc b{font-size:13px}.clc b.neg{color:var(--red)}.clc small{font-size:10px}
+@media (max-width:600px){.clrow{grid-template-columns:1fr}}
 #rvshow{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none;background:rgba(20,20,20,.25)}
 #rvshow[hidden]{display:none}
 #rvshow .rvcard{width:min(340px,84vw);background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:14px;display:grid;gap:10px;justify-items:stretch}
@@ -492,7 +499,7 @@ const RVT = {k:'', t:0, h:null};
 function rvOverlay(rv, tid){
   let box = document.getElementById('rvshow'); if (!box) { box = document.createElement('div'); box.id = 'rvshow'; document.body.appendChild(box); }
   if (!rv || FF) { box.hidden = true; return; }
-  const k = [rv.l, rv.e, rv.by, rv.m, tid].join('|');
+  const k = [rv.l, rv.e, rv.by, rv.m, view()?.dc].join('|');
   if (k !== RVT.k) { RVT.k = k; RVT.t = Date.now(); box.innerHTML = `<div class="rvcard"><div class="rvhd"><img src="${IMG['f_' + (view()?.pl?.[rv.by]?.f ?? 0)]}" alt=""><b>${esc(view()?.pl?.[rv.by]?.n || '')}</b><span>${METHOD[rv.m] || '먹자'}!</span></div><img class="rvimg" src="${IMG[rv.l]}" alt="${LOOKS[rv.l]}">${frontHTML(rv.l, rv.e, rv.s, rv.m)}</div>`; box.hidden = false; box.classList.remove('go'); void box.offsetWidth; box.classList.add('go');
     clearTimeout(RVT.h); RVT.h = setTimeout(() => { box.hidden = true; }, 2700); }
 }
@@ -521,7 +528,8 @@ function cleanPub(P){
   const q = P.q && typeof P.q === 'object' ? {id:num(P.q.id), to:num(P.q.to), t:str(P.q.t), b:String(P.q.b ?? '').slice(0, 200), o:(Array.isArray(P.q.o) ? P.q.o : []).slice(0, 6).map(o => [str(o[0]), num(o[1]), o[2] ? 1 : 0, ['primary','lime',''].includes(o[3]) ? o[3] : '']), cd:(Array.isArray(P.q.cd) ? P.q.cd : []).slice(0, 2).map(c => ({look:str(c[0]), eff:str(c[1]), snow:num(c[2]), mode:num(c[3])}))} : null;
   const rv = P.rv && E[P.rv.e] && LOOKS[P.rv.l] ? {l:P.rv.l, e:P.rv.e, s:num(P.rv.s), m:num(P.rv.m), by:Math.min(pl.length - 1, Math.max(0, num(P.rv.by)))} : null;
   const fin = P.fin && typeof P.fin === 'object' ? {tot:num(P.fin.tot), ok:P.fin.ok ? 1 : 0, win:(Array.isArray(P.fin.win) ? P.fin.win : []).map(num).filter(i => i >= 0 && i < pl.length), cm:(Array.isArray(P.fin.cm) ? P.fin.cm : []).filter(x => Array.isArray(x)).slice(0, 5).map(x => [num(x[0]), String(x[1] ?? '').slice(0, 60)]).filter(x => x[0] >= 0 && x[0] < pl.length)} : null;
-  return {ph:['lobby','turn','done'].includes(P.ph) ? P.ph : 'turn', cur:Math.min(pl.length - 1, Math.max(0, num(P.cur))), rot:Math.min(4, num(P.rot)), sn:P.sn ? 1 : 0, dc:num(P.dc), top:LOOKS[P.top] ? P.top : '', goal:num(P.goal), tid:num(P.tid),
+  const cl = Array.isArray(P.cl) ? P.cl.slice(0, pl.length).map(a => (Array.isArray(a) ? a : []).slice(0, 46).map(c => ({l:LOOKS[c && c.l] ? c.l : 'shine', s:num(c && c.s), sm:c && c.sm ? 1 : 0, jm:c && c.jm ? 1 : 0}))) : null;
+  return {cl, ph:['lobby','turn','cellar','done'].includes(P.ph) ? P.ph : 'turn', cur:Math.min(pl.length - 1, Math.max(0, num(P.cur))), rot:Math.min(4, num(P.rot)), sn:P.sn ? 1 : 0, dc:num(P.dc), top:LOOKS[P.top] ? P.top : '', goal:num(P.goal), tid:num(P.tid),
     pl, nw:Array.isArray(P.nw) ? [str(P.nw[0]).slice(0, 80), num(P.nw[1])] : null, rv, q, fin, code:str(P.code).slice(0, 6), gone:!!P.gone, rj:Array.isArray(P.rj) ? P.rj.filter(x => typeof x === 'string').slice(0, 8) : []};
 }
 let modalBusy = Promise.resolve();
@@ -684,7 +692,7 @@ function addGrowl(p, n){
 function pub(){
   return { ph:S.phase, cur:S.cur, rot:S.rot, sn:S.snowed ? 1 : 0, dc:S.deck.filter(c => !c.snowCard).length, top:S.deck[0] && !S.deck[0].snowCard ? S.deck[0].look : '', goal:S.goal, tid:S.tid,
     pl:S.players.map(p => ({n:p.name.slice(0, 10), f:p.face, k:p.kind, s:p.seeds, w:p.wood, g:p.growl, c:p.cellar.length, fd:p.food ?? null, lo:p.low ? 1 : 0, pe:p.peer || '', sy:p.say ? [p.say.t, p.say.k, p.say.n] : null})),
-    nw:S.news ? [S.news.t, S.news.n] : null, rv:S.reveal, q:S.q, fin:S.final || null, code:NET.code, rj:S.rj || [] };
+    nw:S.news ? [S.news.t, S.news.n] : null, cl:S.phase === 'cellar' ? S.cl : null, rv:S.reveal, q:S.q, fin:S.final || null, code:NET.code, rj:S.rj || [] };
 }
 
 function setupGame(seats){
@@ -802,8 +810,15 @@ async function doPass(seat){
   if (p.kind !== 'bot') log(`패스! 몰래 보고 넘겼다`, false, seat);
 }
 
-function winter(){
-  S.phase = 'done'; if (FF) { FF = false; document.documentElement.style.opacity = ''; } log('☃ 겨울 카드! 겨울이 왔다', true); if (DEMO) setTimeout(() => { try { parent.postMessage('eon-demo-end', '*') } catch (e) {} }, 9000);
+async function winter(){
+  if (FF) { FF = false; document.documentElement.style.opacity = ''; }
+  S.phase = 'cellar'; S.reveal = null; S.q = null; log('☃ 겨울 카드! 곳간을 열어 봅시다', true);
+  S.cl = S.players.map(p => p.cellar.map(c => ({l:c.look, s:c.snow + (c.smoked ? SMOKE : 0), sm:c.smoked ? 1 : 0, jm:c.jam ? 1 : 0})));
+  render(); pushPub();
+  const manual = !DEMO && (NET.mode === 'host' || S.players.some(p => p.kind === 'human'));
+  await new Promise(res => { const t = setTimeout(res, manual ? 30000 : 9000); S.clNext = () => { clearTimeout(t); res(); }; });
+  S.clNext = null;
+  S.phase = 'done'; if (DEMO) setTimeout(() => { try { parent.postMessage('eon-demo-end', '*') } catch (e) {} }, 9000);
   let total = 0;
   S.players.forEach(p => { p.food = p.cellar.reduce((a, c) => a + c.snow + (c.smoked ? SMOKE : 0), 0); total += p.food; });
   const ps = S.players, min = Math.min(...ps.map(p => p.cellar.length)), same = ps.every(p => p.cellar.length === min);
@@ -1026,6 +1041,13 @@ function render(){
           <button class="act boil" id="smoke" ${canAct && cp.w > 0 ? '' : 'disabled'}>삶아서 곳간으로</button>
         </div>
       </div></section>`;
+  } else if (V.ph === 'cellar' && V.cl) {
+    const sums = V.cl.map(a => a.reduce((x, c) => x + c.s, 0)), tot = sums.reduce((a, b) => a + b, 0);
+    stage = `<section class="stage cellar" aria-label="곳간 공개"><div class="side" style="min-width:100%">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px"><div><div class="note">☃ 겨울이 왔어요! 모든 곳간의 사과를 뒤집어 봅시다</div><div class="big-total">❄ ${tot} / ${V.goal}</div></div></div>
+      <div class="clrows">${V.pl.map((q, i) => `<div class="clrow"><div class="clwho"><img src="${IMG['f_' + q.f]}" alt=""><b>${esc(q.n)}</b><span class="clsum">❄ ${sums[i]}</span></div>
+        <div class="clcards">${V.cl[i].length ? V.cl[i].map((c, j) => `<div class="clc" style="animation-delay:${(i * 6 + j) * 60}ms"><img src="${IMG[c.l]}" alt="${LOOKS[c.l]}"><b class="${c.s < 0 ? 'neg' : ''}">❄ ${c.s > 0 ? '+' : ''}${c.s}</b>${c.sm ? '<small>삶음</small>' : c.jm ? '<small>잼</small>' : ''}</div>`).join('') : '<span class="note">저장한 사과 없음</span>'}</div></div>`).join('')}</div>
+      ${NET.mode !== 'client' ? `<div class="sub"><button class="btn primary" id="clnext" style="font-size:18px;padding:10px 22px">최종 결과 보기 →</button></div>` : `<p class="note">방장이 결과를 열 때까지 잠시 기다려 주세요.</p>`}</div></section>`;
   } else if (V.ph === 'done' && V.fin) {
     const r = V.fin;
     stage = `<section class="stage" aria-label="겨울 결과"><div class="side" style="min-width:100%">
@@ -1061,6 +1083,7 @@ function render(){
   $('#pass') && ($('#pass').onclick = () => act({a:'pass'}));
   app.querySelectorAll('.mini').forEach(b => b.onclick = () => ask('방금 먹은 사과', '', [{label:'닫기', value:1, cls:'primary'}], frontHTML(rv.l, rv.e, rv.s, rv.m)));
   $('#rulesbtn') && ($('#rulesbtn').onclick = () => { const md = $('#rmd'), ov = $('#rov'); md.innerHTML = `<h2>규칙</h2><div style="display:grid;gap:12px">${RPAGES.map((u, i) => `<img src="${u}" alt="규칙 ${i + 1}쪽" style="width:100%;display:block;border:2px solid var(--ink)">`).join('')}</div><div class="opts"><button class="btn primary" type="button" id="rulesx">닫기</button></div>`; ov.hidden = false; const x = $('#rulesx'); x.onclick = () => { ov.hidden = true; }; x.focus(); ov.onclick = e => { if (e.target === ov) ov.hidden = true; }; });
+  $('#clnext') && ($('#clnext').onclick = () => { S && S.clNext && S.clNext(); });
   $('#again') && ($('#again').onclick = async () => { LS.set('eon_board_last', null); if (roomApi && NET.mode === 'host') { NET.lastAd = ''; NET.lastSt = ''; roomApi.presence({ad:null}).catch(() => {}); } if (NET.room) { try { await NET.room.leave(); } catch (e) {} } NET.mode = 'local'; NET.room = null; S = null; render(); });
 }
 
