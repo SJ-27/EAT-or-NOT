@@ -339,7 +339,7 @@ const scroller=w=>{const d=w.document;return d.scrollingElement||d.documentEleme
 const STEPS=[
   {l:'게임',q:'게임을 해 볼까?',go:'game/',src:'game/?demo&fs',dur:80,local:1,endMsg:1},
   {l:'게임 트레일러',q:'트레일러를 볼까?',go:'pages/trailer.html?embed',src:'pages/trailer.html?embed',dur:50},
-  {l:'영화 예고편',q:'예고편을 볼까?',go:'movie/',src:'movie/?auto',dur:90},
+  {l:'영화 예고편',q:'예고편을 볼까?',go:'movie/',src:'movie/?auto',dur:38,durR:[30,45]},
   {l:'웹소설',q:'이 소설을 읽어 볼까?',go:'pages/novel.html',src:'pages/attract/novel.html',ar:9/16,wr:9/19.5,dur:400,endMsg:1},
   {l:'4컷 만화',q:'이 만화를 볼까?',go:'pages/comic4.html',src:'pages/attract/comic4.html',dur:25},
   {l:'스토리 단편 만화',q:'이 만화를 볼까?',go:'pages/comic-short.html',slides:[1,2,3,4].map(n=>`../comic-short/p0${n}.jpg`),per:5},
@@ -354,6 +354,7 @@ const keep=()=>{try{localStorage.setItem('eon-attract',JSON.stringify(st))}catch
 let on=false,timer=null,last=Date.now(),px=-1,py=-1,step=null,w=null,stepAt=0,tr=0;
 function fit(){win.style.width='';win.style.height='';win.style.left=win.style.right='';win.style.top=win.style.bottom='';if(step&&step.wr){const wd=Math.round(innerHeight*step.wr),hh=Math.min(innerHeight,Math.round(wd/step.ar));win.style.left=win.style.right=Math.round((innerWidth-wd)/2)+'px';win.style.top=win.style.bottom=Math.round((innerHeight-hh)/2)+'px'}else if(step&&step.ar&&!step.slides){const m=Math.max(0,Math.round((innerWidth-innerHeight*step.ar)/2));win.style.left=win.style.right=m+'px'}let r='6vw';if(step&&step.ar){const cw=step.wr?innerHeight*step.wr:innerHeight*step.ar,m=(innerWidth-cw)/2;if(m>=400)r=Math.round((m-340)/2)+'px'}ov.style.setProperty('--askr',r)}
 function load(){
+  {const sp=STEPS[st.i];if(sp&&sp.durR&&!st.t)sp.dur=sp.durR[0]+Math.random()*(sp.durR[1]-sp.durR[0])}
   step=STEPS[st.i];tt.textContent=step.l;ask.querySelector('p').textContent=step.q||'계속 볼까?';fit();step._s=-1;w=null;
   fr.onload=()=>{if(!on)return;w=fr.contentWindow;stepAt=performance.now()-st.t*1000;
     try{EV.forEach(n=>w.addEventListener(n,poke,{capture:true}))}catch(e){}

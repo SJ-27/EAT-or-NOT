@@ -32,13 +32,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#141414;fon
 .flow span{visibility:hidden}
 .flow.shown span{visibility:visible}
 .flow span.on{visibility:visible}
+.rbar{position:absolute;z-index:3;left:0;right:0;top:0;height:13vw;display:flex;align-items:center;gap:4vw;padding:0 5vw;background:#fff;border-bottom:1px solid #e6e6e6;font-size:3.6vw;color:#141414;opacity:0;transform:translateY(-100%);transition:opacity .3s,transform .3s}
+.rbar.on{opacity:1;transform:none}
+.rbar .back{font-weight:700;padding:2vw 3vw 2vw 0}
+.rbar .rt{color:#707070}
 .pgn{position:absolute;right:7vw;bottom:3.4%;font-family:'KoPub Batang',serif;font-size:3vw;color:#b5b5b5;letter-spacing:.05em}
 </style></head><body>
 <section class="scr" id="home"><div id="hin">
 <div class="cover"><p class="k">웹소설 · 전 5화</p><div id="ca"></div><h1>먹을까 말까</h1><p class="lede">먹을 수 있는 게 사과밖에 남지 않은 세상. 그런데 그 사과를 먹어도 되는지 알 수가 없다.</p><div class="cta">1화부터 읽기</div></div>
 <p class="lh">목록</p><ol class="list" id="list"></ol>
 </div></section>
-<section class="scr off" id="rd"><div class="frame"><div class="flow" id="flow"></div></div><div class="pgn" id="pgn"></div></section>
+<section class="scr off" id="rd"><div class="rbar" id="rbar"><span class="back" id="back">‹ 목록</span><span class="rt" id="rt"></span></div><div class="frame"><div class="flow" id="flow"></div></div><div class="pgn" id="pgn"></div></section>
 <script src="../../lib/fakecursor.js"></script>
 <script>
 (()=>{
@@ -53,12 +57,12 @@ const flow=document.getElementById('flow');
 const num=document.createElement('div');num.className='num';num.textContent='1';flow.appendChild(num);
 const spans=[];
 const addEp=(LL,ep)=>{if(ep>1){const nm=document.createElement('div');nm.className='num nb';nm.textContent=String(ep);flow.appendChild(nm)}for(const l of LL){const p=document.createElement('p');if(l==='---'){p.className='br';p.textContent='＊';flow.appendChild(p);continue}
-  for(const ch of l){const s=document.createElement('span');s.textContent=ch;p.appendChild(s);spans.push(s)}flow.appendChild(p)}};addEp(L,1);addEp(L2,2);
+  for(const ch of l){const s=document.createElement('span');s.textContent=ch;p.appendChild(s);spans.push(s)}flow.appendChild(p)}};addEp(L,1);
 const C=window.FakeCursor,W=ms=>new Promise(r=>setTimeout(r,ms));
 let ac=null;
 function tick(){try{ac=ac||new AudioContext();const n=ac.createBufferSource(),b=ac.createBuffer(1,Math.floor(ac.sampleRate*.025),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);n.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1800+Math.random()*1600;f.Q.value=1.4;const g=ac.createGain();g.gain.value=.5+Math.random()*.4;n.connect(f).connect(g).connect(ac.destination);n.start()}catch(e){}}
 let page=0,pages=1,step=0;
-function measure(){const fw=flow.parentElement.clientWidth,gap=parseFloat(getComputedStyle(flow).columnGap)||0;step=fw+gap;pages=Math.max(1,Math.ceil((flow.scrollWidth+gap)/step));showPg()}
+function measure(){const fw=flow.parentElement.clientWidth,gap=parseFloat(getComputedStyle(flow).columnGap)||0;step=fw+gap;const ls=spans[spans.length-1]||flow.lastElementChild;pages=Math.max(1,Math.floor((ls.offsetLeft+1)/step)+1);showPg()}
 function showPg(){document.getElementById('pgn').textContent=`${page+1} / ${pages}`}
 function turn(){if(page>=pages-1)return;page++;flow.style.transform=`translateX(${-page*step}px)`;showPg()}
 async function type(){const fw=flow.parentElement.clientWidth,first=spans.filter(s=>s.offsetLeft<fw);const n=first.length,t0=performance.now(),dur=2200;let k=0,last=0;
@@ -67,16 +71,22 @@ async function type(){const fw=flow.parentElement.clientWidth,first=spans.filter
 const home=document.getElementById('home'),hin=document.getElementById('hin'),rd=document.getElementById('rd');
 (async()=>{
   await (document.fonts?document.fonts.ready:W(300));
-  await W(1600);
+  document.getElementById('rt').textContent='1화 · '+T[0];
+  const T0=performance.now();
+  await W(2400);
   C.show(innerWidth*.6,innerHeight*.72);await W(350);
   const max=hin.scrollHeight-innerHeight,goal=Math.min(max,list.offsetTop-innerHeight*.25);let y=0;
   const drag=async(dist,ms)=>{const y0=y,sx=C.x,sy=C.y;await C.drag(sx,sy-dist*.9,ms,e=>{y=y0+dist*e;hin.style.transform=`translateY(${-y}px)`})};
   await drag(goal*.55,700);await C.move(innerWidth*.55,innerHeight*.75,450);await drag(goal*.45,650);
-  await W(500);
-  const li=list.children[0];await C.to(li,800);li.classList.add('hv');await W(300);await C.click();await W(200);
+  await W(300);
+  for(const k of [2,3,1]){const it=list.children[k];if(!it)continue;await C.to(it,650);it.classList.add('hv');await W(450);it.classList.remove('hv')}
+  const li=list.children[0];const wait0=T0+9100-performance.now();if(wait0>0)await W(wait0);await C.to(li,700);li.classList.add('hv');await W(200);await C.click();await W(200);
   home.classList.add('off');rd.classList.remove('off');C.hide();
-  await W(500);measure();await type();measure();
-  for(;;){if(page>=pages-1){await W(12000);break}await W(7100);C.show(innerWidth*.82,innerHeight*.55);await W(250);await C.drag(innerWidth*.2,innerHeight*.53,450);turn();await W(200);C.hide()}
+  await W(500);measure();let ps=performance.now();await type();measure();
+  for(;;){const left=ps+12000-performance.now();if(page>=pages-1){if(left>0)await W(left);break}if(left>1000)await W(left-1000);C.show(innerWidth*.82,innerHeight*.55);await W(250);await C.drag(innerWidth*.2,innerHeight*.53,450);turn();ps=performance.now();await W(200);C.hide()}
+  C.show(innerWidth*.5,innerHeight*.5);await W(300);await C.click();document.getElementById('rbar').classList.add('on');await W(700);
+  await C.to(document.getElementById('back'),700);await W(200);await C.click();
+  rd.classList.add('off');home.classList.remove('off');li.classList.remove('hv');await W(1500);C.hide();
   try{parent.postMessage('eon-demo-end','*')}catch(e){}
 })();
 })();

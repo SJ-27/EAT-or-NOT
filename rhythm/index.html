@@ -1019,7 +1019,7 @@ function evalPhrase(p){
   const look=P.look||LOOKS[0];let cand=POOL[tier].filter(k=>look.pool.includes(k)&&k!==S.lastEff);if(!cand.length)cand=POOL[tier].filter(k=>look.pool.includes(k));if(!cand.length)cand=POOL[tier].filter(k=>k!==S.lastEff);if(!cand.length)cand=POOL[tier];
   const key=cand[Math.floor(Math.random()*cand.length)];const e=EFF[key];S.lastEff=key;
   if(!e.good&&shield){S.show={name:e.n+' 무효',d:'무적이라 나쁜 사과를 막아 냈어! 끄떡없지?',look,t:0,good:true};sting('good');return}
-  if(e.sp){S.dbl=true;S.form=e.form;S.formEnd=now+3.5;S.scene=key;S.sceneT=0;S.show={name:e.n,d:e.d,look,t:0,good:true,sp:true};sting('good');return}
+  if(e.sp){if(DEMO&&!S._cut){S._cut=1;setTimeout(()=>{if(S&&!S.ended&&!S.dead)finish()},5000)}S.dbl=true;S.form=e.form;S.formEnd=now+3.5;S.scene=key;S.sceneT=0;S.show={name:e.n,d:e.d,look,t:0,good:true,sp:true};sting('good');return}
   const dbl=S.dbl&&key!=='death';if(dbl)S.dbl=false;let until2=until;if(dbl){for(let q=p+1;q<S.phrases.length;q++)if(S.phrases[q]){until2=nextPhraseEnd(q);break}}
   if(e.good){S.goodA++;S.badRun=0;S.mult=Math.min(5,(S.goodRun?S.mult:Math.max(1,S.mult))+[0,.1,.2,.3][e.t]);S.goodRun++}
   else{S.badA++;S.goodRun=0;S.mult=S.badRun?Math.max(.3,S.mult-.1):1;S.badRun++}
@@ -1096,6 +1096,7 @@ function pause(on){
   else{ac.resume().catch(()=>{});$('midMsg').hidden=true}
 }
 
+function demoCut(t){if(DEMO&&!S._cut&&t>46){S._cut=1;finish()}}
 const DCYC=['g2','g3','b1','g2','b2','g1','g3','b1','g2','b3'];
 function demoMinor(t){if(!S._mr){S._mr=[];const sg=SONGS.find(x=>x.id===save.sel),B=sg&&sg.builtin&&BUILT[sg.builtin];if(B){let a=null;B.steps.forEach((st,i)=>{if(st.mn&&a==null)a=B.T[i];if(!st.mn&&a!=null){S._mr.push([a,B.T[i]]);a=null}});if(a!=null)S._mr.push([a,1e9])}}return S._mr.some(([a,b])=>t>=a-.2&&t<b)}
 function demoPlan(n){S._pl=S._pl||{};const k=n.ph==null?-1:n.ph;if(S._pl[k])return S._pl[k];let v;if(demoMinor(n.t))v=Math.random()<.5?'b2':'b3';else{S._pc=S._pc||0;v=DCYC[S._pc++%DCYC.length]}return S._pl[k]=v}
@@ -1120,6 +1121,7 @@ function update(dt){
   if(active('hungry',t)){S.growl=(S.growl||0)-dt;if(S.growl<=0){S.growl=1.6;S.pops.push({s:'꼬르륵',life:1.2})}}
   const wm=winMul(t);
   if(DEMO){
+    demoCut(t);if(S.ended)return;
     for(let i=S.next;i<S.notes.length;i++){const n=S.notes[i];if(n.t-.3>t)break;if(n._j==null)n._j=demoOff(n);if(n._j>=9||n.t+n._j>t)continue;if(n.res||n._ap)continue;n._ap=1;const cf=active('confuse',t);for(const k0 of(n.keys||[n.l])){const k=cf&&(k0===1||k0===2)?3-k0:k0;press(k)}}
     for(let l=0;l<4;l++){const hd=S.holding&&S.holding[l];if(hd&&hd.end&&t>=hd.end-.02){const cf=active('confuse',t);release(cf&&(l===1||l===2)?3-l:l)}}
     for(let l=0;l<4;l++)if(S.down[l]&&!(S.holding&&S.holding[l])&&S.press[l]<=0)S.down[l]=false;

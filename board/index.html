@@ -425,6 +425,8 @@ const persOf = f => PERS[Math.max(0, FACEKEYS.indexOf(f))];
 const pick = a => a[rnd(a.length)];
 const flav = (p, k) => p.kind === 'bot' && Math.random() < 0.6 ? pick(persOf(p.face)[k]) + ' ' : '';
 const DEMO = /[?&]demo\b/.test(location.search);
+let FF = DEMO;
+if (FF) document.documentElement.style.opacity = '0';
 const LIMIT = 4, BOT_DELAY = DEMO ? 1600 : 3600, JAM = 2, SMOKE = 1, WOOD0 = 3;
 const GOALS = {2:21, 3:23, 4:25, 5:27};
 const deckLooks = n => n <= 3 ? LOOKK.filter(l => l !== 'worm') : LOOKK;
@@ -618,7 +620,7 @@ function getAction(seat){
   return new Promise(res => {
     waiters.act = {seat, res, tid:S.tid};
     render();
-    if (p.kind === 'bot') setTimeout(() => { if (waiters.act && waiters.act.tid === S.tid) { const a = botAction(seat); waiters.act = null; res(a); } }, BOT_DELAY);
+    if (p.kind === 'bot') setTimeout(() => { if (waiters.act && waiters.act.tid === S.tid) { const a = botAction(seat); waiters.act = null; res(a); } }, FF ? 15 : BOT_DELAY);
   });
 }
 function kickWaiting(){ // 끊긴 자리를 봇이 이어받음
@@ -628,7 +630,7 @@ function kickWaiting(){ // 끊긴 자리를 봇이 이어받음
 function decide(seat, kind, ctx, title, body, opts, cards){
   const html = cardsHTML(cards);
   const p = S.players[seat];
-  if (p.kind === 'bot') return sleep(BOT_DELAY / 2).then(() => botDecide(kind, seat, ctx));
+  if (p.kind === 'bot') return sleep(FF ? 8 : BOT_DELAY / 2).then(() => botDecide(kind, seat, ctx));
   if (p.kind === 'human') return ask(title, body, opts, html);
   return new Promise(res => { // 원격
     const id = (S.qid = (S.qid || 0) + 1);
@@ -685,7 +687,7 @@ async function doEat(seat, m){
   if (r.seeds) { addSeeds(p, r.seeds); if (e.pick && r.seeds > 0) await doShare(seat, r.seeds); }
   if (r.growl) addGrowl(p, r.growl);
   if (r.rat) await doRat(seat, r.rat);
-  await sleep(p.kind === 'bot' ? 2000 : 150);
+  await sleep(FF ? 10 : p.kind === 'bot' ? 2000 : 150);
 }
 async function doShare(seat, n){
   const opts = S.players.map((x, i) => ({label:`${x.name} (씨앗 ${x.seeds})`, value:i, disabled:i === seat}));
@@ -719,7 +721,7 @@ async function doPass(seat){
 }
 
 function winter(){
-  S.phase = 'done'; log('☃ 겨울 카드! 겨울이 왔다', true); if (DEMO) setTimeout(() => { try { parent.postMessage('eon-demo-end', '*') } catch (e) {} }, 9000);
+  S.phase = 'done'; if (FF) { FF = false; document.documentElement.style.opacity = ''; } log('☃ 겨울 카드! 겨울이 왔다', true); if (DEMO) setTimeout(() => { try { parent.postMessage('eon-demo-end', '*') } catch (e) {} }, 9000);
   let total = 0;
   S.players.forEach(p => { p.food = p.cellar.reduce((a, c) => a + c.snow + (c.smoked ? SMOKE : 0), 0); total += p.food; });
   const ps = S.players, min = Math.min(...ps.map(p => p.cellar.length)), same = ps.every(p => p.cellar.length === min);
@@ -891,6 +893,7 @@ async function joinRoom(code, pw){
 const BUBSEEN = {}; let NEWSSEEN = -1;
 function view(){ return NET.mode === 'client' ? NET.pub : (S ? pub() : null); }
 function render(){
+  if (FF && S && S.deck && S.deck.filter(c => !c.snowCard).length <= 20) { FF = false; document.documentElement.style.opacity = ''; }
   const app = $('#app');
   if (NET.mode === 'local' && !S && showRules) return renderRules(app);
   if (NET.mode === 'local' && !S) return renderSetup(app);

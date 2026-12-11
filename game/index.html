@@ -2223,13 +2223,14 @@ requestAnimationFrame(frame);
 if(window.DEMO&&parent!==window&&window.FakeCursor)(async()=>{
   const C=FakeCursor,W=C.wait,q=x=>document.querySelector(x),key=k=>{const t=document.body;t.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));t.dispatchEvent(new KeyboardEvent('keyup',{key:k,bubbles:true}))};
   const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0};
+  const T0=performance.now(),TOT=26000+Math.random()*6000;
   await W(4200);C.show(innerWidth*.55,innerHeight*.72);await W(500);
   const sb=q('#startBtn');if(vis(sb)){await C.to(sb,800);await W(250);await C.click(sb)}else{key('Enter')}
   for(let k=0;k<20&&!vis(q('#thinkCh button[data-think="10"]'));k++){await W(150);if(vis(q('#nickOk'))){await C.to(q('#nickOk'),600);await C.click(q('#nickOk'))}}
   const b5=q('#thinkCh [data-think="5"]'),b10=q('#thinkCh [data-think="10"]'),b15=q('#thinkCh [data-think="15"]'),t0=performance.now();
   if(vis(b10)){await C.to(b15,900);await W(700);await C.to(b5,1000);await W(600);await C.to(b15,900);await W(400);await C.to(b10,700);const left=5000-(performance.now()-t0);if(left>0)await W(left);await C.click(b10)}
   await W(300);C.hide();
-  const end=performance.now()+40000;let n=0;
+  const end=T0+TOT;let n=0;
   while(performance.now()<end){await W(1000);if(n++%2===0)key('Enter');else key(String(2+Math.floor(Math.random()*3)))}
   try{parent.postMessage('eon-demo-end','*')}catch(e){}
 })();
