@@ -530,14 +530,18 @@ const LS = { get:k => { try { return JSON.parse(localStorage.getItem(k)); } catc
 NET.tok = LS.get('eon_board_tok') || (Math.random().toString(36).slice(2, 12)); LS.set('eon_board_tok', NET.tok);
 const lastRoom = () => { const r = LS.get('eon_board_last'); return r && Date.now() - r.t < 3 * 3600e3 ? r : null; };
 Object.defineProperty(window, 'EON_HOLD', {get:() => NET.mode !== 'local' && !!NET.room});
+let WAKE = null;
+async function wakeOn(){ if (!window.EON_HOLD || WAKE || document.visibilityState !== 'visible' || !navigator.wakeLock) return; try { WAKE = await navigator.wakeLock.request('screen'); WAKE.addEventListener('release', () => { WAKE = null; }); } catch (e) { WAKE = null; } }
+setInterval(() => { if (window.EON_HOLD) wakeOn(); else if (WAKE) { WAKE.release().catch(() => {}); WAKE = null; } }, 3000);
+document.addEventListener('visibilitychange', wakeOn);
 addEventListener('beforeunload', e => { if (window.EON_HOLD) { e.preventDefault(); e.returnValue = ''; } });
 let roomApi = null, SBROOM = false;
 async function sbRoomApi(){
   const c = window.EON && window.EON.supabase; if (!c || !c.url || !c.anonKey || !window.supabase) return null;
-  const sb = window.supabase.createClient(c.url, c.anonKey, {auth:{persistSession:false}, realtime:{params:{eventsPerSecond:20}}});
+  const sb = window.supabase.createClient(c.url, c.anonKey, {auth:{persistSession:false}, realtime:{params:{eventsPerSecond:20}, heartbeatIntervalMs:15000, timeout:20000}});
   const mk = name => {
     const key = 'p' + Math.random().toString(36).slice(2, 10), ch = sb.channel(name, {config:{presence:{key}}}), cbs = [];
-    let mine = {}, list = [], prev = new Map(), t = null;
+    let mine = {}, list = [], prev = new Map(), t = null, tq = null, lastT = 0; const pend = [];
     const rebuild = () => {
       const st = ch.presenceState(), nl = [];
       for (const k in st) { const m = st[k][st[k].length - 1] || {}; nl.push({peer:k, sameTab:k === key, presence:m.p || {}}); }
@@ -551,10 +555,12 @@ async function sbRoomApi(){
       ch.subscribe(async st => { if (st === 'SUBSCRIBED') { clearTimeout(t); try { await ch.track({p:mine}); } catch (e) {} res(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { clearTimeout(t); rej(new Error(st)); } }); });
     return {ready,
       peers:() => list.length ? list : [{peer:key, sameTab:true, presence:mine}],
-      presence:async o => { mine = {...mine, ...o}; await ready; await ch.track({p:mine}); },
+      presence:o => { mine = {...mine, ...o}; return ready.then(() => new Promise(res => { pend.push(res); if (tq) return; const go = () => { tq = null; const ps = pend.splice(0); lastT = Date.now(); ch.track({p:mine}).catch(() => {}).finally(() => ps.forEach(f => f())); }; const w = Math.max(0, 300 - (Date.now() - lastT)); tq = setTimeout(go, w); })); },
       onPeers:f => { cbs.push(f); },
       leave:async () => { try { await ch.untrack(); } catch (e) {} try { await sb.removeChannel(ch); } catch (e) {} }};
   };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { try { if (!sb.realtime.isConnected()) sb.realtime.connect(); } catch (e) {} } });
+  addEventListener('online', () => { try { if (!sb.realtime.isConnected()) sb.realtime.connect(); } catch (e) {} });
   const lobby = mk('eon-board-lobby'); await lobby.ready;
   return {...lobby, join:async n => { const r = mk('eon-board-' + n); await r.ready; return r; }};
 }
@@ -617,8 +623,10 @@ async function pushPub(){
 }
 function onPeersChange(ch){
   if (NET.mode === 'host') {
-    ch.left.forEach(pr => { if (!S) return; const i = S.players.findIndex(p => p.peer === pr.peer);
-      if (i >= 0) { if (S.phase === 'lobby') { S.players[i].peer = null; S.players[i].name = '빈 자리'; } else { S.players[i].kind = 'bot'; S.players[i].peer = null; S.players[i].lostTok = S.players[i].tok || null; log(`${S.players[i].name} 연결 끊김 — 컴퓨터가 대신합니다`, true); kickWaiting(); } } });
+    NET.drop = NET.drop || {};
+    ch.peers.forEach(pr => { if (NET.drop[pr.peer]) { clearTimeout(NET.drop[pr.peer]); delete NET.drop[pr.peer]; } });
+    ch.left.forEach(pr => { if (NET.drop[pr.peer]) return; NET.drop[pr.peer] = setTimeout(() => { delete NET.drop[pr.peer]; if (NET.room && NET.room.peers().some(q => q.peer === pr.peer)) return; if (!S) return; const i = S.players.findIndex(p => p.peer === pr.peer);
+      if (i >= 0) { if (S.phase === 'lobby') { S.players[i].peer = null; S.players[i].name = '빈 자리'; } else { S.players[i].kind = 'bot'; S.players[i].peer = null; S.players[i].lostTok = S.players[i].tok || null; log(`${S.players[i].name} 연결 끊김 — 컴퓨터가 대신합니다`, true); kickWaiting(); } }  render(); pushPub(); }, 20000); });
     if (S && S.phase !== 'lobby') NET.room.peers().forEach(g => { const pr = g.presence || {};
       if (g.sameTab || pr.role !== 'guest' || String(pr.pw || '') !== NET.pw || !pr.tok || S.players.some(p => p.peer === g.peer)) return;
       const seat = S.players.find(p => p.kind === 'bot' && p.lostTok && p.lostTok === pr.tok);
@@ -633,7 +641,8 @@ function onPeersChange(ch){
     if (host && host.presence.st) { NET.pub = cleanPub(host.presence.st);
       if (NET.myPeer && NET.pub.rj.includes(NET.myPeer)) { const c = NET.code; try { NET.room.leave(); } catch (e) {} NET.mode = 'local'; NET.room = null; NET.pub = null; NET.err = '비밀번호가 틀렸어요.'; LOBBY.pick = c; render(); return; }
       clientSync(); }
-    else if (!host) NET.pub = NET.pub ? {...NET.pub, gone:true} : null;
+    if (host) { clearTimeout(NET.hostT); NET.hostT = null; }
+    else if (NET.pub && !NET.pub.gone && !NET.hostT) NET.hostT = setTimeout(() => { NET.hostT = null; if (NET.mode === 'client' && !NET.room?.peers().some(p => p.presence?.role === 'host')) { NET.pub = NET.pub ? {...NET.pub, gone:true} : null; render(); } }, 20000);
     render();
   }
 }
