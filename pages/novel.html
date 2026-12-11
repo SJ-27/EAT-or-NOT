@@ -56,7 +56,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .seg button{min-height:44px;font-size:15px;color:var(--ink)}
 .seg button+button{border-left:1px solid var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.txt{padding:30px 22px 10px;font-family:var(--ff);font-size:var(--fs);line-height:1.85;word-break:keep-all;overflow-wrap:anywhere}
+.txt{padding:30px 22px 10px;font-family:var(--ff);font-size:var(--fs);font-weight:300;line-height:2.15;word-break:keep-all;overflow-wrap:anywhere}
 .eh{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:28px;line-height:1.15;margin:0 0 32px;text-wrap:balance}
 .eh .px{font-size:20px;color:var(--red);margin-right:4px}
 .txt p{margin:0 0 1.15em}
@@ -85,7 +85,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .pm .eh,.pm .fin,.pm .nx,.pm .sm,.pm .nl{break-inside:avoid}
 .pm .fin{margin:16px 0 24px}
 </style>
-<style>html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style></head>
+<style>html,body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style><style>@font-face{font-family:'KoPub Batang';src:url('../Novel-mobile/fonts/KoPubBatang-Light.otf') format('opentype');font-weight:300;font-display:swap}
+
+.eh{font-family:'KoPub Batang','Gowun Batang',serif;font-weight:300;text-align:center;margin:9vh 0 7vh;font-size:46px;line-height:1;text-wrap:balance}
+.eh .px{display:block;font-family:'KoPub Batang','Gowun Batang',serif;font-weight:300;font-size:1em;color:var(--ink);margin:0}
+.eh .et{display:block;margin-top:16px;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--sub);word-break:keep-all}
+.txt{word-break:break-all;overflow-wrap:anywhere;line-break:normal;letter-spacing:0}
+.txt p{margin:0;text-align:justify;text-justify:inter-character;text-indent:1em}
+.txt .sfx{text-indent:0;margin:1.2em 0}
+</style>
+</head>
 <body>
 <p class="note">이 페이지는 휴대폰 화면에 맞춰 만들었어요. 휴대폰으로 열어 읽어 주세요.</p>
 <div class="app">
@@ -110,7 +119,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 <div class="panel" id="panel" hidden>
 <div class="row">보기<div class="seg" id="md"><button data-v="0">넘김</button><button data-v="1">스크롤</button></div></div>
 <div class="row">글자 크기<div class="seg" id="fs"><button data-v="0">작게</button><button data-v="1">보통</button><button data-v="2">크게</button></div></div>
-<div class="row">글꼴<div class="seg" id="ff"><button data-v="0">고딕</button><button data-v="1" style="font-family:'Gowun Batang',serif">명조</button></div></div>
+<div class="row">글꼴<div class="seg" id="ff"><button data-v="0" style="font-family:'KoPub Batang','Gowun Batang',serif">명조</button><button data-v="1">고딕</button></div></div>
 </div>
 <div class="pg"><i id="pg"></i></div>
 </header>
@@ -376,7 +385,7 @@ const lines=b=>b.split('\n').map(s=>s.trim()).filter(Boolean);
 const count=b=>lines(b).filter(l=>l!=='---').map(l=>l.replace(/^@/,'')).join(' ').length;
 const round=n=>(Math.round(n/100)*100).toLocaleString('ko-KR');
 const FS=[16,18,21];
-const FF=["'Noto Sans KR',sans-serif","'Gowun Batang',serif"];
+const FF=["'KoPub Batang','Gowun Batang',serif","'Noto Sans KR',sans-serif"];
 const K='mm-novel-v1';
 let S={last:-1,read:[],fs:1,ff:0,md:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
@@ -434,7 +443,7 @@ const e=E[i];
 $('#home').hidden=true;$('#reader').hidden=false;
 apply();
 $('#bn').textContent=i+1;$('#bt').textContent=e.t;
-$('#txt').innerHTML=`<h2 class="eh"><span class="px">${i+1}</span>화 · ${esc(e.t)}</h2>`+lines(e.b).map(l=>l==='---'?`<div class="brk">${apple('mini')}</div>`:l[0]==='@'?`<p class="sfx">${esc(l.slice(1))}</p>`:`<p>${esc(l)}</p>`).join('');
+$('#txt').innerHTML=`<h2 class="eh"><span class="px">${i+1}</span><span class="et">${i+1}화 · ${esc(e.t)}</span></h2>`+lines(e.b).map(l=>l==='---'?`<div class="brk">${apple('mini')}</div>`:l[0]==='@'?`<p class="sfx">${esc(l.slice(1))}</p>`:`<p>${esc(l)}</p>`).join('');
 $('#end').innerHTML=(i<E.length-1
 ?`<p class="nl">다음 화</p><a class="nx" href="#ep-${i+2}"><span><b class="px">${i+2}</b>화 · ${esc(E[i+1].t)}</span><span aria-hidden="true">→</span></a><a class="sm" href="#home">목록으로</a>`
 :`<div class="fin">${apple('fa')}<h2 class="hd">《먹을까 말까》</h2><p class="kk">끝</p></div><a class="nx" href="#ep-1"><span>처음부터 다시 읽기</span><span aria-hidden="true">↺</span></a><a class="sm" href="#home">목록으로</a>`)+'<span id="sen"></span>';

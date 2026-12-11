@@ -95,6 +95,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
+<style>
+.eh{font-family:'KoPub Batang','Gowun Batang',serif;font-weight:300;text-align:center;margin:9vh 0 7vh;font-size:46px;line-height:1;text-wrap:balance}
+.eh .px{display:block;font-family:'KoPub Batang','Gowun Batang',serif;font-weight:300;font-size:1em;color:var(--ink);margin:0}
+.eh .et{display:block;margin-top:16px;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--sub);word-break:keep-all}
+.txt{word-break:break-all;overflow-wrap:anywhere;line-break:normal;letter-spacing:0}
+.txt p{margin:0;text-align:justify;text-justify:inter-character;text-indent:1em}
+.txt .sfx{text-indent:0;margin:1.2em 0}
+</style>
 </head>
 <body>
 <div class="app">
@@ -238,7 +246,7 @@ const ok=i=>!!(E[i]&&E[i].b.trim());
 let tt=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 const K='mm-novel-v1';
-let S={last:-1,read:[],md:0,sz:5,fam:0,lh:200};
+let S={last:-1,read:[],md:0,sz:5,fam:0,lh:215};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 if(!(S.sz>=4&&S.sz<=7))S.sz=5;if(!FF[S.fam])S.fam=0;if(!(S.lh>=150&&S.lh<=250))S.lh=200;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -300,7 +308,7 @@ const e=E[i];
 $('#home').hidden=true;$('#reader').hidden=false;
 apply();
 $('#bn').textContent=i+1;$('#bt').textContent=e.t;
-$('#txt').innerHTML=`<h2 class="eh"><span class="px">${i+1}</span>화 · ${esc(e.t)}</h2>`+lines(e.b).map(l=>l==='---'?`<div class="brk">${apple('mini')}</div>`:l[0]==='@'?`<p class="sfx">${esc(l.slice(1))}</p>`:`<p>${esc(l)}</p>`).join('');
+$('#txt').innerHTML=`<h2 class="eh"><span class="px">${i+1}</span><span class="et">${i+1}화 · ${esc(e.t)}</span></h2>`+lines(e.b).map(l=>l==='---'?`<div class="brk">${apple('mini')}</div>`:l[0]==='@'?`<p class="sfx">${esc(l.slice(1))}</p>`:`<p>${esc(l)}</p>`).join('');
 $('#end').innerHTML=(i<E.length-1
 ?`<p class="nl">다음 화</p><a class="nx" href="#ep-${i+2}"><span><b class="px">${i+2}</b>화 · ${esc(E[i+1].t)}</span><span aria-hidden="true">→</span></a><a class="sm" href="#home">목록으로</a>`
 :`<div class="fin">${apple('fa')}<h2 class="hd">《먹을까 말까》</h2><p class="kk">끝</p></div><a class="nx" href="#ep-1"><span>처음부터 다시 읽기</span><span aria-hidden="true">↺</span></a><a class="sm" href="#home">목록으로</a>`)+'<span id="sen"></span>';

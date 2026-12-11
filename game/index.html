@@ -2069,7 +2069,7 @@ $('nickForm').addEventListener('submit',e=>{
 });
 $('nickDlg').addEventListener('cancel',e=>{if(!nick)e.preventDefault()});
 $('nickTag').addEventListener('click',openNick);
-if(DEMO&&!nick)nick='자동 재생';paintNick(); if(!nick&&!DEMO)openNick();
+if(DEMO&&!nick)nick='자동 재생';paintNick();if(DEMO){const nt=document.getElementById('nickTag');if(nt)nt.style.visibility='hidden'} if(!nick&&!DEMO)openNick();
 let soundOn=true; try{soundOn=localStorage.getItem('mkmk-sound')!=='0'}catch(e){}
 function paintSnd(){const b=$('sndBtn');b.setAttribute('aria-pressed',String(soundOn));b.setAttribute('aria-label',soundOn?'음악 끄기':'음악 켜기');b.title=soundOn?'음악 끄기':'음악 켜기';
   b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3.5L11 4v12l-4.5-3.5H3z" fill="currentColor"/>'+(soundOn?'<path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5.2a6.5 6.5 0 0 1 0 9.6" stroke-linecap="round"/>':'<path d="M13.5 8l4 4M17.5 8l-4 4" stroke-linecap="round"/>')+'</svg>'}
