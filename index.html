@@ -437,7 +437,7 @@ const EV=['pointermove','pointerdown','keydown','wheel','touchstart'];
 EV.forEach(n=>addEventListener(n,poke,{capture:true}));
 const vf=document.getElementById('vwf');
 vf.addEventListener('load',()=>{try{const cw=vf.contentWindow;EV.forEach(n=>cw.addEventListener(n,()=>{last=Date.now()},{capture:true,passive:true}));cw.addEventListener('scroll',()=>{last=Date.now()},{passive:true})}catch(e){}});
-setInterval(()=>{if(window.EONIntro&&EONIntro.on){last=Date.now();return}try{if(!vf.closest('[hidden]')&&vf.contentWindow&&vf.contentWindow.EON_HOLD){last=Date.now();return}}catch(e){}if(!on&&!document.hidden&&Date.now()-last>=IDLE)start();},1000);
+setInterval(()=>{if(window.EONIntro&&EONIntro.on){last=Date.now();return}try{if(!vf.closest('[hidden]')&&vf.contentWindow&&(vf.contentWindow.EON_HOLD||vf.contentWindow.EON_PLAYING)){last=Date.now();return}}catch(e){}if(!on&&!document.hidden&&Date.now()-last>=IDLE)start();},1000);
 addEventListener('resize',()=>{if(on)fit()});
 })();
 </script>

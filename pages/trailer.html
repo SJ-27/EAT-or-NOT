@@ -89,6 +89,7 @@ h2{font-size:var(--s1);margin:8px 0 0}
 <script>
 (()=>{
 const W=320,H=180,K=4,GROUND=148,DUR=48;
+Object.defineProperty(window,'EON_PLAYING',{get:()=>playing});
 const $=id=>document.getElementById(id);
 const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
